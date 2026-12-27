@@ -6,14 +6,15 @@ import './Index.css';
 import PageShell from '@/Layouts/PageShell';
 import TabbedModal from '@/Components/Dashboard/TabbedModal';
 import BulkActions from '@/Components/Dashboard/BulkActions';
+import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import DataTable, { Stack } from '@/Components/Dashboard/DataTable';
-import { Plus, Eye, Edit2, Trash2, Users } from 'lucide-react';
+import { BellOff, Edit2, Eye, Megaphone, Plus, Trash2, Users } from 'lucide-react';
 import { T, useTerms } from '@/Components/Dashboard/Terms';
 
 // Inline: the legacy Bootstrap sheet's label rule outranks Tailwind's layered `flex`.
 const consentRow = { display: 'flex', alignItems: 'flex-start', gap: 12 };
 
-export default function GuestIndex({ guests, filters, properties }) {
+export default function GuestIndex({ guests, counts, filters, properties }) {
     const t = useTerms();
     const [showModal, setShowModal] = useState(false);
     const [editingGuest, setEditingGuest] = useState(null);
@@ -31,9 +32,11 @@ export default function GuestIndex({ guests, filters, properties }) {
         marketing_opt_in: false,
     });
 
+    // The list again, searched or narrowed to one of the panel's views.
+    const list = (changes) => router.get(route('host.guests.index'), { search: filters?.search, view: filters?.view, ...changes }, { preserveState: true, replace: true });
     const handleSearch = (value) => {
         setSearchQuery(value);
-        router.get(route('host.guests.index'), { search: value }, { preserveState: true, replace: true });
+        list({ search: value });
     };
 
     const openCreateModal = () => {
@@ -213,6 +216,17 @@ export default function GuestIndex({ guests, filters, properties }) {
                     { label: 'Total Guests', value: guests.total || 0 },
                 ]}
         >
+
+            <ViewSwitcher
+                label="Guests"
+                views={[
+                    { id: 'all', label: 'All guests', icon: Users, count: counts.all },
+                    { id: 'offers', label: 'Want offers', icon: Megaphone, count: counts.offers },
+                    { id: 'quiet', label: 'No offers', icon: BellOff, count: counts.all - counts.offers },
+                ]}
+                value={filters?.view || 'all'}
+                onChange={(id) => list({ view: id === 'all' ? undefined : id })}
+            />
 
             <DataTable
                 data={guests.data}

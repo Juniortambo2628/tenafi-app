@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import { router } from '@inertiajs/react';
 import PageShell from '@/Layouts/PageShell';
 import StatusBadge from '@/Components/Dashboard/StatusBadge';
+import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import DataTable, { Stack } from '@/Components/Dashboard/DataTable';
 import BulkActions from '@/Components/Dashboard/BulkActions';
-import { Plus, Eye, Edit3, Trash2, ToggleRight } from 'lucide-react';
+import { FileText, Globe, PencilLine, Plus, Eye, Edit3, Trash2, ToggleRight } from 'lucide-react';
 import { notify } from '@/Components/Toast';
 import { useConfirm } from '@/hooks/useConfirm';
 import { safeRoute } from '@/lib/route';
@@ -20,6 +21,7 @@ const typeLabels = {
 };
 
 export default function PolicyIndex({ policies }) {
+    const [view, setView] = useState('all');
     const [selectedIds, setSelectedIds] = useState([]);
     const { confirm, ConfirmDialogEl } = useConfirm();
 
@@ -162,11 +164,22 @@ export default function PolicyIndex({ policies }) {
                 { label: 'New Policy', href: route('admin.policies.create'), variant: 'primary', icon: <Plus size={16} /> },
             ]}
         >
+            <ViewSwitcher
+                label="Policies"
+                views={[
+                    { id: 'all', label: 'All policies', icon: FileText, count: policies.length },
+                    { id: 'published', label: 'Published', icon: Globe, count: publishedCount },
+                    { id: 'draft', label: 'Drafts', icon: PencilLine, count: draftCount },
+                ]}
+                value={view}
+                onChange={setView}
+            />
+
             <DataTable
-                data={policies}
+                data={policies.filter((p) => view === 'all' || Boolean(p.is_published) === (view === 'published'))}
                 columns={columns}
                 rowActions={tableActions}
-                emptyMessage="No policies created yet"
+                emptyMessage={view === 'all' ? 'No policies created yet' : view === 'draft' ? 'No drafts' : 'Nothing published yet'}
                 enableSelection
                 selectedIds={selectedIds}
                 onSelectionChange={setSelectedIds}

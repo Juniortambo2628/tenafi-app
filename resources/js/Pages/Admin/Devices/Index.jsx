@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useForm } from '@inertiajs/react';
-import { Router, Plus, Banknote, Save } from 'lucide-react';
+import { CheckCircle2, Clock, List, Router, Plus, Banknote, Save } from 'lucide-react';
 import PageShell from '@/Layouts/PageShell';
 import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import DataTable, { Stack } from '@/Components/Dashboard/DataTable';
@@ -90,19 +90,17 @@ export default function Devices({ agreements, clients, sites, devices, statuses,
                 ]}
         >
 
-            {agreements.length > 0 && (
-                <ViewSwitcher
-                    label="Devices"
-                    views={[
-                        { id: 'open', label: `Paying (${open.length})` },
-                        { id: 'late', label: `Late (${late.length})` },
-                        { id: 'paid_off', label: 'Paid off' },
-                        { id: 'all', label: `All (${agreements.length})` },
-                    ]}
-                    value={view}
-                    onChange={setView}
-                />
-            )}
+            <ViewSwitcher
+                label="Devices"
+                views={[
+                    { id: 'open', label: 'Paying', count: open.length, icon: Router },
+                    { id: 'late', label: 'Late', count: late.length, icon: Clock },
+                    { id: 'paid_off', label: 'Paid off', icon: CheckCircle2 },
+                    { id: 'all', label: 'All', count: agreements.length, icon: List },
+                ]}
+                value={view}
+                onChange={setView}
+            />
 
             <DataTable
                 data={shown}

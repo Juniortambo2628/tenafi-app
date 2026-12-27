@@ -5,7 +5,7 @@ import { useTerms } from './Terms';
 import './ViewSwitcher.css';
 
 /**
- * A page's parts: views = [{ id, label, icon, count? }]. On a page they are
+ * A page's parts: views = [{ id, label, icon, count?, badge? }]. On a page they are
  * the side panel (chips on a phone); inside a dialog, a row of tabs.
  */
 export default function ViewSwitcher({ views, value, onChange, label = 'Sections' }) {
@@ -14,7 +14,7 @@ export default function ViewSwitcher({ views, value, onChange, label = 'Sections
     useOnPageBar(
         'panel',
         { title: label, items: views, activeId: value, onChange },
-        JSON.stringify([label, value, views.map((v) => [v.id, v.label, v.count])]),
+        JSON.stringify([label, value, views.map((v) => [v.id, v.label, v.count, v.badge])]),
     );
     if (onPage) return null;
 

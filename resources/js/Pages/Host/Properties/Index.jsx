@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { useForm, router, usePage } from '@inertiajs/react';
 import { notify } from '@/Components/Toast';
+import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import DataTable, { Stack } from '@/Components/Dashboard/DataTable';
 import PageShell from '@/Layouts/PageShell';
 import StatusBadge from '@/Components/Dashboard/StatusBadge';
 import TabbedModal from '@/Components/Dashboard/TabbedModal';
-import { ArrowLeftRight, Download, Eye, Home, Info, Palette, PencilLine, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeftRight, Download, Eye, Home, Info, Palette, PencilLine, Plus, Trash2, Wifi, WifiOff } from 'lucide-react';
 import { FilePond, registerPlugin } from 'react-filepond';
 import FilePondPluginImagePreview from 'filepond-plugin-image-preview';
 
@@ -141,6 +142,8 @@ export default function PropertyIndex({ properties, stats: live = {}, addressMap
         post(url, options);
     };
 
+    const [view, setView] = useState('all');
+    const online = (p) => p.access_points_online_count > 0;
     const breadcrumbs = [{ label: 'WiFi Access' }];
 
     const actions = [
@@ -372,13 +375,24 @@ export default function PropertyIndex({ properties, stats: live = {}, addressMap
                 stats={stats}
         >
 
+            <ViewSwitcher
+                label="Properties"
+                views={[
+                    { id: 'all', label: 'All properties', icon: Home, count: properties.length },
+                    { id: 'online', label: 'WiFi online', icon: Wifi, count: properties.filter(online).length },
+                    { id: 'offline', label: 'WiFi off or not set up', icon: WifiOff, count: properties.length - properties.filter(online).length },
+                ]}
+                value={view}
+                onChange={setView}
+            />
+
             <DataTable
-                data={properties}
+                data={properties.filter((p) => view === 'all' || online(p) === (view === 'online'))}
                 columns={columns}
                 rowActions={rowActions}
                 searchPlaceholder={t('Search properties...')}
                 emptyIcon={Home}
-                emptyMessage={t('No properties yet')}
+                emptyMessage={t(properties.length ? 'No properties here' : 'No properties yet')}
                 emptyAction={canManageSites ? { label: t('Add Property'), icon: <Plus size={16} />, onClick: openCreateModal } : null}
             />
 

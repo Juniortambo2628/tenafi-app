@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { CalendarPlus, CalendarDays } from 'lucide-react';
+import { CalendarDays, CalendarPlus, History, List, Radio } from 'lucide-react';
 import PageShell from '@/Layouts/PageShell';
 import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import DataTable, { Stack } from '@/Components/Dashboard/DataTable';
@@ -10,10 +10,10 @@ import { STATUS_LABEL, STATUS_COLORS, dateRange } from '@/Components/Events/even
 import './Index.css';
 
 const VIEWS = [
-    { id: 'all', label: 'All' },
-    { id: 'live', label: 'Live now' },
-    { id: 'upcoming', label: 'Upcoming' },
-    { id: 'past', label: 'Past' },
+    { id: 'all', label: 'All', icon: List },
+    { id: 'live', label: 'Live now', icon: Radio },
+    { id: 'upcoming', label: 'Upcoming', icon: CalendarDays },
+    { id: 'past', label: 'Past', icon: History },
 ];
 
 /** An event account's events: upcoming, live now and past, with who came. */
@@ -56,9 +56,12 @@ export default function EventsIndex({ events, venues }) {
                 ]}
         >
 
-            {events.length > 0 && (
-                <ViewSwitcher label="Event status" views={VIEWS.map((v) => ({ ...v, label: v.id === 'all' ? `All (${events.length})` : `${v.label} (${count(v.id)})` }))} value={view} onChange={setView} />
-            )}
+            <ViewSwitcher
+                label="Event status"
+                views={VIEWS.map((v) => ({ ...v, count: v.id === 'all' ? events.length : count(v.id) }))}
+                value={view}
+                onChange={setView}
+            />
 
             <DataTable
                 data={shown}

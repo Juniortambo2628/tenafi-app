@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useForm } from '@inertiajs/react';
-import { ArrowLeftRight, Pause, Play, Undo2, X } from 'lucide-react';
+import { ArrowLeftRight, Hourglass, List, Pause, Play, Undo2, X } from 'lucide-react';
 import PageShell from '@/Layouts/PageShell';
 import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import DataTable, { Stack } from '@/Components/Dashboard/DataTable';
@@ -132,18 +132,16 @@ export default function Transfers({ transfers, enabled, coolingOffHours, reverse
                 ]}
         >
 
-            {transfers.length > 0 && (
-                <ViewSwitcher
-                    label="Transfers"
-                    views={[
-                        { id: 'open', label: `Under way (${open.length})` },
-                        { id: 'cooling', label: `Cooling off (${cooling.length})` },
-                        { id: 'all', label: `All (${transfers.length})` },
-                    ]}
-                    value={view}
-                    onChange={setView}
-                />
-            )}
+            <ViewSwitcher
+                label="Transfers"
+                views={[
+                    { id: 'open', label: 'Under way', count: open.length, icon: ArrowLeftRight },
+                    { id: 'cooling', label: 'Cooling off', count: cooling.length, icon: Hourglass },
+                    { id: 'all', label: 'All', count: transfers.length, icon: List },
+                ]}
+                value={view}
+                onChange={setView}
+            />
 
             <DataTable
                 data={shown}

@@ -6,14 +6,15 @@ import { useConfirm } from '@/hooks/useConfirm';
 import PageShell from '@/Layouts/PageShell';
 import DataTable, { Stack } from '@/Components/Dashboard/DataTable';
 import BulkActions from '@/Components/Dashboard/BulkActions';
-import { Eye, Trash2 } from 'lucide-react';
+import { CalendarDays, Eye, House, List, Store, Trash2 } from 'lucide-react';
 import StatusBadge from '@/Components/Dashboard/StatusBadge';
 import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import './Index.css';
 
 // Account types (App\Support\AccountType): rentals, businesses and events.
 const TYPE_LABELS = { host: 'Rentals', business: 'Business', event: 'Events' };
-const TYPE_VIEWS = [{ id: 'all', label: 'All' }, ...Object.entries(TYPE_LABELS).map(([id, label]) => ({ id, label }))];
+const TYPE_ICONS = { host: House, business: Store, event: CalendarDays };
+const TYPE_VIEWS = [{ id: 'all', label: 'All', icon: List }, ...Object.entries(TYPE_LABELS).map(([id, label]) => ({ id, label, icon: TYPE_ICONS[id] }))];
 
 export default function Index({ hosts, stats, filters = {}, typeCounts = {} }) {
     const data = useMemo(() => hosts.data || hosts, [hosts]);
@@ -122,7 +123,7 @@ export default function Index({ hosts, stats, filters = {}, typeCounts = {} }) {
 
             <ViewSwitcher
                 label="Account type"
-                views={TYPE_VIEWS.map((v) => ({ ...v, label: `${v.label} (${v.id === 'all' ? Object.values(typeCounts).reduce((a, b) => a + Number(b), 0) : (typeCounts[v.id] || 0)})` }))}
+                views={TYPE_VIEWS.map((v) => ({ ...v, count: v.id === 'all' ? Object.values(typeCounts).reduce((a, b) => a + Number(b), 0) : Number(typeCounts[v.id] || 0) }))}
                 value={filters.type || 'all'}
                 onChange={(id) => router.get(route('admin.hosts.index'), id === 'all' ? {} : { type: id }, { preserveScroll: true })}
             />

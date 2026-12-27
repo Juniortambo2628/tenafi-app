@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { router, useForm, usePage } from '@inertiajs/react';
-import { UserPlus, PencilLine, Trash2, UserCog } from 'lucide-react';
+import { Hourglass, PencilLine, Trash2, UserCog, UserPlus, UserRound, Users } from 'lucide-react';
 import { notify } from '@/Components/Toast';
 import { useConfirm } from '@/hooks/useConfirm';
 import PageShell from '@/Layouts/PageShell';
+import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import DataTable, { Stack } from '@/Components/Dashboard/DataTable';
 import StatusBadge from '@/Components/Dashboard/StatusBadge';
 import PillButton from '@/Components/Dashboard/PillButton';
@@ -27,6 +28,7 @@ export default function TeamIndex({ members, sites }) {
     const words = auth.account || { place: 'property', places: 'properties', people: 'guests' };
     const fill = (text) => text.replace('{places}', words.places).replace('{people}', words.people);
     const { confirm, ConfirmDialogEl } = useConfirm();
+    const [view, setView] = useState('all');
     const [editing, setEditing] = useState(null);
     const [open, setOpen] = useState(false);
     const siteName = useMemo(() => Object.fromEntries(sites.map((s) => [s.id, s.name])), [sites]);
@@ -105,12 +107,23 @@ export default function TeamIndex({ members, sites }) {
                 actions={sites.length ? [{ label: 'Invite someone', icon: <UserPlus size={16} />, onClick: openInvite, variant: 'primary' }] : []}
         >
 
+            <ViewSwitcher
+                label="Team"
+                views={[
+                    { id: 'all', label: 'Everyone', icon: Users, count: members.length },
+                    ...ROLES.map((r) => ({ id: r.value, label: `${r.label}s`.replace('Staffs', 'Staff'), icon: r.value === 'manager' ? UserCog : UserRound, count: members.filter((m) => m.team_role === r.value).length })),
+                    { id: 'waiting', label: 'Not joined yet', icon: Hourglass, count: members.filter((m) => !m.joined).length },
+                ]}
+                value={view}
+                onChange={setView}
+            />
+
             <DataTable
-                data={members}
+                data={members.filter((m) => view === 'all' || (view === 'waiting' ? !m.joined : m.team_role === view))}
                 columns={columns}
                 searchPlaceholder="Search your team..."
                 emptyIcon={UserCog}
-                emptyMessage={sites.length ? 'No one on your team yet' : `Add your first ${words.place} before inviting a team`}
+                emptyMessage={members.length ? 'No one here' : sites.length ? 'No one on your team yet' : `Add your first ${words.place} before inviting a team`}
                 emptyAction={sites.length ? { label: 'Invite someone', icon: <UserPlus size={16} />, onClick: openInvite } : null}
                 rowActions={[
                     { key: 'edit', label: 'Change access', icon: PencilLine, variant: 'main', onClick: openEdit },

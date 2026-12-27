@@ -4,12 +4,12 @@ import {
     Mail, MessageCircle, MessageSquare, Users, Clock, Send, PenLine, ClipboardCheck, ArrowLeft, Loader2, Save,
     Wifi, CalendarClock, LogOut, CalendarDays, Gift, CheckCircle2, AlertTriangle, Smartphone } from 'lucide-react';
 import PageShell from '@/Layouts/PageShell';
+import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import PillButton from '@/Components/Dashboard/PillButton';
 import { T, useTerms } from '@/Components/Dashboard/Terms';
 import { csrfHeaders } from '@/Support/csrf';
 import '../Properties/Splash.css';
 import './Builder.css';
-import { useFitToScreen } from '@/hooks/useFitToScreen';
 
 // WhatsApp falls back to SMS when it can't be delivered (see Messenger).
 const CHANNELS = [
@@ -138,8 +138,6 @@ export default function MarketingBuilder({ campaign, properties = [], splashOffe
     const isEditing = !!campaign;
     const isActive = campaign?.status === 'active';
     const [step, setStep] = useState('message');
-    const studio = useRef(null);
-    useFitToScreen(studio);
     const [reach, setReach] = useState(null);
     const content = useRef(null);
 
@@ -349,6 +347,7 @@ export default function MarketingBuilder({ campaign, properties = [], splashOffe
 
     return (
         <PageShell
+            bare
             headTitle={isEditing ? `Edit ${campaign.name}` : 'Campaign Studio'}
                 title={isEditing ? campaign.name : 'Campaign Studio'}
                 breadcrumbs={[{ label: 'Marketing', href: route('host.marketing.index') }, { label: isEditing ? 'Edit campaign' : 'New campaign' }]}
@@ -358,16 +357,14 @@ export default function MarketingBuilder({ campaign, properties = [], splashOffe
                 ]}
         >
 
-            <div className="studio" ref={studio}>
+            <ViewSwitcher
+                label="Campaign steps"
+                views={steps.map(({ key, label, icon }) => ({ id: key, label, icon, badge: stepErrors[key].some(f => errors[f]) ? 1 : 0 }))}
+                value={step}
+                onChange={setStep}
+            />
+            <div className="studio">
                 <div className="studio-editor">
-                    <nav className="studio-steps" aria-label="Campaign steps">
-                        {steps.map(({ key, label, icon: Icon }) => (
-                            <button key={key} type="button" aria-current={step === key ? 'step' : undefined} onClick={() => setStep(key)}
-                                className={stepErrors[key].some(f => errors[f]) ? 'has-error' : ''}>
-                                <Icon size={16} /><span>{label}</span>
-                            </button>
-                        ))}
-                    </nav>
                     <section className="studio-section">{sectionBody[step]}</section>
                     <footer className="studio-footer">
                         <PillButton variant="ghost" onClick={() => setStep(steps[Math.max(0, index - 1)].key)} disabled={index === 0}>Back</PillButton>

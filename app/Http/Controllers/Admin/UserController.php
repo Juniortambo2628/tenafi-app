@@ -13,17 +13,30 @@ use Inertia\Inertia;
 
 class UserController extends Controller
 {
-    public function index()
+    private const ROLES = ['admin', 'host', 'staff', 'guest'];
+
+    public function index(Request $request)
     {
-        $users = User::latest()->paginate(15);
+        $search = trim((string) $request->search);
+        $users = User::latest()
+            ->when(in_array($request->role, self::ROLES, true), fn ($q) => $q->where('role', $request->role))
+            ->when($search !== '', fn ($q) => $q->where(fn ($q) => $q
+                ->where('first_name', 'like', "%{$search}%")
+                ->orWhere('last_name', 'like', "%{$search}%")
+                ->orWhere('email', 'like', "%{$search}%")))
+            ->paginate(15);
+        $byRole = User::selectRaw('role, count(*) as total')->groupBy('role')->pluck('total', 'role');
 
         return Inertia::render('Admin/Users/Index', [
             'users' => $users,
+            'filters' => $request->only(['search', 'role']),
             'stats' => [
-                'total' => User::count(),
-                'admins' => User::where('role', 'admin')->count(),
-                'hosts' => User::where('role', 'host')->count(),
-                'guests' => User::where('role', 'guest')->count(),
+                'total' => (int) $byRole->sum(),
+                'admins' => (int) ($byRole['admin'] ?? 0),
+                'hosts' => (int) ($byRole['host'] ?? 0),
+                'staff' => (int) ($byRole['staff'] ?? 0),
+                'guests' => (int) ($byRole['guest'] ?? 0),
+                'new_month' => User::where('created_at', '>=', now()->startOfMonth())->count(),
             ],
         ]);
     }

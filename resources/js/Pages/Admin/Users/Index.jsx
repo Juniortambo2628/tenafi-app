@@ -3,23 +3,26 @@ import { router } from '@inertiajs/react';
 import { notify } from '@/Components/Toast';
 import { useConfirm } from '@/hooks/useConfirm';
 import PageShell from '@/Layouts/PageShell';
+import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import DataTable from '@/Components/Dashboard/DataTable';
 import BulkActions from '@/Components/Dashboard/BulkActions';
-import { User, Eye, Trash2, Plus } from 'lucide-react';
+import { ContactRound, Eye, House, Plus, ShieldCheck, Trash2, UserRound, Users } from 'lucide-react';
 import StatusBadge from '@/Components/Dashboard/StatusBadge';
 import './Index.css';
 
-export default function Index({ users, stats }) {
+export default function Index({ users, stats, filters }) {
     const data = useMemo(() => users.data || users, [users]);
     const [selectedRows, setSelectedRows] = useState([]);
     const { confirm, ConfirmDialogEl } = useConfirm();
 
     const summaryStats = useMemo(() => [
-        { label: 'Total Users', value: stats?.total ?? data.length },
-        { label: 'Active', value: stats?.active ?? data.filter(u => u.role === 'host').length },
-        { label: 'Admins', value: stats?.admins ?? data.filter(u => u.role === 'admin').length },
-        { label: 'New This Month', value: stats?.new_month ?? 0 },
-    ], [data, stats]);
+        { label: 'Total Users', value: stats.total },
+        { label: 'Hosts', value: stats.hosts },
+        { label: 'New This Month', value: stats.new_month },
+    ], [stats]);
+
+    // The list again, searched or narrowed to one role.
+    const list = (changes) => router.get(route('admin.users.index'), { search: filters?.search, role: filters?.role, ...changes }, { preserveState: true, replace: true });
 
     const columns = useMemo(() => [
         {
@@ -106,12 +109,27 @@ export default function Index({ users, stats }) {
                 ]}
         >
 
+            <ViewSwitcher
+                label="Users"
+                views={[
+                    { id: 'all', label: 'Everyone', icon: Users, count: stats.total },
+                    { id: 'host', label: 'Hosts', icon: House, count: stats.hosts },
+                    { id: 'staff', label: 'Staff', icon: UserRound, count: stats.staff },
+                    { id: 'guest', label: 'Guests', icon: ContactRound, count: stats.guests },
+                    { id: 'admin', label: 'Admins', icon: ShieldCheck, count: stats.admins },
+                ]}
+                value={filters?.role || 'all'}
+                onChange={(id) => list({ role: id === 'all' ? undefined : id })}
+            />
+
             <DataTable
                 emptyMessage="No users found"
                 data={data}
                 columns={columns}
                 rowActions={rowActions}
                 searchPlaceholder="Search users..."
+                searchValue={filters?.search || ''}
+                onSearch={(search) => list({ search })}
                 serverPagination={users}
                 enableSelection
                 selectedIds={selectedRows}

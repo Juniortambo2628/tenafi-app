@@ -1,0 +1,13 @@
+@reference "../../../css/theme.css";
+
+.copy-value {
+    @apply inline-flex max-w-full items-center gap-1 rounded-lg bg-contrast/5 py-1 pl-2.5 pr-1 align-middle;
+}
+
+.copy-value code {
+    @apply break-all text-xs font-bold;
+}
+
+.copy-value button {
+    @apply inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-soft hover:bg-contrast/10 hover:text-ink;
+}

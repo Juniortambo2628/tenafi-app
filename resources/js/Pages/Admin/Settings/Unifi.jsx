@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import {
-    Wifi, Plug, CheckCircle2, AlertCircle, Circle, Loader2, Copy, RefreshCw, Radio, Activity, ScrollText, Settings2, Router } from 'lucide-react';
+    Wifi, Plug, CheckCircle2, AlertCircle, Circle, Loader2, RefreshCw, Radio, Activity, ScrollText, Settings2, Router } from 'lucide-react';
 import PageShell from '@/Layouts/PageShell';
 import { useOnPageBar } from '@/Components/Dashboard/PageBar';
 import { TitledCard } from '@/Components/Dashboard/Facts';
+import CopyValue from '@/Components/Dashboard/CopyValue';
 import GlassCard from '@/Components/Dashboard/GlassCard';
 import PillButton from '@/Components/Dashboard/PillButton';
 import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
@@ -67,24 +68,6 @@ export default function Unifi({ settings, portal_url, portal_host, status, acces
             {view === 'points' && <AccessPoints status={status} accessPoints={accessPoints} />}
             {view === 'logs' && <Logs events={events} eventTypes={eventTypes} />}
         </PageShell>
-    );
-}
-
-/** A copyable value (portal URL, allowlist host). */
-function CopyValue({ value }) {
-    const copy = async () => {
-        try {
-            await navigator.clipboard.writeText(value);
-            notify.success('Copied');
-        } catch {
-            notify.error('Couldn’t copy. Select it and copy by hand.');
-        }
-    };
-    return (
-        <span className="wifi-admin__copy">
-            <code>{value}</code>
-            <button type="button" onClick={copy} aria-label={`Copy ${value}`}><Copy size={14} /></button>
-        </span>
     );
 }
 

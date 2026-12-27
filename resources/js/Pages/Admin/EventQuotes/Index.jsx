@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useForm } from '@inertiajs/react';
-import { Receipt, BadgeDollarSign } from 'lucide-react';
+import { BadgeDollarSign, CheckCircle2, List, Receipt } from 'lucide-react';
 import PageShell from '@/Layouts/PageShell';
 import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import DataTable, { Stack } from '@/Components/Dashboard/DataTable';
@@ -71,19 +71,17 @@ export default function EventQuotes({ events, enabled }) {
                 ]}
         >
 
-            {events.length > 0 && (
-                <ViewSwitcher
-                    label="Quote status"
-                    views={[
-                        { id: 'requested', label: `To price (${count('requested')})` },
-                        { id: 'quoted', label: `Quoted (${count('quoted')})` },
-                        { id: 'paid', label: `Paid (${count('paid')})` },
-                        { id: 'all', label: `All (${events.length})` },
-                    ]}
-                    value={view}
-                    onChange={setView}
-                />
-            )}
+            <ViewSwitcher
+                label="Quote status"
+                views={[
+                    { id: 'requested', label: 'To price', count: count('requested'), icon: BadgeDollarSign },
+                    { id: 'quoted', label: 'Quoted', count: count('quoted'), icon: Receipt },
+                    { id: 'paid', label: 'Paid', count: count('paid'), icon: CheckCircle2 },
+                    { id: 'all', label: 'All', count: events.length, icon: List },
+                ]}
+                value={view}
+                onChange={setView}
+            />
 
             <DataTable
                 data={shown}

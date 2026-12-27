@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
-import { CalendarDays, UserPlus, DoorOpen, LogOut } from 'lucide-react';
+import { CalendarDays, UserPlus, DoorOpen, LogOut, Users } from 'lucide-react';
 import PageShell from '@/Layouts/PageShell';
+import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import DataTable, { Stack } from '@/Components/Dashboard/DataTable';
 import StatusBadge from '@/Components/Dashboard/StatusBadge';
 import PillButton from '@/Components/Dashboard/PillButton';
@@ -14,6 +15,7 @@ const time = (iso) => (iso ? new Date(iso).toLocaleTimeString([], { hour: '2-dig
 
 /** Reception's visitor log: a day's visits at the sites that keep one, walk-ins and sign-outs. */
 export default function VisitorsIndex({ visits, sites, filters, isToday }) {
+    const [view, setView] = useState('all');
     const [adding, setAdding] = useState(false);
     const form = useForm({ property_id: sites.length === 1 ? sites[0].id : '', name: '', contact: '', visiting: '' });
     const stillIn = visits.filter((v) => !v.left_at).length;
@@ -76,13 +78,24 @@ export default function VisitorsIndex({ visits, sites, filters, isToday }) {
                 ]}
         >
 
+            <ViewSwitcher
+                label="Visitors"
+                views={[
+                    { id: 'all', label: 'Everyone', icon: Users, count: visits.length },
+                    { id: 'in', label: isToday ? 'Still here' : 'Not signed out', icon: DoorOpen, count: stillIn },
+                    { id: 'out', label: 'Signed out', icon: LogOut, count: visits.length - stillIn },
+                ]}
+                value={view}
+                onChange={setView}
+            />
+
             <DataTable
-                data={visits}
+                data={visits.filter((v) => view === 'all' || !v.left_at === (view === 'in'))}
                 columns={columns}
                 rowActions={[{ key: 'out', label: 'Sign out', icon: LogOut, variant: 'main', hidden: (v) => !!v.left_at, onClick: signOut }]}
                 searchPlaceholder="Search visitors..."
                 emptyIcon={DoorOpen}
-                emptyMessage={sites.length ? (isToday ? 'No visitors yet today' : 'No visitors that day') : 'No site keeps a visitor log yet'}
+                emptyMessage={visits.length ? 'No one here' : sites.length ? (isToday ? 'No visitors yet today' : 'No visitors that day') : 'No site keeps a visitor log yet'}
                 emptyAction={sites.length ? null : { label: 'Turn it on for a site', href: route('host.properties.index') }}
             />
 

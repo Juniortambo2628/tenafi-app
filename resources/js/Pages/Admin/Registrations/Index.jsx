@@ -10,14 +10,14 @@ import PillButton from '@/Components/Dashboard/PillButton';
 import GlassModal from '@/Components/GlassModal';
 import { FormField, TextInput, FormActions } from '@/Components/Forms/FormPrimitives';
 import { useConfirm } from '@/hooks/useConfirm';
-import { UserPlus, XCircle, Trash2, PencilLine } from 'lucide-react';
+import { CalendarDays, House, List, PencilLine, Store, Trash2, UserPlus, XCircle } from 'lucide-react';
 import './Index.css';
 
 const TYPE_TABS = [
-    { value: null, label: 'All' },
-    { value: 'host', label: 'Hosts' },
-    { value: 'business', label: 'Businesses' },
-    { value: 'event', label: 'Events' },
+    { value: null, label: 'All', icon: List },
+    { value: 'host', label: 'Hosts', icon: House },
+    { value: 'business', label: 'Businesses', icon: Store },
+    { value: 'event', label: 'Events', icon: CalendarDays },
 ];
 
 // "customersPerDay" / "primary_platform" -> "Customers Per Day" / "Primary Platform"
@@ -301,6 +301,7 @@ export default function RegistrationIndex({ registrations, filters = {}, typeCou
                 views={TYPE_TABS.map((tab) => ({
                     id: tab.value ?? 'all',
                     label: tab.label,
+                    icon: tab.icon,
                     count: tab.value ? (typeCounts[tab.value] || 0) : Object.values(typeCounts).reduce((a, b) => a + Number(b), 0),
                 }))}
                 value={filters.type ?? 'all'}
