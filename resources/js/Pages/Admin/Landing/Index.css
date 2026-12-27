@@ -1,0 +1,21 @@
+@reference "../../../../css/theme.css";
+
+.landing-cms__sections {
+    @apply divide-y divide-line border-t border-line;
+}
+
+.landing-cms__section-wrapper {
+    @apply flex items-center gap-1 transition-opacity;
+}
+
+.landing-cms__section-wrapper--dragging {
+    @apply opacity-50;
+}
+
+.landing-cms__drag-handle {
+    @apply cursor-grab p-2 text-soft hover:text-ink active:cursor-grabbing;
+}
+
+.landing-cms__section-editor {
+    @apply min-w-0 flex-1;
+}

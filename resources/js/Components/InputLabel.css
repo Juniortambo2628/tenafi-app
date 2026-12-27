@@ -1,0 +1,5 @@
+@reference "../../css/theme.css";
+
+.input-label {
+    @apply block text-sm font-medium text-gray-700;
+}

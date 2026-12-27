@@ -1,0 +1,11 @@
+@reference "../../../css/theme.css";
+
+.glass-card {
+    /* clip, not hidden: it still trims the corners, but doesn't stop sticky
+       parts inside a card from sticking. */
+    @apply relative overflow-clip rounded-2xl border border-tone-100;
+}
+
+.glass-card--p0 { @apply p-0; }
+.glass-card--p4 { @apply p-4; }
+.glass-card--p5 { @apply p-5; }

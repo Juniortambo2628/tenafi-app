@@ -1,0 +1,93 @@
+@reference "../../../css/theme.css";
+
+/* The v2 public pages (OKJT kit). Scoped here so the rest of the app keeps
+   its own fonts: the kit sets `font-sans`, which reads this variable. */
+.v2-site {
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* The highlighted word in a hero headline ("growth.") in the brand yellow. */
+.v2-hero-title span {
+    color: var(--color-accent-soft);
+}
+
+/* The plan cards: one column on phones, two on tablets; three plans sit in a
+   row from 1024px, four (Free, Basic, Starter, Growth) from 1280px. */
+.v2-pricing__grid {
+    @apply mx-auto mt-4 grid gap-6 md:grid-cols-2;
+    max-width: 80rem;
+}
+
+@media (min-width: 1024px) {
+    .v2-pricing__grid--3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1280px) {
+    .v2-pricing__grid--4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+/* The link from a page's plans to /pricing (the devices and how pricing works). */
+.v2-pricing__devices {
+    @apply flex justify-center pb-16;
+    margin-top: -3rem; /* tucked under the plans' own bottom padding */
+}
+
+/* The Trusted by title: the kit's heading, a size down so the client list sits beside it. */
+.v2-trusted__heading h2 {
+    @apply text-3xl sm:text-4xl lg:text-5xl;
+}
+
+/* Hero photos (homepage and audience pages): darken from slightly see-through
+   at the top to dark at the bottom, instead of the kit's lighter middle, so the
+   heading, the paragraph and the content block under the photo stand out. */
+.v2-hero > section > div > .bg-gradient-to-b {
+    background-image: linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--color-ink-deep) 55%, transparent) 0%,
+        color-mix(in srgb, var(--color-ink-deep) 72%, transparent) 45%,
+        color-mix(in srgb, var(--color-ink-deep) 92%, transparent) 100%
+    );
+}
+
+/* A soft shadow under the hero's words, for busy photos. */
+.v2-hero h1,
+.v2-hero h1 + div {
+    text-shadow: 0 2px 18px color-mix(in srgb, var(--color-ink-deep) 55%, transparent);
+}
+
+/* Dark mode (Admin -> Settings): shadows are black. The kit's cards and the
+   v2 pages' own tint their shadow with --okjt-shadow (default: ink), and ink
+   is near-white in dark mode, which made a white glow round every card. Only
+   the v2 pages set data-theme, so the dashboard is untouched. */
+:root[data-theme="dark"] {
+    --okjt-shadow: #000000;
+}
+
+/* Dark mode (Admin -> Settings): the offer's steps, the device picker and the
+   price example come from the previous design (PlanOffer.css), in its own
+   white and near-black; on the v2 pages they follow the theme instead. */
+:root[data-theme="dark"] .v2-site :is(.pricing-steps__step, .pricing-picker__chips button, .pay-device) {
+    border-color: var(--color-line);
+    background: var(--color-surface);
+}
+
+:root[data-theme="dark"] .v2-site .pricing-picker__chips button[aria-checked="true"] {
+    background: var(--color-fill);
+    color: var(--color-on-ink);
+}
+
+:root[data-theme="dark"] .v2-site :is(.pricing-steps__title, .pricing-steps__headline, .pricing-offer-note, .pay-devices__title, .pay-device__name, .pay-device__price, .pay-example) {
+    color: var(--color-ink);
+}
+
+/* Dark mode: the sign-up form on the audience pages is the previous design's
+   (light, in its own colours), so its section stays light; only the grey the
+   dark mode changes is put back. */
+:root[data-theme="dark"] .v2-site .v2-signup {
+    color-scheme: only light;
+    --color-muted: #5B6170;
+}

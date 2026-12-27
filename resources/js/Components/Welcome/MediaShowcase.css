@@ -1,0 +1,35 @@
+@reference "../../../css/theme.css";
+
+.media-showcase {
+    @apply w-full mx-auto;
+}
+
+.media-showcase__container {
+    @apply relative rounded-3xl overflow-hidden shadow-2xl shadow-black/10 mx-auto;
+    aspect-ratio: 16 / 9;
+    max-height: 70vh;
+    max-width: 100%;
+}
+
+.media-showcase__video,
+.media-showcase__image {
+    @apply w-full h-full object-cover;
+}
+
+.media-showcase__overlay {
+    @apply absolute inset-0 bg-gradient-to-t from-primary/30 via-primary/10 to-transparent;
+}
+
+.media-showcase__brand {
+    @apply text-center;
+}
+
+.media-showcase__logo {
+    @apply w-12 h-12 md:w-16 md:h-16 rounded-2xl mx-auto mb-3 md:mb-4 shadow-lg;
+}
+
+.media-showcase__tagline {
+    @apply text-dark text-lg md:text-2xl font-bold tracking-tight;
+    font-family: system-ui, -apple-system, sans-serif;
+    letter-spacing: -0.5px;
+}

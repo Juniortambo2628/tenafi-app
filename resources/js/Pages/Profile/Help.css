@@ -1,0 +1,104 @@
+@reference "../../../css/theme.css";
+
+.help-page__main {
+    @apply flex min-w-0 flex-col gap-5;
+}
+
+.help-page__h2 {
+    @apply mb-1 text-base font-semibold text-ink;
+}
+
+.help-page__list {
+    @apply flex list-none flex-col p-0;
+}
+
+.help-page__list li + li {
+    @apply border-t border-contrast/5;
+}
+
+.help-page__list button {
+    @apply flex w-full items-center gap-3 rounded-xl px-2 py-3 text-left text-ink hover:bg-contrast/[0.03];
+}
+
+.help-page__list svg {
+    @apply shrink-0 text-soft;
+}
+
+.help-page__list span {
+    @apply flex min-w-0 flex-1 flex-col;
+}
+
+.help-page__list b {
+    @apply text-sm font-bold;
+}
+
+.help-page__list small {
+    @apply text-xs text-soft;
+}
+
+.help-article {
+    @apply flex max-w-3xl flex-col gap-4 text-[0.95rem] leading-relaxed text-ink;
+}
+
+.help-article h3 {
+    @apply mt-2 text-sm font-semibold   text-soft;
+}
+
+.help-article ol {
+    @apply flex list-none flex-col gap-3 p-0;
+    counter-reset: step;
+}
+
+.help-article ol li {
+    @apply relative pl-10;
+    counter-increment: step;
+}
+
+.help-article ol li::before {
+    @apply absolute left-0 top-0 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-xs font-semibold text-[#1b1b1b];
+    content: counter(step);
+}
+
+.help-article__tips {
+    @apply rounded-2xl bg-primary/10 p-5;
+}
+
+.help-article__tips > p {
+    @apply mb-2 flex items-center gap-2 text-sm font-semibold text-ink;
+}
+
+.help-article__tips ul {
+    @apply flex list-disc flex-col gap-1.5 pl-5 text-sm;
+}
+
+.help-article__links {
+    @apply mt-6 flex flex-wrap gap-2 border-t border-contrast/5 pt-5;
+}
+
+.help-article__link {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-contrast/25 px-4 py-2 text-xs font-semibold text-ink no-underline hover:opacity-90;
+}
+
+.help-support {
+    @apply flex items-start gap-4;
+}
+
+.help-support__ic {
+    @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/20 text-ink;
+}
+
+.help-support p {
+    @apply text-sm text-soft;
+}
+
+.help-support__actions {
+    @apply mt-4 flex flex-wrap gap-2;
+}
+
+.help-support__btn {
+    @apply inline-flex items-center gap-2 rounded-full border border-contrast/10  px-4 py-2 text-sm font-bold text-ink no-underline hover:border-contrast;
+}
+
+.help-support__btn--wa {
+    @apply border-green-600 bg-green-600 text-[#fff] hover:border-green-700 hover:bg-green-700;
+}

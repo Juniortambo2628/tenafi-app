@@ -1,0 +1,46 @@
+@reference "../../../../css/theme.css";
+
+.host-guests-avatar {
+    @apply w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-[#d89e00] font-bold text-sm;
+}
+
+.host-guests-name-link {
+    @apply font-bold text-sm hover:text-primary transition-colors;
+}
+
+.host-guests-id-badge {
+    @apply text-xs font-bold text-soft;
+}
+
+.host-guests-email {
+    @apply text-sm font-bold text-body;
+}
+
+.host-guests-phone {
+    @apply text-xs font-semibold text-soft;
+}
+
+.host-guests-property {
+    @apply text-xs font-semibold text-soft;
+}
+
+.host-guests-visits {
+    @apply text-sm font-bold;
+}
+
+.host-guests-last-date {
+    @apply text-xs font-bold text-soft;
+}
+
+.host-guests-actions {
+    @apply flex items-center gap-1;
+}
+
+.host-guests-edit-btn {
+    @apply p-2 hover:bg-black/5 rounded-lg text-soft hover:text-black transition-colors;
+}
+
+.host-guests-delete-btn {
+    @apply p-2 hover:bg-red-50 rounded-lg text-soft hover:text-red-500 transition-colors;
+}
+

@@ -1,0 +1,130 @@
+@import "tailwindcss";
+/* The OKJT kit's colour names (ink, tint, accent, line, …) for the v2 public
+   pages; generated from okjt.config.js by `npm run theme`. */
+@import "./okjt-theme.css";
+
+/* The brand's shared values. app.css imports this file, and every component
+   stylesheet references it (@reference), so `bg-primary`, `text-dark`, ... work
+   in JSX classes and in @apply alike. */
+@theme {
+    --color-primary: #FFD300;
+    --color-secondary: #ffb100;
+    --color-dark: #1b1b1b;
+    --color-light: #f8f9fa;
+    /* Muted body text on the public pages. */
+    --color-muted: #5B6170;
+    /* The warm off-white behind the dashboard. */
+    --color-canvas: #FDFCF7;
+    /* Status colours (badges): dark enough for small text on their own 15% tint. */
+    --color-success: #1E7D45;
+    --color-warning: #9A5B00;
+    --color-danger: #B8352B;
+    --color-info: #2F5FC8;
+}
+
+/* Dark mode (dashboards only: DashboardLayout puts .dark on <html> when the
+   user picks it). The base colours flip, so every bg-white surface, text-black
+   word, black/5 overlay and gray turns dark without touching each page.
+   bg-dark / text-white pairs invert too (light button, dark text). The brand
+   yellow stays the same; places that put yellow on black or black on yellow
+   pin their colours with dark: classes. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+.dark {
+    color-scheme: dark;
+    --color-white: #1a1c21;
+    --color-black: #f1f0eb;
+    --color-dark: #ecebe5;
+    --color-light: #23262c;
+    --color-canvas: #0f1013;
+    --color-muted: #a3a9b5;
+    --color-success: #5ACB8A;
+    --color-warning: #F0B64A;
+    --color-danger: #FF8076;
+    --color-info: #8DAAFF;
+    --color-gray-50: #1e2025;
+    --color-gray-100: #25282e;
+    --color-gray-200: #2f3239;
+    --color-gray-300: #3c4048;
+    --color-gray-400: #6a7080;
+    --color-gray-500: #9298a5;
+    --color-gray-600: #b3b8c2;
+    --color-gray-700: #ced2d9;
+    --color-gray-800: #e2e5ea;
+    --color-gray-900: #f1f2f5;
+}
+
+/* "fit": screens wide and tall enough for the dashboard's fixed-height pages
+   (the kit's AdminPageLayout), where only the card's body scrolls. */
+@custom-variant fit (@media (min-width: 64rem) and (min-height: 40rem));
+
+/* The dashboard's look. Mkreativity's arrangement in TenaFi's own colours
+   (Kevin, 23 December 2026): blurred glass cards (the kit's glass.css) over
+   warm white with yellow light, or near-black for people who pick dark. */
+.admin-theme {
+    --tena-backdrop:
+        radial-gradient(ellipse 55% 45% at 88% 4%, rgb(255 211 0 / 0.2), transparent 75%),
+        radial-gradient(ellipse 50% 50% at 30% 100%, rgb(255 177 0 / 0.14), transparent 75%),
+        linear-gradient(180deg, #FFFEFA 0%, #F6F3E8 100%);
+    --tena-sidebar: linear-gradient(180deg, #1F1E1B 0%, #141311 100%);
+    --tena-header: rgb(253 252 247 / 0.86);
+    --okjt-glass: rgb(255 255 255 / 0.62);
+    --okjt-glass-solid: #FFFEFB;
+    --okjt-glass-line: rgb(27 27 27 / 0.1);
+    --okjt-toolbar-bg: rgb(255 254 250 / 0.94);
+    --okjt-toolbar-border: rgb(27 27 27 / 0.12);
+    --okjt-control-fill: #FFD300;
+    --okjt-control-on-fill: #1B1B1B;
+    --okjt-badge-ok: #1E7D45;
+    --okjt-badge-wait: #E0A800;
+    --okjt-badge-risk: #B8352B;
+    --okjt-badge-info: #2F5FC8;
+    --okjt-dialog-backdrop: rgb(20 19 17 / 0.45);
+    /* The kit's quiet words, dark enough to read on the cards. */
+    --color-tone-400: #6F6B62;
+    --color-tone-500: #5F5B53;
+}
+
+.admin-theme[data-theme="dark"] {
+    --tena-backdrop:
+        radial-gradient(ellipse 55% 45% at 88% 4%, rgb(255 211 0 / 0.12), transparent 70%),
+        radial-gradient(ellipse 50% 50% at 30% 100%, rgb(255 177 0 / 0.08), transparent 70%),
+        linear-gradient(180deg, #121315 0%, #0A0B0C 100%);
+    --tena-sidebar: linear-gradient(180deg, #131417 0%, #0B0C0E 100%);
+    --tena-header: rgb(15 16 19 / 0.82);
+    --okjt-glass: rgb(32 34 40 / 0.58);
+    --okjt-glass-solid: #1A1C21;
+    --okjt-glass-line: rgb(255 255 255 / 0.1);
+    --okjt-toolbar-bg: rgb(20 21 25 / 0.94);
+    --okjt-toolbar-border: rgb(255 255 255 / 0.16);
+    --okjt-badge-ok: #5ACB8A;
+    --okjt-badge-wait: #FFD300;
+    --okjt-badge-risk: #FF8076;
+    --okjt-badge-info: #8DAAFF;
+    --okjt-dialog-backdrop: rgb(0 0 0 / 0.65);
+    --color-tone-400: #969CA8;
+    --color-tone-500: #A6ACB7;
+    /* Status tints: the pale fills go quiet and their dark words light. */
+    --color-red-50: rgb(255 128 118 / 0.12);
+    --color-green-50: rgb(90 203 138 / 0.12);
+    --color-amber-50: rgb(240 182 74 / 0.12);
+    --color-blue-50: rgb(141 170 255 / 0.12);
+}
+
+/* The sidebar is dark in both, so white stays white on it. */
+.dark.admin-theme aside {
+    --color-white: #FFFFFF;
+}
+
+.admin-theme body {
+    color: var(--color-body);
+}
+
+/* An in-page side column that stays in view while the page scrolls. */
+@utility dashboard-sticky-side {
+    @media (min-width: 1024px) {
+        position: sticky;
+        top: 5rem;
+        align-self: start;
+    }
+}

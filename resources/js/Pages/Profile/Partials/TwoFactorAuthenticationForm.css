@@ -1,0 +1,70 @@
+@reference "../../../../css/theme.css";
+
+.twofa-content {
+    @apply space-y-6;
+}
+
+.twofa-setup-card {
+    @apply mx-auto max-w-sm space-y-5;
+}
+
+.twofa-setup-header {
+    @apply text-center;
+}
+
+.twofa-setup-title {
+    @apply text-base font-semibold text-ink;
+}
+
+.twofa-setup-desc,
+.twofa-manual-label {
+    @apply mt-1 text-sm text-soft;
+}
+
+.twofa-qr-container {
+    @apply mx-auto w-fit rounded-xl border border-line bg-[#fff] p-4;
+}
+
+.twofa-manual-secret {
+    @apply text-center;
+}
+
+.twofa-manual-code {
+    @apply mt-1 block select-all break-all rounded-xl bg-contrast/5 px-4 py-2 font-mono text-sm text-ink;
+}
+
+.twofa-setup-actions {
+    @apply mt-5 flex flex-wrap justify-center gap-3;
+}
+
+.twofa-recovery-section {
+    @apply space-y-3;
+}
+
+.twofa-recovery-toggle {
+    @apply text-xs font-bold text-soft hover:text-ink underline transition-colors;
+}
+
+.twofa-recovery-card {
+    @apply p-6 bg-contrast/5 rounded-2xl border border-line space-y-4 overflow-hidden;
+}
+
+.twofa-recovery-header {
+    @apply flex items-center justify-between;
+}
+
+.twofa-recovery-desc {
+    @apply text-xs font-medium text-soft;
+}
+
+.twofa-recovery-copy {
+    @apply flex items-center gap-1.5 text-xs font-bold text-soft hover:text-ink transition-colors;
+}
+
+.twofa-recovery-grid {
+    @apply grid grid-cols-2 gap-2;
+}
+
+.twofa-recovery-code {
+    @apply px-3 py-2 bg-contrast/5 rounded-xl text-xs font-mono text-body text-center;
+}

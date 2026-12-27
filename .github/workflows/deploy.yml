@@ -1,0 +1,80 @@
+# Deploys TenaFi to the Hestia VPS (tena-fi.com) with the OKJT deploy kit,
+# after CI ("Test & Auto-Fix Suite") passes on main. Laravel + Vite/React/
+# Inertia in the repo root: the kit runs composer + npm on the runner, rsyncs
+# a release into private/tenafi/releases/, migrates, switches the symlink and
+# verifies. Queue worker and scheduler run under PM2.
+#
+# Tests can finish out of order when changes are merged close together. A
+# version is left out when a newer one has already passed, so an older version
+# never replaces a newer one. A deploy started by hand always runs.
+#
+# Runs only once the repository variable DEPLOY_ENABLED is "true" (set after
+# the VPS site, DB and secrets exist), or by hand via workflow_dispatch.
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: ["Test & Auto-Fix Suite"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  # The settings live in the server's own .env, and a deploy keeps them. Only a
+  # PROD_ENV secret, when there is one, replaces that file: this parses it with Laravel's own dotenv parser before anything
+  # ships, so a malformed line fails here (by line number and key, never value)
+  # instead of at "artisan migrate" on the server.
+  validate-env:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (vars.DEPLOY_ENABLED == 'true' && github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      outdated: ${{ steps.newest.outputs.outdated }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          sparse-checkout: scripts
+      - name: Check PROD_ENV parses
+        env:
+          PROD_ENV: ${{ secrets.PROD_ENV }}
+        run: |
+          [ -n "$PROD_ENV" ] || { echo "No PROD_ENV secret: the server keeps its own .env."; exit 0; }
+          mkdir -p "$RUNNER_TEMP/dotenv" && cd "$RUNNER_TEMP/dotenv"
+          composer require -q --no-interaction vlucas/phpdotenv:5.8.1
+          printf '%s\n' "$PROD_ENV" > prod.env
+          php "$GITHUB_WORKSPACE/scripts/check-env.php" prod.env vendor/autoload.php
+      # Checked here, before the deploy joins the queue: GitHub keeps only the
+      # last one waiting, so an outdated deploy in the queue would cancel a
+      # newer one.
+      - name: Check no newer version has passed
+        id: newest
+        uses: Juniortambo2628/OKJT/deploy-kit/actions/newest@main
+
+  deploy:
+    needs: validate-env
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (vars.DEPLOY_ENABLED == 'true' && github.event.workflow_run.conclusion == 'success' &&
+       needs.validate-env.outputs.outdated != 'true')
+    uses: Juniortambo2628/OKJT/.github/workflows/deploy-laravel.yml@main
+    with:
+      domain: tena-fi.com
+      app_name: tenafi
+      ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      node_version: '20'
+      npm_flags: --legacy-peer-deps
+      queue: true
+      scheduler: true
+      health_path: /up
+    secrets:
+      VPS_HOST: ${{ secrets.VPS_HOST }}
+      VPS_PORT: ${{ secrets.VPS_PORT }}
+      VPS_USER: ${{ secrets.VPS_USER }}
+      VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+      VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+      ENV_FILE: ${{ secrets.PROD_ENV }}

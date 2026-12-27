@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /host/
+Disallow: /staff/
+Disallow: /g/
+Disallow: /profile
+Disallow: /api/
+
+Sitemap: https://tena-fi.com/sitemap.xml

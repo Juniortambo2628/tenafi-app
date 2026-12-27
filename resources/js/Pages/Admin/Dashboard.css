@@ -1,0 +1,18 @@
+@reference "../../../css/theme.css";
+
+.admin-overview,
+.admin-chart-row {
+    @apply grid gap-5 lg:grid-cols-2;
+}
+
+.admin-overview > :first-child {
+    @apply lg:col-span-2;
+}
+
+.admin-full-width {
+    @apply space-y-5;
+}
+
+.admin-view-all-link {
+    @apply text-sm font-medium text-ink underline underline-offset-4;
+}

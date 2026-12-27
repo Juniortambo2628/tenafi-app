@@ -1,0 +1,44 @@
+@reference "../../../css/theme.css";
+
+.data-table__line {
+    @apply block truncate;
+}
+
+.data-table__line--sub {
+    @apply mt-0.5 text-xs font-normal text-tone-500;
+}
+
+.data-table__header {
+    @apply flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-tone-100 px-5 py-4;
+}
+
+.data-table__title {
+    @apply text-lg font-semibold text-ink;
+}
+
+.data-table__all {
+    @apply inline-flex items-center gap-2 text-sm text-body;
+}
+
+.data-table__search {
+    @apply ml-auto flex h-10 w-full items-center gap-2 rounded-full border border-contrast/15 px-4 text-tone-500 focus-within:border-contrast/40 sm:w-72;
+}
+
+.data-table__search input {
+    @apply min-w-0 flex-1 border-0 bg-transparent p-0 text-sm text-ink outline-none focus:ring-0;
+}
+
+.data-table__checkbox {
+    @apply h-4 w-4 cursor-pointer rounded border-contrast/30 bg-transparent accent-primary text-primary focus:ring-primary;
+}
+
+.data-table__footer {
+    @apply px-5 py-3;
+}
+
+/* The first column names the row: it gets the room, all of it on a narrow card. */
+@container (min-width: 36rem) {
+    .data-table th:first-child {
+        --name-width: 26%;
+    }
+}

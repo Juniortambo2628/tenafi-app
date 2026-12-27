@@ -1,0 +1,25 @@
+@reference "../../../../css/theme.css";
+
+.host-marketing-index-intro {
+    @apply mb-3 max-w-prose text-sm text-soft;
+}
+
+.host-marketing-index-rows {
+    @apply divide-y divide-line;
+}
+
+.host-marketing-index-row {
+    @apply flex items-center justify-between gap-4 py-3.5 text-sm text-body;
+}
+
+.host-marketing-index-row b {
+    @apply block font-semibold text-ink;
+}
+
+.host-marketing-index-row small {
+    @apply mt-0.5 block text-xs text-soft;
+}
+
+.host-marketing-index-row--link {
+    @apply hover:text-ink;
+}

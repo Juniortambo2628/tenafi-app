@@ -1,0 +1,5 @@
+@reference "../../../../css/theme.css";
+
+.policy-create-edit__card-inner {
+    @apply max-w-4xl;
+}

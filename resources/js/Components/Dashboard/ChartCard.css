@@ -1,0 +1,63 @@
+@reference "../../../css/theme.css";
+
+.chart-card {
+    min-width: 0;
+    @apply rounded-2xl border border-tone-100 overflow-hidden;
+}
+
+.chart-card__header {
+    @apply px-5 pt-5 pb-3;
+}
+
+.chart-card__title {
+    @apply text-base font-semibold text-ink;
+}
+
+.chart-card__subtitle {
+    @apply mt-1 text-sm text-soft;
+}
+
+.chart-card__body {
+    @apply w-full px-3 pb-4 text-soft;
+}
+
+.chart-card__skeleton {
+    @apply w-full h-full flex flex-col justify-end gap-2 px-4 pb-4;
+}
+
+.chart-card__skeleton-bar {
+    @apply h-2 bg-black/5 rounded-full w-1/3;
+}
+
+.chart-card__skeleton-area {
+    @apply h-24 bg-black/[0.02] rounded-xl;
+}
+
+.chart-card__empty {
+    @apply flex items-center justify-center h-full text-sm text-soft font-semibold;
+}
+
+/* Tooltip */
+.chart-tooltip {
+    @apply bg-[var(--okjt-glass-solid)] rounded-xl border border-tone-200 px-4 py-3 min-w-[120px];
+}
+
+.chart-tooltip__label {
+    @apply mb-2 text-xs text-soft;
+}
+
+.chart-tooltip__item {
+    @apply flex items-center gap-2 text-sm;
+}
+
+.chart-tooltip__dot {
+    @apply w-2 h-2 rounded-full flex-shrink-0;
+}
+
+.chart-tooltip__name {
+    @apply text-soft font-medium flex-1;
+}
+
+.chart-tooltip__value {
+    @apply font-semibold text-ink;
+}

@@ -1,0 +1,85 @@
+@reference "../../../css/theme.css";
+
+.json-array-editor {
+    @apply space-y-3;
+}
+
+.json-array-editor__header {
+    @apply flex items-center justify-between;
+}
+
+.json-array-editor__label {
+    @apply text-xs font-semibold text-soft;
+}
+
+.json-array-editor__add {
+    @apply flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-primary
+           bg-primary/10 rounded-lg hover:bg-primary/20 transition-colors;
+}
+
+.json-array-editor__items {
+    @apply space-y-3;
+}
+
+.json-array-editor__item {
+    @apply bg-contrast/[0.03] rounded-xl p-5 border border-line space-y-4;
+}
+
+.json-array-editor__item-header {
+    @apply flex items-center gap-3;
+}
+
+.json-array-editor__item-num {
+    @apply w-7 h-7 rounded-full bg-black dark:bg-[#2b2e35] text-primary flex items-center justify-center
+           text-xs font-medium flex-shrink-0;
+}
+
+.json-array-editor__item-title {
+    @apply font-semibold text-sm flex-1 truncate;
+}
+
+.json-array-editor__item-remove {
+    @apply p-1.5 rounded-lg text-soft hover:text-red-500 hover:bg-red-50 transition-all;
+}
+
+.json-array-editor__item-fields {
+    @apply space-y-3;
+}
+
+.json-array-editor__field {
+    @apply space-y-1.5;
+}
+
+.json-array-editor__field-label {
+    @apply block text-xs font-medium text-soft;
+}
+
+.json-array-editor__input {
+    @apply w-full px-4 py-2.5 rounded-xl border border-line bg-white text-sm
+           focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary
+           transition-all placeholder:text-soft;
+}
+
+.json-array-editor__textarea {
+    @apply w-full px-4 py-2.5 rounded-xl border border-line bg-white text-sm resize-y
+           focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary
+           transition-all placeholder:text-soft;
+}
+
+.json-array-editor__empty-add {
+    @apply flex items-center justify-center gap-2 w-full py-8 rounded-xl border-2 border-dashed
+           border-line text-soft hover:text-primary hover:border-primary/30
+           transition-all cursor-pointer;
+}
+
+.json-array-editor__item-move {
+    @apply px-1.5 text-xs text-soft hover:text-black disabled:opacity-20;
+}
+
+.json-array-editor__checkbox {
+    @apply inline-flex items-center gap-2 text-sm;
+}
+
+.json-array-editor__hint {
+    @apply mt-1 text-xs text-soft;
+}

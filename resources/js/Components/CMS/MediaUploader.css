@@ -1,0 +1,195 @@
+@reference "../../../css/theme.css";
+
+.cms-uploader__input-hidden {
+    @apply hidden;
+}
+
+.cms-uploader {
+    @apply relative;
+}
+
+.cms-uploader__dropzone {
+    @apply border-2 border-dashed border-line rounded-xl p-8 text-center cursor-pointer
+           hover:border-primary hover:bg-primary/5 transition-all duration-200;
+}
+
+.cms-uploader__dropzone-content {
+    @apply flex flex-col items-center gap-2;
+}
+
+.cms-uploader__dropzone-icon {
+    @apply w-8 h-8 text-soft;
+}
+
+.cms-uploader__dropzone-text {
+    @apply text-sm text-soft font-medium;
+}
+
+.cms-uploader__dropzone-hint {
+    @apply text-xs text-soft;
+}
+
+.cms-uploader__error {
+    @apply mt-2 px-3 py-2 bg-red-50 text-red-600 text-xs rounded-lg;
+}
+
+.cms-uploader__progress {
+    @apply absolute inset-0 flex items-center justify-center gap-2 bg-white/80 backdrop-blur-sm rounded-xl z-10;
+}
+
+.cms-uploader__spinner {
+    @apply w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin;
+}
+
+.cms-media-card {
+    @apply bg-white rounded-xl border border-line overflow-hidden;
+}
+
+.cms-media-card__preview {
+    @apply relative h-48 bg-contrast/[0.03] overflow-hidden;
+}
+
+.cms-media-card__image {
+    @apply w-full h-full object-cover;
+}
+
+.cms-media-card__video {
+    @apply w-full h-full object-cover;
+}
+
+/* Replace / Crop / Download / Delete: always visible, so they work by touch too. */
+.cms-media-card__actions {
+    @apply flex flex-wrap gap-2 px-3 pb-3;
+}
+
+.cms-media-card__action {
+    @apply inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-2
+           text-xs font-semibold text-dark hover:border-dark transition-colors cursor-pointer;
+    min-height: 36px;
+}
+
+.cms-media-card__action--primary {
+    @apply bg-primary border-primary hover:border-dark;
+}
+
+.cms-media-card__action--danger {
+    @apply text-red-600 hover:border-red-400;
+}
+
+.cms-media-card__info {
+    @apply px-3 pt-3 pb-2 flex items-center justify-between gap-2;
+}
+
+.cms-media-card__title {
+    @apply text-sm font-semibold text-dark min-w-0;
+}
+
+/* "Not showing on the site right now" (a drawing is shown in its place). */
+.cms-media-card__notice {
+    @apply mx-3 mb-3 flex items-start gap-1.5 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800;
+}
+
+.cms-media-card__dims {
+    @apply text-xs font-mono text-soft;
+}
+
+/* Changer panel (inline below preview) */
+.cms-media-card__changer {
+    @apply border-t border-line p-3 space-y-3 bg-contrast/[0.03];
+}
+
+.cms-uploader--compact {
+    @apply text-sm;
+}
+
+/* Media Slot (empty state with toggle) */
+.cms-media-slot {
+    @apply bg-white rounded-xl border border-line overflow-hidden;
+}
+
+/* The slot's name gets its own line; the Upload / Library switch sits under it. */
+.cms-media-slot__header {
+    @apply flex flex-col items-start gap-2 px-4 py-3 border-b border-line;
+}
+
+.cms-media-slot__key {
+    @apply text-sm font-semibold text-dark;
+}
+
+.cms-media-slot > .cms-media-card__notice {
+    @apply mt-3;
+}
+
+.cms-media-slot__toggle {
+    @apply flex bg-contrast/5 rounded-lg p-0.5;
+}
+
+.cms-media-slot__toggle-btn {
+    @apply px-3 py-1 text-xs font-semibold rounded-md transition-all
+           text-soft hover:text-body;
+}
+
+.cms-media-slot__toggle-btn--active {
+    @apply bg-white text-black shadow-sm;
+}
+
+/* Library Browser */
+.cms-library {
+    @apply p-4 space-y-3;
+}
+
+.cms-library__search {
+    @apply relative;
+}
+
+.cms-library__search-icon {
+    @apply absolute left-3 top-1/2 -translate-y-1/2 text-soft;
+}
+
+.cms-library__search-input {
+    @apply w-full pl-9 pr-4 py-2.5 text-sm bg-contrast/[0.03] border border-line rounded-xl
+           focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/20
+           placeholder:text-gray-300 transition-all;
+}
+
+.cms-library__grid {
+    @apply grid grid-cols-3 gap-2 max-h-60 overflow-y-auto;
+}
+
+.cms-library__item {
+    @apply relative rounded-lg overflow-hidden border border-line
+           hover:border-primary hover:shadow-md transition-all cursor-pointer text-left;
+}
+
+.cms-library__item-preview {
+    @apply aspect-square bg-contrast/[0.03] overflow-hidden;
+}
+
+.cms-library__item-thumb {
+    @apply w-full h-full object-cover;
+}
+
+.cms-library__item-info {
+    @apply px-2 py-1.5 space-y-0.5;
+}
+
+.cms-library__item-key {
+    @apply block text-xs font-medium text-soft truncate;
+}
+
+.cms-library__item-section {
+    @apply block text-xs text-soft truncate;
+}
+
+.cms-library__item:hover .cms-library__item-overlay {
+    @apply opacity-100;
+}
+
+.cms-library__item-overlay {
+    @apply absolute inset-0 flex items-center justify-center bg-black/40 text-white text-xs font-medium
+           opacity-0 transition-opacity pointer-events-none;
+}
+
+.cms-library__empty {
+    @apply col-span-3 text-center text-sm text-soft py-8;
+}

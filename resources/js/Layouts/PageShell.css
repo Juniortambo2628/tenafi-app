@@ -1,0 +1,6 @@
+@reference "../../css/theme.css";
+
+/* What a page's data is chosen by (a day, a site), above it. */
+.page-aside {
+    @apply mb-4 flex flex-none flex-wrap items-center gap-2;
+}

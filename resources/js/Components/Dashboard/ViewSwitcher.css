@@ -1,0 +1,14 @@
+@reference "../../../css/theme.css";
+
+/* The tabs inside a dialog. On a page they are the side panel. */
+.view-switcher {
+    @apply mb-5 flex max-w-full items-center gap-1 overflow-x-auto border-b border-line;
+}
+
+.view-switcher__tab {
+    @apply -mb-px flex min-h-11 flex-none items-center gap-2 whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-medium text-soft transition-colors hover:text-ink;
+}
+
+.view-switcher__tab--active {
+    @apply border-primary text-ink;
+}

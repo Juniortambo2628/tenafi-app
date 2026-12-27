@@ -1,0 +1,329 @@
+@reference "../../../css/theme.css";
+
+.hero-wrapper {
+    @apply pt-28 pb-16 md:pt-36 md:pb-24 lg:pt-44 bg-gray-50;
+}
+
+/* Wider than the page's other sections so the two columns have room. */
+.hero-container {
+    @apply max-w-[88rem] mx-auto px-4 sm:px-6 lg:px-8;
+}
+
+.hero-main-card {
+    @apply bg-white rounded-[2rem] shadow-sm border border-gray-100 overflow-hidden;
+}
+
+.hero-content {
+    @apply grid grid-cols-1 items-center gap-10 p-6 sm:p-8 md:p-12 xl:p-16;
+}
+
+/* Two columns from 1024px: the words get a little more room than the picture. */
+@media (min-width: 1024px) {
+    .hero-content {
+        grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+        gap: 3rem;
+    }
+}
+
+.hero-text {
+    @apply w-full min-w-0;
+}
+
+/* The pill always stays on one line inside the text column (FitText
+   shrinks the font to fit). */
+.hero-badge-wrap {
+    @apply mb-6 min-w-0;
+}
+
+.hero-badge {
+    @apply inline-block align-top bg-dark text-primary font-bold px-5 py-2.5 rounded-full tracking-wide;
+}
+
+.hero-title {
+    font-family: system-ui, -apple-system, sans-serif;
+    letter-spacing: -0.5px;
+    @apply text-[2.25rem] sm:text-5xl xl:text-[3.5rem] font-bold text-dark leading-[1.08] mb-5;
+    text-wrap: balance;
+}
+
+.hero-title-highlight {
+    @apply text-primary;
+}
+
+.hero-subtitle {
+    @apply text-base sm:text-lg text-gray-600 mb-6 leading-relaxed;
+    max-width: 38rem;
+    max-width: 100%;
+    overflow-wrap: break-word;
+}
+
+.hero-cta-group {
+    @apply flex flex-col sm:flex-row gap-4;
+}
+
+.hero-btn-primary,
+.hero-btn-secondary {
+    @apply px-6 py-4 rounded-xl font-bold transition-all duration-300;
+    font-size: 0.9375rem;
+    flex: 1 1 0;
+    min-width: 0;
+    text-align: center;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hero-btn-primary {
+    @apply bg-dark text-white shadow-lg hover:shadow-xl hover:-translate-y-0.5;
+}
+
+.hero-btn-secondary {
+    @apply bg-transparent text-dark border-2 border-dark hover:bg-dark hover:text-white;
+}
+
+.hero-image-col {
+    @apply w-full min-w-0;
+}
+
+.hero-image-wrap {
+    @apply relative rounded-2xl overflow-hidden;
+}
+
+.hero-image {
+    @apply w-full h-auto object-cover rounded-2xl;
+    aspect-ratio: 4/3;
+}
+
+.hero-features-row {
+    @apply mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6;
+}
+
+.hero-feature-item {
+    @apply flex-none;
+}
+
+.hero-feature-card {
+    @apply bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100 hover:-translate-y-1 transition-transform duration-300 h-full flex flex-col;
+}
+
+.hero-feature-image-wrap {
+    @apply relative h-40 overflow-hidden;
+}
+
+.hero-feature-image {
+    @apply w-full h-full object-cover;
+}
+
+.hero-feature-image-overlay {
+    @apply absolute inset-0 bg-dark/60 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity duration-300;
+}
+
+.hero-feature-content {
+    @apply p-5 flex-1 flex flex-col;
+}
+
+.hero-feature-title {
+    @apply text-base font-bold text-dark mb-2;
+}
+
+.hero-feature-desc {
+    @apply text-gray-500 text-sm leading-relaxed flex-1;
+}
+
+.hero-body {
+    @apply -mt-2 mb-7 text-base text-muted leading-relaxed;
+    max-width: 38rem;
+}
+
+/* Rich text from the CMS editor must wrap inside the text column, even
+   when it carries inline styles or highlights. */
+.hero-subtitle,
+.hero-body,
+.hero-subtitle *,
+.hero-body * {
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+}
+
+.hero-note {
+    @apply mt-6 text-sm text-muted;
+}
+
+/* Homepage extras: audience strip, price line, ticks, counter, drawn visual. */
+
+/* "Made for" strip across the bottom of the hero card, so the links don't crowd the buttons. */
+.hero-audiences {
+    @apply flex flex-wrap items-center border-t border-gray-100;
+    gap: 8px 10px;
+    padding: 18px 24px;
+}
+
+@media (min-width: 768px) {
+    .hero-audiences { padding: 20px 48px; }
+}
+
+@media (min-width: 1280px) {
+    .hero-audiences { padding: 22px 64px; }
+}
+
+.hero-audiences__label {
+    @apply text-xs font-black uppercase tracking-widest text-muted;
+    margin-right: 4px;
+}
+
+.hero-audiences a {
+    @apply inline-flex items-center rounded-full bg-white text-dark no-underline font-bold;
+    min-height: 40px;
+    padding: 0 14px;
+    font-size: 14px;
+    border: 1.5px solid rgba(30, 30, 30, 0.14);
+}
+
+.hero-audiences a:hover {
+    @apply border-dark;
+}
+
+.hero-price-line {
+    margin-top: 18px;
+    font-size: 16px;
+    color: #3E4250;
+}
+
+.hero-price-line a {
+    @apply font-extrabold text-dark underline;
+}
+
+.hero-ticks {
+    @apply flex flex-wrap list-none p-0;
+    gap: 6px 18px;
+    margin: 14px 0 0;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.hero-ticks li {
+    @apply inline-flex items-center;
+    gap: 6px;
+}
+
+.hero-ticks svg {
+    @apply shrink-0;
+    color: #0F6B4E;
+}
+
+.hero-slots {
+    margin: 18px 0 0;
+}
+
+.hero-visual {
+    @apply relative flex flex-col items-center;
+    gap: 20px;
+    padding: 4px 0 8px;
+}
+
+.hero-visual__phone-wrap {
+    @apply relative shrink-0;
+}
+
+.hero-visual .mk-example {
+    right: -8px;
+}
+
+.hero-visual__cards {
+    @apply flex w-full flex-col list-none m-0 p-0;
+    gap: 12px;
+    max-width: 22rem;
+}
+
+.hero-float {
+    @apply flex items-start bg-white text-dark;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    border: 1px solid rgba(30, 30, 30, 0.06);
+    box-shadow: 0 14px 34px rgba(20, 20, 20, 0.12);
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+.hero-float__text {
+    @apply min-w-0;
+}
+
+.hero-float b {
+    @apply block;
+    font-size: 13px;
+}
+
+.hero-float small {
+    @apply block text-muted;
+    font-size: 12px;
+}
+
+.hero-float__ic {
+    @apply flex items-center justify-center shrink-0 bg-primary text-dark;
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    font-weight: 900;
+}
+
+/* Tablets (one column, plenty of width) and wide screens: the cards stand
+   beside the phone as a slightly staggered stack. In the narrower two-column
+   range (1024-1279px) they sit under it. */
+@media (min-width: 640px) and (max-width: 1023.98px), (min-width: 1280px) {
+    .hero-visual--cards {
+        @apply flex-row justify-center;
+        gap: 24px;
+    }
+
+    .hero-visual__cards {
+        width: 15rem;
+        max-width: none;
+        flex: 0 0 15rem;
+    }
+
+    .hero-float--1 { transform: translateX(-18px); }
+}
+
+/* "dark" hero (events page). */
+.hero-main-card--dark {
+    @apply bg-dark border-dark text-white;
+    background: radial-gradient(60% 70% at 85% 10%, rgba(255, 211, 0, 0.2), transparent 60%), var(--color-dark);
+}
+
+.hero-main-card--dark .hero-title,
+.hero-main-card--dark .hero-subtitle {
+    @apply text-white;
+}
+
+.hero-main-card--dark .hero-body,
+.hero-main-card--dark .hero-ticks {
+    color: rgba(255, 255, 255, 0.82);
+}
+
+.hero-main-card--dark .hero-ticks svg {
+    @apply text-primary;
+}
+
+.hero-main-card--dark .hero-badge {
+    @apply bg-primary text-dark;
+}
+
+.hero-main-card--dark .hero-btn-secondary {
+    @apply text-white border-white bg-transparent;
+}
+
+.hero-main-card--dark .hero-btn-primary {
+    @apply bg-primary text-dark border-primary;
+}
+
+.hero-main-card--dark .hero-audiences {
+    border-color: rgba(255, 255, 255, 0.12);
+}
+
+.hero-main-card--dark .hero-audiences__label {
+    color: rgba(255, 255, 255, 0.7);
+}

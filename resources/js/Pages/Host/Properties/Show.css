@@ -1,0 +1,13 @@
+@reference "../../../../css/theme.css";
+
+.host-properties-show-steps {
+    @apply list-decimal space-y-3 pl-5 text-sm text-body;
+}
+
+.host-properties-show-note {
+    @apply mt-5 max-w-prose text-xs text-soft;
+}
+
+.host-properties-show-photo {
+    @apply mt-5 h-56 w-full rounded-xl object-cover;
+}

@@ -1,0 +1,42 @@
+# Opens the public, admin and host pages in a browser and checks them for
+# accessibility faults (tests/accessibility). On its own, so it never holds up
+# a deploy: deploy.yml waits only for "Test & Auto-Fix Suite".
+name: Accessibility
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: accessibility-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pages:
+    name: Pages on a phone and a laptop
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, intl, pdo_sqlite, zip, bcmath, pcntl, dom, curl, openssl
+          coverage: none
+          tools: composer:v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - run: composer install --no-interaction --prefer-dist
+      - run: npm ci --legacy-peer-deps
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: cp .env.example .env && php artisan key:generate
+      - run: npm run test:accessibility

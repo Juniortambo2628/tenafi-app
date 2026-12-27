@@ -1,0 +1,45 @@
+@reference "../../css/theme.css";
+
+.tena-modal {
+    /* Over the search dialog, the cookie banner and a long form (z-150): it can open from each. */
+    @apply relative z-[200];
+}
+
+.tena-modal__backdrop {
+    @apply fixed inset-0 transition-opacity data-[closed]:opacity-0 data-[enter]:duration-300 data-[leave]:duration-200 data-[enter]:ease-out data-[leave]:ease-in;
+}
+
+.tena-modal__wrapper {
+    @apply fixed inset-0 z-10 w-screen overflow-y-auto;
+}
+
+.tena-modal__container {
+    @apply flex min-h-full items-center justify-center p-3 text-center sm:p-6;
+}
+
+/* Never taller than the screen: the panel is a column, so a dialog's header and
+   action bar stay put and only its middle (the body) scrolls. */
+.tena-modal__panel {
+    @apply relative w-full transform text-left transition-all;
+    max-height: calc(100dvh - 1.5rem);
+}
+
+@media (min-width: 640px) {
+    .tena-modal__panel { max-height: calc(100dvh - 3rem); }
+}
+
+/* Each size is a step wider than Tailwind's name, so forms aren't cramped. */
+.tena-modal__panel--sm { @apply sm:max-w-md; }
+.tena-modal__panel--md { @apply sm:max-w-lg; }
+.tena-modal__panel--lg { @apply sm:max-w-2xl; }
+.tena-modal__panel--xl { @apply sm:max-w-3xl; }
+.tena-modal__panel--2xl { @apply sm:max-w-3xl; }
+.tena-modal__panel--3xl { @apply sm:max-w-4xl; }
+.tena-modal__panel--4xl { @apply sm:max-w-4xl; }
+.tena-modal__panel--5xl { @apply sm:max-w-5xl; }
+.tena-modal__panel--6xl { @apply sm:max-w-6xl; }
+.tena-modal__panel--7xl { @apply sm:max-w-7xl; }
+
+.tena-modal__panel {
+    @apply duration-300 ease-out data-[closed]:opacity-0 data-[closed]:translate-y-4 data-[closed]:sm:translate-y-0 data-[closed]:sm:scale-95 data-[leave]:duration-200 data-[leave]:ease-in;
+}

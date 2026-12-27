@@ -1,0 +1,13 @@
+@reference "../../../../css/theme.css";
+
+.visitors-page__filters {
+    @apply flex w-full flex-wrap gap-2 sm:w-auto;
+}
+
+.visitors-page__filters > * {
+    @apply w-auto min-w-40 flex-1 sm:flex-none;
+}
+
+.visitors-page__form {
+    @apply space-y-4;
+}

@@ -1,0 +1,110 @@
+@reference "../../../css/theme.css";
+
+.comparison-grid {
+    @apply grid grid-cols-1 gap-6 md:grid-cols-2 max-w-5xl mx-auto;
+}
+
+.comparison-col {
+    @apply flex flex-col gap-4 rounded-3xl border border-gray-200 bg-white p-8;
+}
+
+.comparison-col--highlight {
+    @apply border-primary bg-primary/10 shadow-lg;
+}
+
+.comparison-label {
+    @apply text-sm font-bold uppercase tracking-widest text-muted;
+}
+
+.comparison-stat {
+    @apply flex items-baseline gap-3;
+}
+
+.comparison-stat-value {
+    @apply text-5xl font-black leading-none text-dark;
+}
+
+.comparison-stat-label {
+    @apply text-sm text-muted;
+}
+
+.comparison-points {
+    @apply space-y-3;
+}
+
+.comparison-points li {
+    @apply flex items-start gap-2 text-dark;
+}
+
+.comparison-point-icon {
+    @apply mt-1 shrink-0 text-dark;
+}
+
+.comparison-text {
+    @apply text-dark font-medium;
+}
+
+.comparison-note {
+    @apply mt-10 text-center text-lg font-semibold text-dark max-w-3xl mx-auto;
+}
+
+.comparison-sources {
+    @apply mt-6 text-center text-xs text-muted max-w-3xl mx-auto;
+}
+
+/* "versus" (homepage): today vs with TenaFi, the TenaFi panel dark. */
+.comparison-grid--versus .comparison-col--highlight {
+    @apply bg-dark text-white border-dark;
+}
+
+.comparison-grid--versus .comparison-col--highlight .comparison-label {
+    @apply text-primary;
+}
+
+.comparison-grid--versus .comparison-col--highlight .comparison-points {
+    @apply text-white;
+}
+
+.comparison-point-icon--no {
+    color: #B42318;
+}
+
+.comparison-grid--versus .comparison-col--highlight .comparison-point-icon {
+    @apply text-primary;
+}
+
+.comparison-stats {
+    @apply grid list-none p-0 max-w-5xl mx-auto;
+    gap: 14px;
+    margin: 28px auto 0;
+}
+
+@media (min-width: 768px) {
+    .comparison-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.comparison-stats li {
+    @apply flex flex-col;
+    gap: 4px;
+    border-top: 3px solid var(--color-primary);
+    padding-top: 10px;
+}
+
+.comparison-stats b {
+    @apply text-dark;
+    font-size: 32px;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.02em;
+}
+
+.comparison-stats span {
+    @apply text-muted;
+    font-size: 14px;
+}
+
+.comparison-grid--versus .comparison-col--highlight .comparison-points li {
+    @apply text-white;
+}

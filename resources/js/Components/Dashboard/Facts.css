@@ -1,0 +1,61 @@
+@reference "../../../css/theme.css";
+
+.card-head {
+    @apply mb-4 flex flex-wrap items-start justify-between gap-3;
+}
+
+.card-head__title {
+    @apply text-base font-semibold text-ink;
+}
+
+.card-head__text {
+    @apply mt-1 max-w-prose text-sm text-soft;
+}
+
+.facts {
+    @apply grid gap-x-8 sm:grid-cols-2;
+}
+
+.facts__item {
+    @apply min-w-0 border-t border-line py-3;
+}
+
+.facts__item dt {
+    @apply text-xs text-soft;
+}
+
+.facts__item dd {
+    @apply mt-1 break-words text-sm font-medium text-ink;
+}
+
+.rows {
+    @apply divide-y divide-line border-t border-line;
+}
+
+.rows__row {
+    @apply flex min-h-11 items-center justify-between gap-4 py-3 text-sm;
+}
+
+.rows__row--link {
+    @apply transition-opacity hover:opacity-70;
+}
+
+.rows__text {
+    @apply min-w-0;
+}
+
+.rows__text b {
+    @apply block break-words font-medium text-ink;
+}
+
+.rows__text small {
+    @apply mt-0.5 block break-words text-xs text-soft;
+}
+
+.rows__end {
+    @apply flex-none text-right text-xs text-soft;
+}
+
+.rows__empty {
+    @apply border-t border-line py-4 text-sm text-soft;
+}

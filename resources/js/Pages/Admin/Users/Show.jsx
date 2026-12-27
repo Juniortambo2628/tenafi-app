@@ -1,0 +1,96 @@
+import React, { useState } from 'react';
+import StatusBadge from '@/Components/Dashboard/StatusBadge';
+import { router, useForm } from '@inertiajs/react';
+import { notify } from '@/Components/Toast';
+import PillButton from '@/Components/Dashboard/PillButton';
+import PageShell from '@/Layouts/PageShell';
+import Facts, { TitledCard } from '@/Components/Dashboard/Facts';
+import GlassModal from '@/Components/GlassModal';
+import { FormActions, FormField, Select } from '@/Components/Forms/FormPrimitives';
+import { ArrowLeft, Shield, Trash2 } from 'lucide-react';
+import { useConfirm } from '@/hooks/useConfirm';
+
+const ROLES = [
+    { value: 'admin', label: 'Admin' },
+    { value: 'host', label: 'Host' },
+    { value: 'staff', label: 'Staff' },
+    { value: 'guest', label: 'Guest' },
+];
+
+export default function UserShow({ user }) {
+    const { confirm, ConfirmDialogEl } = useConfirm();
+    const { delete: destroy, processing } = useForm();
+    const [editingRole, setEditingRole] = useState(false);
+    const [newRole, setNewRole] = useState(user.role);
+
+    const breadcrumbs = [
+        { label: 'Users', href: route('admin.users.index') },
+        { label: `${user.first_name} ${user.last_name}` },
+    ];
+
+    const handleDelete = async () => {
+        const ok = await confirm({
+            title: 'Delete User',
+            message: `Are you sure you want to delete ${user.first_name} ${user.last_name}? This action cannot be undone.`,
+            confirmLabel: 'Delete',
+            variant: 'danger',
+        });
+        if (ok) destroy(route('admin.users.destroy', user.id));
+    };
+
+    const handleRoleChange = () => {
+        if (newRole === user.role) {
+            setEditingRole(false);
+            return;
+        }
+        router.put(route('admin.users.update', user.id), { role: newRole }, {
+            preserveScroll: true,
+            onSuccess: () => {
+                notify.success(`Role changed to ${newRole}`);
+                setEditingRole(false);
+            },
+            onError: () => notify.error('Failed to update role'),
+        });
+    };
+
+    const cancelRole = () => { setEditingRole(false); setNewRole(user.role); };
+
+    const roleTones = { admin: 'brand', host: 'info', staff: 'warning', guest: 'success' };
+
+    return (
+        <PageShell
+                title={`${user.first_name} ${user.last_name}`}
+                breadcrumbs={breadcrumbs}
+                rootRoute="admin.dashboard"
+                actions={[
+                    { label: 'Back', icon: <ArrowLeft size={16} />, href: route('admin.users.index') },
+                    { label: 'Change role', variant: 'primary', icon: <Shield size={16} />, onClick: () => setEditingRole(true) },
+                    { label: 'Delete User', variant: 'danger', icon: <Trash2 size={16} />, disabled: processing, onClick: handleDelete },
+                ]}
+        >
+            <TitledCard title="Profile" text={`Joined ${new Date(user.created_at).toLocaleDateString()}`}>
+                <Facts items={[
+                    ['Role', <StatusBadge status={user.role} colors={roleTones} />],
+                    ['Email', user.email],
+                    ['Email check', user.email_verified_at ? 'Verified' : 'Not verified'],
+                    ['Phone', user.phone_number],
+                ]} />
+            </TitledCard>
+
+            <GlassModal isOpen={editingRole} onClose={cancelRole} title="Change role" maxWidth="sm">
+                <form onSubmit={(e) => { e.preventDefault(); handleRoleChange(); }} className="space-y-4">
+                    <FormField label="Role">
+                        <Select value={newRole} onChange={(e) => setNewRole(e.target.value)}>
+                            {ROLES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
+                        </Select>
+                    </FormField>
+                    <FormActions>
+                        <PillButton variant="ghost" onClick={cancelRole}>Cancel</PillButton>
+                        <PillButton>Save</PillButton>
+                    </FormActions>
+                </form>
+            </GlassModal>
+            {ConfirmDialogEl}
+        </PageShell>
+    );
+}

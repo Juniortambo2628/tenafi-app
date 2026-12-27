@@ -1,0 +1,9 @@
+@reference "../../../css/theme.css";
+
+.policy-page {
+    @apply pt-32;
+}
+
+.policy-page__content {
+    @apply text-gray-700 leading-relaxed text-base;
+}

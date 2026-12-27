@@ -1,0 +1,7 @@
+@reference "../../css/theme.css";
+
+/* A form's Save and Cancel stay at the bottom of the dialog while the fields scroll. */
+.glass-modal__body .form-actions {
+    @apply sticky -bottom-6 z-10 -mx-5 -mb-6 mt-4 justify-end border-t border-line px-5 py-3 sm:-mx-8 sm:px-8;
+    background: var(--okjt-glass-solid, var(--color-white));
+}

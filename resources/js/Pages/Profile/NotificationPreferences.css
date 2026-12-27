@@ -1,0 +1,21 @@
+@reference "../../../css/theme.css";
+
+.notifications-page__list {
+    @apply divide-y divide-line border-t border-line;
+}
+
+.notifications-page__item {
+    @apply flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-4;
+}
+
+.notifications-page__item legend {
+    @apply float-left w-full text-sm font-semibold text-ink;
+}
+
+.notifications-page__item p {
+    @apply w-full min-w-0 text-sm text-soft sm:w-auto sm:flex-1;
+}
+
+.notifications-page__channels {
+    @apply flex gap-6;
+}

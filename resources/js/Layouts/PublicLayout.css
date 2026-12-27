@@ -1,0 +1,247 @@
+@reference "../../css/theme.css";
+
+.welcome-page {
+    @apply min-h-screen bg-white text-dark selection:bg-primary selection:text-black;
+    /* TenaFi brand font (handoff brand reference) */
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    overflow-x: hidden;
+}
+
+/* Keep #anchor targets clear of the fixed header. */
+.welcome-page [id] {
+    scroll-margin-top: 6rem;
+}
+
+.welcome-page .section-header-title,
+.welcome-page .feature-card-title {
+    font-family: inherit;
+}
+
+/* "Coming soon" badge for features that are not live yet. */
+.soon-badge {
+    @apply ml-2 inline-block rounded-full bg-primary/25 px-2 py-0.5 align-middle text-xs font-bold uppercase tracking-wide text-dark whitespace-nowrap;
+}
+
+.welcome-nav {
+    @apply fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100;
+}
+
+.welcome-nav-container {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+}
+
+.welcome-nav-inner {
+    @apply flex justify-between items-center h-20;
+}
+
+.welcome-nav-logo {
+    @apply flex items-center;
+}
+
+.welcome-nav-logo img {
+    @apply h-10 w-auto;
+}
+
+.welcome-nav-link {
+    @apply text-sm font-bold tracking-wide text-black hover:text-primary transition-colors;
+}
+
+.welcome-nav-link[aria-current='page'] {
+    @apply text-primary;
+}
+
+/* Header navigation: the same links on every page. Audience links carry a
+   megamenu of that page's sections. Mobile: a drawer under the header with
+   menus expanded inline by the chevron. Desktop (lg+, so the five links never run into each other on tablets): an inline row, menus
+   open on hover, keyboard focus or the chevron (touch). */
+.welcome-nav-toggle {
+    @apply ml-1 inline-flex h-11 w-11 items-center justify-center rounded-xl text-dark hover:bg-gray-100 lg:hidden;
+}
+
+.welcome-nav-links {
+    @apply absolute left-0 right-0 top-full hidden max-h-[calc(100vh-5rem)] flex-col overflow-y-auto border-b border-gray-100 bg-white px-4 py-2 shadow-xl;
+    @apply lg:static lg:flex lg:max-h-none lg:flex-row lg:items-center lg:gap-5 xl:gap-8 lg:overflow-visible lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none;
+}
+
+.welcome-nav-links.is-open {
+    @apply flex;
+}
+
+.nav-item {
+    @apply relative border-b border-gray-100 last:border-0 lg:border-0;
+}
+
+.nav-item-row {
+    @apply flex items-center justify-between lg:gap-1;
+}
+
+.nav-item-row .welcome-nav-link {
+    @apply flex-1 py-4 text-base lg:flex-none lg:py-7 lg:text-sm;
+}
+
+.nav-item-toggle {
+    @apply inline-flex h-11 w-11 items-center justify-center rounded-lg text-dark hover:bg-gray-100 lg:h-8 lg:w-6 lg:hover:bg-transparent;
+}
+
+.nav-item-chevron {
+    @apply transition-transform;
+}
+
+.nav-item.is-expanded .nav-item-chevron {
+    @apply rotate-180;
+}
+
+/* Mobile: the panel sits inline in the drawer, shown when expanded. */
+.nav-mega {
+    @apply hidden pb-3;
+}
+
+.nav-item.is-expanded .nav-mega {
+    @apply block;
+}
+
+@media (min-width: 1024px) {
+    .nav-mega {
+        @apply invisible absolute left-1/2 top-full z-50 block w-[34rem] -translate-x-1/2 pb-0 pt-1 opacity-0 transition duration-150;
+    }
+
+    .nav-item--menu:hover .nav-mega,
+    .nav-item--menu:focus-within .nav-mega,
+    .nav-item.is-expanded .nav-mega {
+        @apply visible opacity-100;
+    }
+
+    .nav-item--menu:hover .nav-item-chevron,
+    .nav-item--menu:focus-within .nav-item-chevron {
+        @apply rotate-180;
+    }
+}
+
+.nav-mega-panel {
+    @apply rounded-2xl bg-gray-50 p-3 lg:border lg:border-gray-100 lg:bg-white lg:p-5 lg:shadow-2xl;
+}
+
+.nav-mega-overview {
+    @apply mb-2 flex items-center gap-2 border-b border-gray-200 px-3 pb-3 pt-1 text-sm font-bold text-dark hover:text-muted lg:mb-3 lg:border-gray-100 lg:px-0 lg:pt-0;
+}
+
+.nav-mega-grid {
+    @apply grid grid-cols-1 gap-1 sm:grid-cols-2;
+}
+
+.nav-mega-item {
+    @apply flex flex-col gap-0.5 rounded-xl p-3 transition hover:bg-primary/15 focus:bg-primary/15 focus:outline-none;
+}
+
+.nav-mega-label {
+    @apply text-sm font-semibold text-dark;
+}
+
+.nav-mega-desc {
+    @apply text-xs leading-snug text-muted;
+}
+
+.welcome-nav-actions {
+    @apply flex items-center space-x-4;
+}
+
+.welcome-join-btn {
+    @apply text-sm font-bold tracking-wide px-6 py-2.5 bg-primary text-black rounded-xl shadow-lg shadow-primary/20 hover:scale-[1.05] active:scale-[0.98] transition-all;
+}
+
+.welcome-footer {
+    @apply bg-dark text-white py-16;
+}
+
+.welcome-footer-container {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+}
+
+.welcome-footer-grid {
+    @apply grid grid-cols-1 md:grid-cols-4 gap-12 mb-12;
+}
+
+.welcome-footer-brand {
+    @apply col-span-1 md:col-span-1;
+}
+
+.welcome-footer-brand-link {
+    @apply mb-6 block;
+}
+
+.welcome-footer-brand-link img {
+    @apply h-10 w-auto;
+}
+
+.welcome-footer-brand-desc {
+    @apply text-gray-400 text-sm leading-relaxed mb-6;
+}
+
+.welcome-footer-heading-gold {
+    @apply font-bold mb-6 text-primary text-lg;
+}
+
+.welcome-footer-heading {
+    @apply font-bold mb-6 text-white text-lg;
+}
+
+.welcome-footer-links {
+    @apply space-y-3 text-sm text-gray-400;
+}
+
+.welcome-footer-link {
+    @apply hover:text-white flex items-center;
+}
+
+.welcome-footer-link i {
+    @apply text-xs mr-2 text-primary;
+    font-family: "Font Awesome 6 Free";
+    font-weight: 900;
+}
+
+.welcome-footer-link-simple {
+    @apply hover:text-white;
+}
+
+.welcome-footer-contact {
+    @apply flex items-center gap-2;
+}
+
+.welcome-footer-contact i {
+    @apply text-primary;
+    font-family: "Font Awesome 6 Free";
+    font-weight: 900;
+}
+
+.welcome-footer-bottom {
+    @apply border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-gray-400;
+}
+
+.welcome-footer-brand-name {
+    @apply text-white;
+}
+
+.welcome-footer-bottom-links {
+    @apply flex space-x-6 mt-4 md:mt-0;
+}
+
+.welcome-footer-bottom-link {
+    @apply hover:text-white transition-colors;
+}
+
+/* Grouped footer: brand, up to three link columns, then contact across the bottom on wide screens. */
+@media (min-width: 768px) {
+    .welcome-footer-grid:has(.welcome-footer-contact-col) {
+        grid-template-columns: 1.3fr repeat(3, minmax(0, 1fr));
+    }
+
+    .welcome-footer-contact-col {
+        grid-column: 1 / -1;
+    }
+}
+
+/* The announcement bar sits inside the fixed header, so push the page down by
+   its height: measured in PublicLayout (--nav-extra), 44px until then. */
+.welcome-page:has(.announcement-bar) main {
+    padding-top: var(--nav-extra, 44px);
+}

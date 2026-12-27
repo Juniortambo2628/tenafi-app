@@ -1,0 +1,69 @@
+@reference "../../../css/theme.css";
+
+.host-billing-event-note {
+    @apply mb-5 rounded-xl border border-tone-200 bg-contrast/5 px-4 py-3 text-sm text-body;
+}
+
+.host-billing-columns {
+    @apply grid items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)];
+}
+
+.host-billing-plans {
+    @apply grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-3;
+}
+
+.host-billing-choice {
+    @apply flex min-h-11 flex-col justify-center gap-0.5 rounded-xl border border-tone-200 px-4 py-3 text-left text-sm text-body transition-colors hover:border-contrast/40;
+}
+
+.host-billing-choice span {
+    @apply font-medium text-ink;
+}
+
+.host-billing-choice b {
+    @apply text-xl font-semibold text-ink;
+}
+
+.host-billing-choice small {
+    @apply text-xs text-soft;
+}
+
+.host-billing-choice.is-selected {
+    @apply border-primary bg-primary/10 ring-1 ring-primary;
+}
+
+.host-billing-selection-grid {
+    @apply my-5 grid gap-4 sm:grid-cols-2;
+}
+
+.host-billing-summary {
+    @apply space-y-2 text-sm;
+}
+
+.host-billing-summary > div {
+    @apply flex justify-between gap-4;
+}
+
+.host-billing-summary dt {
+    @apply text-soft;
+}
+
+.host-billing-summary dd {
+    @apply font-medium text-ink;
+}
+
+.host-billing-summary-total {
+    @apply mt-3 items-baseline border-t border-line pt-3;
+}
+
+.host-billing-summary-total dd {
+    @apply text-xl font-semibold;
+}
+
+.host-billing-pay {
+    @apply mt-5 border-t border-line pt-5;
+}
+
+.host-billing-pay > .host-billing-plans {
+    @apply mb-4;
+}

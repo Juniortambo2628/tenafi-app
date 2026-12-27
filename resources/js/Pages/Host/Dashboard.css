@@ -1,0 +1,18 @@
+@reference "../../../css/theme.css";
+
+.host-overview,
+.host-chart-row {
+    @apply grid gap-5 lg:grid-cols-2;
+}
+
+.host-overview > :first-child {
+    @apply lg:col-span-2;
+}
+
+.host-full-width {
+    @apply space-y-5;
+}
+
+.host-dashboard-see-all {
+    @apply text-sm font-medium text-ink underline underline-offset-4;
+}
