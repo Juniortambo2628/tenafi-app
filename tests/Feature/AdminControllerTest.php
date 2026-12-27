@@ -273,17 +273,17 @@ it('allows an admin to list registrations', function () {
     $response->assertOk();
 });
 
-it('allows an admin to update a registration status', function () {
+it('allows an admin to close a registration', function () {
     $admin = User::factory()->admin()->create();
     $registration = Registration::factory()->create(['status' => 'active']);
 
     $response = $this->actingAs($admin)->put(route('admin.registrations.update', $registration), [
-        'status' => 'converted',
+        'status' => 'inactive',
     ]);
 
     $response->assertRedirect();
     $registration->refresh();
-    expect($registration->status)->toBe('converted');
+    expect($registration->status)->toBe('inactive');
 });
 
 it('allows an admin to delete a registration', function () {

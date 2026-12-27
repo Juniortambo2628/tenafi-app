@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Mail\WaitlistWelcomeMail;
 use App\Models\Registration;
+use App\Models\User;
 use App\Services\SignupConversionService;
+use App\Support\Phone;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Collection;
 use Inertia\Inertia;
 
 class RegistrationController extends Controller
@@ -16,24 +16,71 @@ class RegistrationController extends Controller
     public function index(Request $request)
     {
         $type = in_array($request->query('type'), Registration::TYPES, true) ? $request->query('type') : null;
+        $stage = in_array($request->query('stage'), ['waiting', 'account', 'closed'], true) ? $request->query('stage') : null;
+        $search = trim((string) $request->query('search'));
 
-        $registrations = Registration::query()
-            ->when($type, fn ($q) => $q->where('type', $type))
+        $ofType = fn () => Registration::query()->when($type, fn ($q) => $q->where('type', $type));
+        $inStage = fn (?string $stage) => match ($stage) {
+            'waiting' => $ofType()->waiting(),
+            'account' => $ofType()->withAccount(),
+            'closed' => $ofType()->closed(),
+            default => $ofType(),
+        };
+
+        $registrations = $inStage($stage)
+            ->with('user:id,first_name,last_name,email,role')
+            ->when($search !== '', fn ($q) => $q->where(fn ($q) => $q
+                ->where('first_name', 'like', "%{$search}%")
+                ->orWhere('last_name', 'like', "%{$search}%")
+                ->orWhere('email', 'like', "%{$search}%")
+                ->orWhere('phone', 'like', "%{$search}%")
+                ->orWhere('business_name', 'like', "%{$search}%")))
             ->latest()
             ->paginate(15)
             ->withQueryString();
 
+        $logins = $this->logins($registrations->getCollection());
+        $registrations->through(fn (Registration $r) => [
+            ...$r->toArray(),
+            'stage' => $r->stage(),
+            // Signed up for a login themselves, but nobody has set their account up yet.
+            'has_login' => ! $r->user_id && ($logins->contains(strtolower((string) $r->email)) || $logins->contains(Phone::toE164($r->phone))),
+        ]);
+
         return Inertia::render('Admin/Registrations/Index', [
             'registrations' => $registrations,
-            'filters' => ['type' => $type],
-            'typeCounts' => Registration::selectRaw('type, count(*) as total')->groupBy('type')->pluck('total', 'type'),
+            'filters' => ['type' => $type, 'stage' => $stage, 'search' => $search ?: null],
+            'counts' => [
+                'all' => $inStage(null)->count(),
+                'waiting' => $inStage('waiting')->count(),
+                'account' => $inStage('account')->count(),
+                'closed' => $inStage('closed')->count(),
+            ],
         ]);
+    }
+
+    /**
+     * The emails and phone numbers of these sign-ups that already belong to a user.
+     *
+     * @param  Collection<int, Registration>  $registrations
+     * @return Collection<int, string>
+     */
+    private function logins(Collection $registrations): Collection
+    {
+        $emails = $registrations->pluck('email')->filter()->map(fn ($e) => strtolower($e));
+        $phones = $registrations->pluck('phone')->map(fn ($p) => Phone::toE164($p))->filter();
+
+        return User::whereIn('email', $emails)->orWhereIn('phone_number', $phones)->get(['email', 'phone_number'])
+            ->flatMap(fn (User $u) => [strtolower((string) $u->email), $u->phone_number])
+            ->filter()
+            ->values();
     }
 
     public function update(Request $request, Registration $registration)
     {
         $validated = $request->validate([
-            'status' => 'required_without:first_name|in:active,inactive,converted',
+            // Closing or reopening only: "converted" comes from creating the account (convert), never by hand.
+            'status' => 'required_without:first_name|in:active,inactive',
             // "Edit details": what the team learned on the phone (call-back leads arrive with a number only).
             'first_name' => 'sometimes|required|string|max:50',
             'last_name' => 'sometimes|nullable|string|max:50',
@@ -41,29 +88,7 @@ class RegistrationController extends Controller
             'business_name' => 'sometimes|nullable|string|max:150',
         ]);
 
-        $previousStatus = $registration->status;
-
         $registration->update($validated);
-
-        // Fire the "Welcome to the Tena Family" mail only when the admin
-        // transitions the signup into "converted" from something else —
-        // never on the initial signup, and never on repeat updates that
-        // leave the status where it was.
-        if (($validated['status'] ?? null) === 'converted' && $previousStatus !== 'converted' && $registration->email) {
-            try {
-                Mail::to($registration->email)->send(
-                    new WaitlistWelcomeMail(
-                        firstName: $registration->first_name,
-                        lastName: $registration->last_name,
-                        email: $registration->email,
-                        actionUrl: route('register'),
-                    )
-                );
-                Log::info("Waitlist welcome email sent to {$registration->email} on conversion");
-            } catch (\Throwable $e) {
-                Log::error('Failed to send waitlist welcome email: '.$e->getMessage());
-            }
-        }
 
         return redirect()->back()->with('success', 'Registration updated successfully.');
     }

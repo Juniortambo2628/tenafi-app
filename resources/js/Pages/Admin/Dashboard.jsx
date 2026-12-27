@@ -96,7 +96,9 @@ export default function AdminDashboard({ stats, hosts, recentRegistrations, anal
                                 }))}
                             />
                         </TitledCard>
-                        <TitledCard title="Waitlist" text={`${stats.totalSignups} sign-ups in all.`}>
+                        <TitledCard title="Sign-ups Waiting" text={`${stats.pendingApprovals} waiting for an account, ${stats.totalSignups} sign-ups in all.`}
+                            end={<Link href={route('admin.registrations.index', { stage: 'waiting' })} className="admin-view-all-link">See all</Link>}
+                        >
                             <Rows
                                 empty="Nobody waiting"
                                 rows={recentRegistrations.map((reg) => ({

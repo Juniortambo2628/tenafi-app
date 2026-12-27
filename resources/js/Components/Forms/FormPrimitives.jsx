@@ -56,9 +56,10 @@ export function TextArea({ id, value, onChange, required, placeholder, rows = 4,
     );
 }
 
-export function Select({ id, value, onChange, required, children, className = '' }) {
+export function Select({ id, value, onChange, required, children, className = '', ...rest }) {
     return (
         <select
+            {...rest}
             id={id}
             value={value}
             onChange={onChange}

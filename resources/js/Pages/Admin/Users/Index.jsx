@@ -6,7 +6,7 @@ import PageShell from '@/Layouts/PageShell';
 import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import DataTable from '@/Components/Dashboard/DataTable';
 import BulkActions from '@/Components/Dashboard/BulkActions';
-import { ContactRound, Eye, House, Plus, ShieldCheck, Trash2, UserRound, Users } from 'lucide-react';
+import { ContactRound, Eye, House, Inbox, Plus, ShieldCheck, Trash2, UserRound, Users } from 'lucide-react';
 import StatusBadge from '@/Components/Dashboard/StatusBadge';
 import './Index.css';
 
@@ -100,13 +100,16 @@ export default function Index({ users, stats, filters }) {
         <PageShell
             headTitle="Users"
                 title="User Management"
-                subtitle="Manage users and assign roles"
+                subtitle={stats.signups_waiting
+                    ? `Everyone with an account. ${stats.signups_waiting} ${stats.signups_waiting === 1 ? 'sign-up is' : 'sign-ups are'} still waiting for one.`
+                    : 'Everyone with an account.'}
                 breadcrumbs={[{ label: 'Users', href: route('admin.users.index') }]}
                 rootRoute="admin.dashboard"
                 stats={summaryStats}
                 actions={[
+                    stats.signups_waiting > 0 && { label: 'Sign-ups Waiting', icon: <Inbox size={16} />, href: route('admin.registrations.index', { stage: 'waiting' }) },
                     { label: 'Add User', variant: 'primary', icon: <Plus size={16} />, href: route('admin.users.create') },
-                ]}
+                ].filter(Boolean)}
         >
 
             <ViewSwitcher
