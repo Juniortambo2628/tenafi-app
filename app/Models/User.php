@@ -80,6 +80,13 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         'two_factor_confirmed_at' => 'datetime',
     ];
 
+    /** When they last signed in, without touching when the account was last changed. */
+    public function recordSignIn(): void
+    {
+        $this->last_login = now();
+        static::withoutTimestamps(fn () => $this->saveQuietly());
+    }
+
     public function getNameAttribute(): string
     {
         return trim($this->first_name.' '.$this->last_name);
