@@ -7,6 +7,7 @@ use App\Models\Property;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use RuntimeException;
 
 class TenaDatabaseSeeder extends Seeder
 {
@@ -15,6 +16,12 @@ class TenaDatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // These accounts share a password anyone can read in this file, so they
+        // must never exist on a site people can reach.
+        if (! app()->environment('local', 'testing')) {
+            throw new RuntimeException('The example accounts are for local use and tests only. Nothing was added.');
+        }
+
         // 1. Create Admin User
         User::updateOrCreate(
             ['email' => 'admin@tena.com'],
