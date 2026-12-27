@@ -3,8 +3,10 @@
 namespace App\Models;
 
 use App\Support\TrialSlots;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Registration extends Model
 {
@@ -53,6 +55,39 @@ class Registration extends Model
         'answers' => 'array',
         'consented_at' => 'datetime',
     ];
+
+    /** The account made from this sign-up, once there is one. */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /** Still needs an account, and nobody has closed it. */
+    public function scopeWaiting(Builder $query): void
+    {
+        $query->whereNull('user_id')
+            ->where(fn ($q) => $q->whereNull('status')->orWhere('status', '!=', 'inactive'));
+    }
+
+    public function scopeWithAccount(Builder $query): void
+    {
+        $query->whereNotNull('user_id');
+    }
+
+    public function scopeClosed(Builder $query): void
+    {
+        $query->whereNull('user_id')->where('status', 'inactive');
+    }
+
+    /** waiting, account or closed: read from the account itself, never set by hand. */
+    public function stage(): string
+    {
+        return match (true) {
+            $this->user_id !== null => 'account',
+            $this->status === 'inactive' => 'closed',
+            default => 'waiting',
+        };
+    }
 
     protected static function booted(): void
     {

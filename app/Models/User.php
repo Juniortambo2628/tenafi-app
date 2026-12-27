@@ -153,6 +153,13 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return $this->role === 'staff';
     }
 
+    protected static function booted(): void
+    {
+        // Their sign-up closes with the account, or it would go back to waiting for one.
+        static::deleting(fn (User $user) => Registration::where('user_id', $user->id)->get()
+            ->each(fn (Registration $registration) => $registration->update(['status' => 'inactive'])));
+    }
+
     /**
      * Check if the user is a guest.
      */

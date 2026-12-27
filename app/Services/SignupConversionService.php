@@ -117,12 +117,24 @@ class SignupConversionService
                 ->when($phone, fn ($q) => $q->orWhere('phone_number', $phone)))
             ->first();
 
-        if ($existing) {
-            return $existing;
-        }
-
         $answers = $registration->answers ?? [];
         $plan = $answers['plan'] ?? null;
+
+        if ($existing) {
+            // Someone who made their own login at /register is a guest until now.
+            if ($existing->isGuest()) {
+                $existing->update([
+                    'role' => 'host',
+                    'account_type' => AccountType::forRegistration($registration->type),
+                    // Another account may already use the number.
+                    'phone_number' => $existing->phone_number ?: (User::where('phone_number', $phone)->exists() ? null : $phone),
+                    'billing_plan' => $existing->billing_plan ?: (array_key_exists((string) $plan, config('billing.plans')) ? $plan : null),
+                    'billing_units' => $this->units($registration->units ?? $answers['units'] ?? $answers['locations'] ?? null),
+                ]);
+            }
+
+            return $existing;
+        }
 
         return User::create([
             'username' => Str::slug($registration->first_name ?: 'host').'-'.Str::lower(Str::random(6)),

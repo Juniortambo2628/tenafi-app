@@ -22,7 +22,7 @@ class AdminDashboardController extends Controller
         $totalHosts = User::where('role', 'host')->count();
         $totalProperties = Property::count();
         $totalGuests = Guest::count();
-        $pendingApprovals = Registration::where('status', 'active')->count();
+        $pendingApprovals = Registration::waiting()->count();
 
         $hosts = User::where('role', 'host')
             ->withCount('properties')
@@ -45,7 +45,7 @@ class AdminDashboardController extends Controller
             ->count();
         $newPropertiesThisMonth = Property::whereMonth('created_at', Carbon::now()->month)->count();
 
-        $recentRegistrations = Registration::latest()->take(5)->get();
+        $recentRegistrations = Registration::waiting()->latest()->take(5)->get();
 
         return Inertia::render('Admin/Dashboard', [
             'stats' => [

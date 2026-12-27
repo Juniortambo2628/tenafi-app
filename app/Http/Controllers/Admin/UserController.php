@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Mail\UserInvitationMail;
+use App\Models\Registration;
 use App\Models\User;
 use App\Services\NotificationService;
 use Illuminate\Http\Request;
@@ -36,6 +37,7 @@ class UserController extends Controller
                 'hosts' => (int) ($byRole['host'] ?? 0),
                 'staff' => (int) ($byRole['staff'] ?? 0),
                 'guests' => (int) ($byRole['guest'] ?? 0),
+                'signups_waiting' => Registration::waiting()->count(),
                 'new_month' => User::where('created_at', '>=', now()->startOfMonth())->count(),
             ],
         ]);
