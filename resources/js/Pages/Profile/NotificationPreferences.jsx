@@ -1,10 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import PageShell from '@/Layouts/PageShell';
 import { useForm } from '@inertiajs/react';
 import { TitledCard } from '@/Components/Dashboard/Facts';
-import { CheckboxField } from '@/Components/Forms/FormPrimitives';
-import { Save } from 'lucide-react';
-import './NotificationPreferences.css';
+import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
+import { SwitchField } from '@/Components/Forms/FormPrimitives';
+import { LayoutDashboard, Mail, Save } from 'lucide-react';
 
 export default function NotificationPreferences({ preferences }) {
     const { data, setData, put, processing } = useForm({
@@ -14,6 +14,8 @@ export default function NotificationPreferences({ preferences }) {
             dashboard_enabled: p.dashboard_enabled,
         })),
     });
+
+    const [channel, setChannel] = useState('email_enabled');
 
     const categoryLabels = {
         system: { name: 'System Updates', desc: 'Platform maintenance, new features, and security alerts' },
@@ -48,17 +50,28 @@ export default function NotificationPreferences({ preferences }) {
                 { label: processing ? 'Saving...' : 'Save Preferences', variant: 'primary', onClick: submit, disabled: processing, icon: Save },
             ]}
         >
-            <TitledCard title="Channel settings" text="Choose how you receive notifications.">
-                <div className="notifications-page__list">
+            <ViewSwitcher
+                label="How you hear"
+                views={[
+                    { id: 'email_enabled', label: 'By email', icon: Mail },
+                    { id: 'dashboard_enabled', label: 'On the dashboard', icon: LayoutDashboard },
+                ]}
+                value={channel}
+                onChange={setChannel}
+            />
+            <TitledCard
+                title={channel === 'email_enabled' ? 'By email' : 'On the dashboard'}
+                text={channel === 'email_enabled' ? 'What TenaFi emails you about.' : 'What shows under the bell when you are signed in.'}
+            >
+                <div className="space-y-3">
                     {data.preferences.map((pref) => (
-                        <fieldset key={pref.category} className="notifications-page__item">
-                            <legend>{categoryLabels[pref.category]?.name || pref.category}</legend>
-                            <p>{categoryLabels[pref.category]?.desc}</p>
-                            <div className="notifications-page__channels">
-                                <CheckboxField label="Email" checked={pref.email_enabled} onChange={() => togglePref(pref.category, 'email_enabled')} />
-                                <CheckboxField label="Dashboard" checked={pref.dashboard_enabled} onChange={() => togglePref(pref.category, 'dashboard_enabled')} />
-                            </div>
-                        </fieldset>
+                        <SwitchField
+                            key={`${channel}-${pref.category}`}
+                            label={categoryLabels[pref.category]?.name || pref.category}
+                            description={categoryLabels[pref.category]?.desc}
+                            checked={pref[channel]}
+                            onChange={() => togglePref(pref.category, channel)}
+                        />
                     ))}
                 </div>
             </TitledCard>

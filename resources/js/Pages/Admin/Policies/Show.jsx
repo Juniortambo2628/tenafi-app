@@ -1,7 +1,8 @@
-import React from 'react';
-import { ArrowLeft, PencilLine } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowLeft, FileText, PencilLine, ScrollText } from 'lucide-react';
 import PageShell from '@/Layouts/PageShell';
 import Facts, { TitledCard } from '@/Components/Dashboard/Facts';
+import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import StatusBadge from '@/Components/Dashboard/StatusBadge';
 import { safeRoute } from '@/lib/route';
 
@@ -18,6 +19,8 @@ const typeLabels = {
 const day = (value, none) => (value ? new Date(value).toLocaleDateString() : none);
 
 export default function PolicyShow({ policy }) {
+    const [view, setView] = useState('content');
+
     return (
         <PageShell
             title={policy.title}
@@ -29,17 +32,26 @@ export default function PolicyShow({ policy }) {
                 { label: 'Edit', icon: PencilLine, href: route('admin.policies.edit', policy.slug), variant: 'primary' },
             ]}
         >
-            <TitledCard title="About this policy" end={<StatusBadge status={policy.is_published ? 'published' : 'draft'} />}>
+            <ViewSwitcher
+                label="Policy"
+                views={[
+                    { id: 'content', label: 'What it says', icon: ScrollText },
+                    { id: 'about', label: 'About it', icon: FileText },
+                ]}
+                value={view}
+                onChange={setView}
+            />
+            {view === 'about' && <TitledCard title="About it" end={<StatusBadge status={policy.is_published ? 'published' : 'draft'} />}>
                 <Facts items={[
                     ['Type', typeLabels[policy.type] ?? 'Other'],
                     ['Version', `v${policy.version}`],
                     ['Effective date', day(policy.effective_date, 'Not set')],
                     ['Last reviewed', `${day(policy.last_reviewed_at, 'Never')}${policy.last_reviewed_by ? ` by ${policy.last_reviewed_by}` : ''}`],
                 ]} />
-            </TitledCard>
-            <TitledCard title="What it says">
+            </TitledCard>}
+            {view === 'content' && <TitledCard title="What it says">
                 <div className="rich-text text-sm leading-relaxed text-body" dangerouslySetInnerHTML={{ __html: policy.content }} />
-            </TitledCard>
+            </TitledCard>}
         </PageShell>
     );
 }

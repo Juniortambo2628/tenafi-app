@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { quiet, signIn } from './sign-in.js';
 
 /*
  * What axe finds against WCAG A and AA on the public pages and the admin's
@@ -36,16 +37,8 @@ for (const [size, viewport] of Object.entries(SIZES)) {
         test(`${who} on a ${size}`, async ({ page }) => {
             test.setTimeout(30_000 + pages.length * 15_000);
             await page.setViewportSize(viewport);
-            await page.addInitScript(() => localStorage.setItem('cookies-consent', 'declined'));
-            // Fonts and photos from elsewhere: slow, and the check doesn't need them.
-            await page.route((url) => url.hostname !== '127.0.0.1', (route) => route.abort());
-            if (email) {
-                await page.goto('/login');
-                await page.getByLabel('Email or phone').fill(email);
-                await page.getByLabel('Password', { exact: true }).fill('password');
-                await page.getByRole('button', { name: 'Sign In', exact: true }).click();
-                await page.waitForURL((url) => !url.pathname.startsWith('/login'));
-            }
+            await quiet(page);
+            if (email) await signIn(page, email);
             for (const path of pages) {
                 const response = await page.goto(path);
                 expect(response.status(), path).toBe(200);

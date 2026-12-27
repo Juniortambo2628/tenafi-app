@@ -3,16 +3,19 @@ import { router } from '@inertiajs/react';
 import StatusBadge from '@/Components/Dashboard/StatusBadge';
 import PageShell from '@/Layouts/PageShell';
 import AmenityModal from '@/Components/Dashboard/AmenityModal';
+import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import DataTable, { Stack } from '@/Components/Dashboard/DataTable';
-import { Eye, PencilLine, Plus } from 'lucide-react';
+import { CheckCircle2, CircleOff, Eye, PencilLine, Plus, Sparkles } from 'lucide-react';
 
-export default function AmenityIndex({ amenities, filters, properties }) {
+export default function AmenityIndex({ amenities, counts, filters, properties }) {
     const [adding, setAdding] = useState(false);
     // The amenity stays set while the dialog closes, so its title doesn't change on the way out.
     const [editing, setEditing] = useState({ open: false, amenity: null });
 
+    // The list again, searched or narrowed to one of the panel's views.
+    const list = (changes) => router.get(route('host.amenities.index'), { search: filters?.search, view: filters?.view, ...changes }, { preserveState: true, replace: true });
     const handleSearch = (search) => {
-        router.get(route('host.amenities.index'), { search }, { preserveState: true });
+        list({ search });
     };
 
     const columns = useMemo(() => [
@@ -50,6 +53,17 @@ export default function AmenityIndex({ amenities, filters, properties }) {
                     { label: 'Total Amenities', value: amenities.total || 0 },
                 ]}
         >
+
+            <ViewSwitcher
+                label="Amenities"
+                views={[
+                    { id: 'all', label: 'All amenities', icon: Sparkles, count: counts.all },
+                    { id: 'active', label: 'Active', icon: CheckCircle2, count: counts.active },
+                    { id: 'inactive', label: 'Inactive', icon: CircleOff, count: counts.all - counts.active },
+                ]}
+                value={filters?.view || 'all'}
+                onChange={(id) => list({ view: id === 'all' ? undefined : id })}
+            />
 
             <DataTable
                 emptyMessage="No amenities yet"

@@ -95,10 +95,13 @@ Laravel 12 + Inertia 2 + React 18, Tailwind CSS v4, Vite. Pages live in
   kit's page layout): a short top with `breadcrumbs`, title and `stats`, then
   one card that fits the screen, its sections in the panel beside it (a row at
   the top on a phone). What someone can do (`actions`) is on the floating bar,
-  never repeated in the page. Actions that go somewhere take `href`.
+  never repeated in the page. Actions that go somewhere take `href`. Every
+  page has a `ViewSwitcher` for its panel, even a short one, and only the
+  inside of the card scrolls. `bare` is for the two studios, which bring their
+  own cards. Add a new page to `tests/accessibility/arrangement.spec.js`.
 - **Sections:** a page with several parts shows one at a time with
   `Dashboard/ViewSwitcher` (it draws the side panel). A form split into
-  sections opens the one with the error.
+  sections uses `useParts`, which opens the one with the error.
 - **Lists:** `Components/Dashboard/DataTable`, the one table. Pick a row and its
   `rowActions` are on the bar, with search and sorting; the arrows at a row's
   end open everything about it (`meta: { detailOnly: true }` shows a column only

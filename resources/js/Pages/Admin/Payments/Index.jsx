@@ -5,7 +5,7 @@ import PageShell from '@/Layouts/PageShell';
 import DataTable, { Stack } from '@/Components/Dashboard/DataTable';
 import StatusBadge from '@/Components/Dashboard/StatusBadge';
 import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
-import { CreditCard, Users } from 'lucide-react';
+import { CheckCircle2, CircleX, CreditCard, Hourglass, List, Users } from 'lucide-react';
 
 const STATUSES = ['all', 'completed', 'pending', 'failed'];
 
@@ -64,7 +64,7 @@ export default function PaymentIndex({ transactions, stats, filters }) {
         >
             <ViewSwitcher
                 label="Status"
-                views={STATUSES.map((status) => ({ id: status, label: status }))}
+                views={STATUSES.map((status) => ({ id: status, label: status, icon: { completed: CheckCircle2, pending: Hourglass, failed: CircleX }[status.toLowerCase()] ?? List }))}
                 value={statusFilter}
                 onChange={handleStatusFilter}
             />

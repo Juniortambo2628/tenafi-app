@@ -1,11 +1,21 @@
-import React from 'react';
-import { ChevronLeft, PencilLine } from 'lucide-react';
+import React, { useState } from 'react';
+import { ChevronLeft, LineChart, MailOpen, MousePointerClick, PencilLine, Send } from 'lucide-react';
 import PageShell from '@/Layouts/PageShell';
+import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import ChartCard from '@/Components/Dashboard/ChartCard';
 import { BRAND_COLORS } from '@/constants';
 
+const SERIES = {
+    delivered: ['Delivered', BRAND_COLORS.dark, Send],
+    opened: ['Opened', BRAND_COLORS.primary, MailOpen],
+    clicks: ['Clicked', '#3B82F6', MousePointerClick],
+};
+
 /** One campaign's results, from its own sends (MarketingController::analytics). */
 export default function MarketingAnalytics({ campaign, performance, summary }) {
+    const [view, setView] = useState('all');
+    const shown = view === 'all' ? Object.keys(SERIES) : [view];
+
     return (
         <PageShell
             headTitle={`Analytics: ${campaign.name}`}
@@ -22,15 +32,25 @@ export default function MarketingAnalytics({ campaign, performance, summary }) {
                 { label: 'Unsubscribes', value: summary.unsubscribes },
             ]}
         >
+            <ViewSwitcher
+                label="Results"
+                views={[
+                    { id: 'all', label: 'All results', icon: LineChart },
+                    ...Object.entries(SERIES).map(([id, [label, , icon]]) => ({ id, label, icon })),
+                ]}
+                value={view}
+                onChange={setView}
+            />
             <ChartCard
+                key={view}
                 data={performance}
                 type="area"
-                dataKeys={['delivered', 'opened', 'clicks']}
-                colors={[BRAND_COLORS.dark, BRAND_COLORS.primary, '#3B82F6']}
-                title="Results by day"
-                subtitle="Delivered, opened and clicked"
+                dataKeys={shown}
+                colors={shown.map((id) => SERIES[id][1])}
+                title={view === 'all' ? 'Results by day' : `${SERIES[view][0]} by day`}
+                subtitle={view === 'all' ? 'Delivered, opened and clicked' : undefined}
                 height={360}
-                showLegend
+                showLegend={view === 'all'}
             />
         </PageShell>
     );

@@ -24,12 +24,19 @@ class AccessPointController extends Controller
                         ->orWhere('mac_address', 'like', "%{$search}%");
                 });
             })
+            ->when($request->view === 'online', fn ($q) => $q->where('status', 'online'))
+            ->when($request->view === 'offline', fn ($q) => $q->where('status', '!=', 'online'))
             ->latest()
             ->paginate(15);
 
         return Inertia::render('Host/AccessPoints/Index', [
             'accessPoints' => $accessPoints,
-            'filters' => $request->only(['search']),
+            'filters' => $request->only(['search', 'view']),
+            // For the side panel: everything, whatever is searched.
+            'counts' => [
+                'all' => AccessPoint::forHost(Auth::user())->count(),
+                'online' => AccessPoint::forHost(Auth::user())->where('status', 'online')->count(),
+            ],
             'properties' => Auth::user()->sites()->get(),
         ]);
     }

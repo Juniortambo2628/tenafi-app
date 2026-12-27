@@ -3,12 +3,13 @@ import { useForm, router } from '@inertiajs/react';
 import StatusBadge from '@/Components/Dashboard/StatusBadge';
 import PageShell from '@/Layouts/PageShell';
 import TabbedModal from '@/Components/Dashboard/TabbedModal';
+import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import DataTable, { Stack } from '@/Components/Dashboard/DataTable';
-import { Plus, Eye, Trash2 } from 'lucide-react';
+import { Eye, Plus, Router, Trash2, Wifi, WifiOff } from 'lucide-react';
 import { useConfirm } from '@/hooks/useConfirm';
 import { T } from '@/Components/Dashboard/Terms';
 
-export default function AccessPointIndex({ accessPoints, filters, properties }) {
+export default function AccessPointIndex({ accessPoints, counts, filters, properties }) {
     const [showModal, setShowModal] = useState(false);
     const { confirm, ConfirmDialogEl } = useConfirm();
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -18,8 +19,10 @@ export default function AccessPointIndex({ accessPoints, filters, properties }) 
         status: 'offline',
     });
 
+    // The list again, searched or narrowed to one of the panel's views.
+    const list = (changes) => router.get(route('host.access-points.index'), { search: filters?.search, view: filters?.view, ...changes }, { preserveState: true, replace: true });
     const handleSearch = (search) => {
-        router.get(route('host.access-points.index'), { search }, { preserveState: true });
+        list({ search });
     };
 
     const submit = () => {
@@ -123,6 +126,17 @@ export default function AccessPointIndex({ accessPoints, filters, properties }) 
                     { label: 'Access points', value: accessPoints.total || 0 },
                 ]}
         >
+
+            <ViewSwitcher
+                label="Access points"
+                views={[
+                    { id: 'all', label: 'All access points', icon: Router, count: counts.all },
+                    { id: 'online', label: 'Online', icon: Wifi, count: counts.online },
+                    { id: 'offline', label: 'Offline or not seen', icon: WifiOff, count: counts.all - counts.online },
+                ]}
+                value={filters?.view || 'all'}
+                onChange={(id) => list({ view: id === 'all' ? undefined : id })}
+            />
 
             <DataTable
                 emptyMessage="No access points yet"

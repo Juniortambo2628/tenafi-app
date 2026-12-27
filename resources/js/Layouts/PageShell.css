@@ -4,3 +4,30 @@
 .page-aside {
     @apply mb-4 flex flex-none flex-wrap items-center gap-2;
 }
+
+/* The page's one card: as tall as the space beside the panel, and only its
+   inside scrolls. On a phone it is as long as what is in it. */
+.page-card {
+    @apply relative rounded-2xl border border-tone-100 fit:min-h-0 fit:flex-1 fit:overflow-y-auto fit:overscroll-contain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary;
+}
+
+/* The page's own card (a table) takes its place. */
+.page-card--own {
+    @apply contents;
+}
+
+/* Cards inside the card are its parts: no second edge, fill or blur (the kit's
+   glass gives every `bg-surface` one, hence .admin-theme), a line between them. */
+.admin-theme .page-card .glass-card,
+.admin-theme .page-card .chart-card,
+.admin-theme .page-card .data-table {
+    @apply rounded-none border-0;
+    background: none;
+    backdrop-filter: none;
+}
+
+.page-card .glass-card + .glass-card,
+.page-card .chart-card + .glass-card,
+.page-card .glass-card + .chart-card {
+    @apply border-t border-line;
+}

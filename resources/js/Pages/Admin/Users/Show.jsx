@@ -4,10 +4,11 @@ import { router, useForm } from '@inertiajs/react';
 import { notify } from '@/Components/Toast';
 import PillButton from '@/Components/Dashboard/PillButton';
 import PageShell from '@/Layouts/PageShell';
+import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import Facts, { TitledCard } from '@/Components/Dashboard/Facts';
 import GlassModal from '@/Components/GlassModal';
 import { FormActions, FormField, Select } from '@/Components/Forms/FormPrimitives';
-import { ArrowLeft, Shield, Trash2 } from 'lucide-react';
+import { ArrowLeft, Shield, ShieldCheck, Trash2, User } from 'lucide-react';
 import { useConfirm } from '@/hooks/useConfirm';
 
 const ROLES = [
@@ -20,6 +21,7 @@ const ROLES = [
 export default function UserShow({ user }) {
     const { confirm, ConfirmDialogEl } = useConfirm();
     const { delete: destroy, processing } = useForm();
+    const [view, setView] = useState('profile');
     const [editingRole, setEditingRole] = useState(false);
     const [newRole, setNewRole] = useState(user.role);
 
@@ -68,12 +70,24 @@ export default function UserShow({ user }) {
                     { label: 'Delete User', variant: 'danger', icon: <Trash2 size={16} />, disabled: processing, onClick: handleDelete },
                 ]}
         >
-            <TitledCard title="Profile" text={`Joined ${new Date(user.created_at).toLocaleDateString()}`}>
-                <Facts items={[
-                    ['Role', <StatusBadge status={user.role} colors={roleTones} />],
+            <ViewSwitcher
+                label="User"
+                views={[
+                    { id: 'profile', label: 'Profile', icon: User },
+                    { id: 'access', label: 'Role and access', icon: ShieldCheck },
+                ]}
+                value={view}
+                onChange={setView}
+            />
+            <TitledCard title={view === 'profile' ? 'Profile' : 'Role and access'} text={`Joined ${new Date(user.created_at).toLocaleDateString()}`}>
+                <Facts items={view === 'profile' ? [
+                    ['Name', `${user.first_name} ${user.last_name ?? ''}`.trim()],
                     ['Email', user.email],
-                    ['Email check', user.email_verified_at ? 'Verified' : 'Not verified'],
                     ['Phone', user.phone_number],
+                ] : [
+                    ['Role', <StatusBadge status={user.role} colors={roleTones} />],
+                    ['Email check', user.email_verified_at ? 'Verified' : 'Not verified'],
+                    ['Last signed in', user.last_login ? new Date(user.last_login).toLocaleString() : 'Not recorded'],
                 ]} />
             </TitledCard>
 

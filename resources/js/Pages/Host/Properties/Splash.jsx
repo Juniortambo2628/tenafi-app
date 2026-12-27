@@ -4,6 +4,7 @@ import {
     Palette, Heart, House, Compass, Star, Gift, Building2, Plus, Trash2, ChevronUp, ChevronDown,
     Smartphone, Monitor, ExternalLink, Loader2, Save, ImagePlus, Wifi, CheckCircle2, PhoneCall, Megaphone } from 'lucide-react';
 import PageShell from '@/Layouts/PageShell';
+import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import PillButton from '@/Components/Dashboard/PillButton';
 import { notify } from '@/Components/Toast';
 import { csrfHeaders } from '@/Support/csrf';
@@ -11,8 +12,6 @@ import { TemplatePicker, AccentPicker } from '@/Components/Properties/SplashEdit
 import { normalizeTemplate, originalTemplates, templateDefaults, applyTemplate, recommendedTemplate, findTemplate, tileIcons, nameAndPhoneOnly, hasPerks, showsTiles } from '@/Components/Properties/splashTemplates';
 import './Splash.css';
 import { BRAND_COLORS } from '@/constants';
-import { useFitToScreen } from '@/hooks/useFitToScreen';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
 
 const categories = [
     ['food', 'Eat'], ['drink', 'Drink'], ['sights', 'See'], ['shop', 'Shop'],
@@ -141,7 +140,6 @@ function Preview({ propertyId, data, focusTab, coverFile, logoFile }) {
     const [page, setPage] = useState('splash');
     const [status, setStatus] = useState('loading');
     const [scale, setScale] = useState(1);
-    const fitHeight = useMediaQuery('(min-width: 1180px)');
     const size = device === 'phone' ? { w: 390, h: 800 } : { w: 1440, h: 900 };
     const urls = useMemo(() => ({
         cover: coverFile ? URL.createObjectURL(coverFile) : null,
@@ -151,11 +149,11 @@ function Preview({ propertyId, data, focusTab, coverFile, logoFile }) {
 
     useEffect(() => {
         if (!box.current) return;
-        // Side by side, the stage has a fixed height, so the device fits both ways.
-        const ro = new ResizeObserver(([entry]) => setScale(Math.min(1, entry.contentRect.width / size.w, fitHeight ? entry.contentRect.height / size.h : 1)));
+        // Side by side, the stage takes the height left (Splash.css), so the device fits both ways.
+        const ro = new ResizeObserver(([{ target, contentRect }]) => setScale(Math.min(1, contentRect.width / size.w, getComputedStyle(target).flexGrow === '1' ? contentRect.height / size.h : 1)));
         ro.observe(box.current);
         return () => ro.disconnect();
-    }, [size.w, size.h, fitHeight]);
+    }, [size.w, size.h]);
 
     // Unsaved photos never reach the server; swap them into the rendered page instead.
     const decorate = () => {
@@ -552,13 +550,12 @@ export default function SplashStudio({ property, otherProperties = [], hostPhone
 
     const current = steps.find(s => s.key === step);
     const index = steps.indexOf(current);
-    const studio = useRef(null);
     const sectionRef = useRef(null);
-    useFitToScreen(studio);
     useEffect(() => { if (sectionRef.current) sectionRef.current.scrollTop = 0; }, [step]);
 
     return (
         <PageShell
+            bare
             headTitle={`Splash Studio · ${property.name}`}
                 title="Splash Studio"
                 breadcrumbs={breadcrumbs}
@@ -568,19 +565,14 @@ export default function SplashStudio({ property, otherProperties = [], hostPhone
                 ]}
         >
 
-            <div className="studio" ref={studio}>
+            <ViewSwitcher
+                label="Splash sections"
+                views={steps.map(({ key, label, icon }) => ({ id: key, label, icon, count: counts[key] || undefined, badge: stepErrors(key) ? 1 : 0 }))}
+                value={step}
+                onChange={setStep}
+            />
+            <div className="studio">
                 <div className="studio-editor">
-                    <nav className="studio-steps" aria-label="Splash sections">
-                        {steps.map(({ key, label, icon: Icon }) => (
-                            <button key={key} type="button" aria-current={step === key ? 'step' : undefined} onClick={() => setStep(key)}
-                                className={stepErrors(key) ? 'has-error' : ''}>
-                                <Icon size={16} />
-                                <span>{label}</span>
-                                {counts[key] > 0 && <em>{counts[key]}</em>}
-                            </button>
-                        ))}
-                    </nav>
-
                     <section className="studio-section" aria-label={current.label} ref={sectionRef}>
                         {sectionBody[step]}
                     </section>

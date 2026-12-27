@@ -1,11 +1,14 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { router } from '@inertiajs/react';
 import PageShell from '@/Layouts/PageShell';
 import StatusBadge from '@/Components/Dashboard/StatusBadge';
+import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import DataTable, { Stack } from '@/Components/Dashboard/DataTable';
-import { Building2 } from 'lucide-react';
+import { BadgeCheck, Building2, CircleOff, Users } from 'lucide-react';
 
 export default function PaymentHosts({ hosts }) {
+    const [view, setView] = useState('all');
+    const subscribed = hosts.filter((h) => h.subscribed).length;
     const columns = [
         {
             id: 'name',
@@ -39,12 +42,22 @@ export default function PaymentHosts({ hosts }) {
             rootRoute="admin.dashboard"
             stats={[
                 { label: 'Total Hosts', value: hosts.length },
-                { label: 'Subscribed', value: hosts.filter(h => h.subscribed).length },
+                { label: 'Subscribed', value: subscribed },
                 { label: 'Total Revenue', value: `KES ${hosts.reduce((sum, h) => sum + h.total_paid, 0).toLocaleString()}` },
             ]}
         >
+            <ViewSwitcher
+                label="Host payments"
+                views={[
+                    { id: 'all', label: 'All hosts', icon: Users, count: hosts.length },
+                    { id: 'subscribed', label: 'Subscribed', icon: BadgeCheck, count: subscribed },
+                    { id: 'not', label: 'Not subscribed', icon: CircleOff, count: hosts.length - subscribed },
+                ]}
+                value={view}
+                onChange={setView}
+            />
             <DataTable
-                data={hosts}
+                data={hosts.filter((h) => view === 'all' || Boolean(h.subscribed) === (view === 'subscribed'))}
                 columns={columns}
                 rowActions={tableActions}
                 emptyMessage="No hosts found"

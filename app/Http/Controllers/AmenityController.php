@@ -23,12 +23,18 @@ class AmenityController extends Controller
                         ->orWhere('description', 'like', "%{$search}%");
                 });
             })
+            ->when(in_array($request->view, ['active', 'inactive'], true), fn ($q) => $q->where('is_active', $request->view === 'active'))
             ->latest()
             ->paginate(15);
 
         return Inertia::render('Host/Amenities/Index', [
             'amenities' => $amenities,
-            'filters' => $request->only(['search']),
+            'filters' => $request->only(['search', 'view']),
+            // For the side panel: everything, whatever is searched.
+            'counts' => [
+                'all' => Amenity::forHost(Auth::user())->count(),
+                'active' => Amenity::forHost(Auth::user())->where('is_active', true)->count(),
+            ],
             'properties' => Auth::user()->properties,
         ]);
     }

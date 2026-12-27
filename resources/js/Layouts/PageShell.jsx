@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Head, router } from '@inertiajs/react';
 import { AdminPageHero, AdminPageLayout, AdminSummaryCards } from '@okjt/dashboard';
 import { labelCase } from '@okjt/ui';
@@ -23,18 +23,23 @@ const toBar = (t) => (action, index) => ({
 /**
  * Every dashboard page (the frame around it, DashboardLayout, is set in
  * app.jsx), arranged as in Mkreativity (Kevin, 23 December 2026): a short top
- * with the page's figures beside its title, then its content, and everything
- * someone can do on the floating bar.
+ * with the page's figures beside its title, then one card that fits the screen
+ * with the page's parts in the panel beside it, and everything someone can do
+ * on the floating bar. Only the card's inside scrolls, never the page (a phone,
+ * or a short window, scrolls the page).
  *
  * What the page's own pieces add (see PageBar):
- *   ViewSwitcher  its tabs are the side panel (a row of chips on a phone)
- *   DataTable     its search, sorting and the picked row's actions are on the
- *                 bar, and the page fits the screen so only the rows scroll
+ *   ViewSwitcher  its tabs are the side panel (a row of chips on a phone);
+ *                 every page has one (tests/accessibility checks it)
+ *   DataTable     it is the card, and its search, sorting and the picked row's
+ *                 actions are on the bar
+ *   anything else is put in the card: cards inside it (GlassCard, TitledCard,
+ *                 ChartCard) lose their own edge and are its parts
  *   FormActions   a page's form saves from the bar
  *
  * @param {Array}   [actions]  [{ label, icon, onClick | href, variant }]
  * @param {Array}   [stats]    [{ label, value, trend? }]
- * @param {boolean} [fill]     fit the screen, or not, whatever is on the page
+ * @param {boolean} [bare]     the page brings its own card, fitted to the space (the two studios)
  * @param {node}    [aside]    what the page's data is chosen by (a day, a site), above it
  */
 export default function PageShell({
@@ -47,7 +52,7 @@ export default function PageShell({
     stats = [],
     rootRoute = 'host.dashboard',
     hideHero = false,
-    fill,
+    bare = false,
     aside = null,
 }) {
     const t = useTerms();
@@ -80,12 +85,15 @@ export default function PageShell({
             ? { label: table.selection.label, onClear: live('table', (now) => now.selection?.onClear), actions: actionsOf('table', table.selection.actions, (now) => now.selection?.actions) }
             : undefined;
 
+    const own = actions.filter(Boolean).map(toBar(t));
+    const inCard = !bare && !table?.fill;
+
     return (
         <PageBarContext.Provider value={bar}>
             <Head title={t(headTitle ?? title)} />
             <AdminPageLayout
                 compact
-                fill={fill ?? table?.fill ?? false}
+                fill
                 hero={hideHero ? null : (
                     <AdminPageHero
                         title={labelCase(t(title))}
@@ -115,14 +123,51 @@ export default function PageShell({
                 search={table?.search ? { ...table.search, onChange: (value) => latest('table').current.search.onChange(value) } : undefined}
                 filters={table?.filters}
                 selection={selection}
+                // Back first, then the form's save, then the rest.
                 actions={[
+                    ...own.filter((action) => action.label === 'Back'),
                     ...(form ? actionsOf('form', form.actions, (now) => now.actions) : []),
-                    ...actions.filter(Boolean).map(toBar(t)),
+                    ...own.filter((action) => action.label !== 'Back'),
                 ]}
             >
                 {aside && <div className="page-aside">{aside}</div>}
-                {children}
+                <PageCard on={inCard} part={panel?.activeId} label={labelCase(t(panel?.items.find((item) => item.id === panel.activeId)?.label ?? title))}>
+                    {children}
+                </PageCard>
             </AdminPageLayout>
         </PageBarContext.Provider>
+    );
+}
+
+/**
+ * The page's one card, whose inside scrolls. `on` is false where the page has
+ * its own (a table): the element stays, so nothing on the page starts again.
+ */
+function PageCard({ on, part, label, children }) {
+    const card = useRef(null);
+    const [scrolls, setScrolls] = useState(false);
+
+    // Another part starts at its top.
+    useEffect(() => { card.current.scrollTop = 0; }, [part]);
+    // A tab stop only while there is something to scroll to.
+    useEffect(() => {
+        const el = card.current;
+        if (!on || typeof ResizeObserver === 'undefined') { setScrolls(false); return undefined; }
+        const check = () => setScrolls(el.scrollHeight > el.clientHeight + 1 && getComputedStyle(el).overflowY === 'auto');
+        const observer = new ResizeObserver(check);
+        [el, ...el.children].forEach((node) => observer.observe(node));
+        check();
+        return () => observer.disconnect();
+    }, [on, part]);
+
+    return (
+        <div
+            ref={card}
+            className={on ? 'page-card bg-surface' : 'page-card--own'}
+            {...(on ? { 'data-scroll-region': true } : {})}
+            {...(scrolls ? { tabIndex: 0, role: 'group', 'aria-label': label } : {})}
+        >
+            {children}
+        </div>
     );
 }

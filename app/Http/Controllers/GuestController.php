@@ -30,12 +30,18 @@ class GuestController extends Controller
                             fn ($q) => $q->orWhere('phone', 'like', "%{$digits}%"));
                 });
             })
+            ->when(in_array($request->view, ['offers', 'quiet'], true), fn ($q) => $q->where('marketing_opt_in', $request->view === 'offers'))
             ->latest()
             ->paginate(15);
 
         return Inertia::render('Host/Guests/Index', [
             'guests' => $guests,
-            'filters' => $request->only(['search']),
+            'filters' => $request->only(['search', 'view']),
+            // For the side panel: everything, whatever is searched.
+            'counts' => [
+                'all' => Guest::forHost(Auth::user())->count(),
+                'offers' => Guest::forHost(Auth::user())->where('marketing_opt_in', true)->count(),
+            ],
             'properties' => Auth::user()->sites()->get(),
         ]);
     }

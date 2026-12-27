@@ -1,12 +1,14 @@
-import React from 'react';
+import React, { useState } from 'react';
 import StatusBadge from '@/Components/Dashboard/StatusBadge';
 import { router } from '@inertiajs/react';
 import PageShell from '@/Layouts/PageShell';
+import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import Facts, { TitledCard } from '@/Components/Dashboard/Facts';
-import { ArrowLeft, Check, X } from 'lucide-react';
+import { ArrowLeft, Check, MapPin, ShoppingBag, User, X } from 'lucide-react';
 
 export default function OrderShow({ order }) {
-
+    const [view, setView] = useState('order');
+    const guest = `${order.guest?.first_name ?? ''} ${order.guest?.last_name ?? ''}`.trim();
     const updateStatus = (status) => {
         router.patch(route('host.orders.update', order.id), { status }, { preserveScroll: true });
     };
@@ -26,13 +28,25 @@ export default function OrderShow({ order }) {
                     ] : []),
                 ]}
         >
-            <TitledCard title={order.amenity?.name || 'Order'} text={`Ordered ${new Date(order.created_at).toLocaleString()}`} end={<StatusBadge status={order.status} colors={{ pending: 'brand', fulfilled: 'success', cancelled: 'danger' }} />}>
-                <Facts items={[
-                    ['Total', `KES ${Number(order.total || 0).toLocaleString('en-KE')}`],
-                    ['Guest', [`${order.guest?.first_name ?? ''} ${order.guest?.last_name ?? ''}`.trim(), order.guest?.email].filter(Boolean).join(' · ')],
-                    ['Property', [order.property?.name || 'Unknown', order.property?.address || 'No address'].join(', ')],
-                    ['Updated', new Date(order.updated_at).toLocaleString()],
-                ]} />
+            <ViewSwitcher
+                label="Order"
+                views={[
+                    { id: 'order', label: 'What they ordered', icon: ShoppingBag },
+                    { id: 'guest', label: 'Who ordered', icon: User },
+                    { id: 'place', label: 'Where', icon: MapPin },
+                ]}
+                value={view}
+                onChange={setView}
+            />
+            <TitledCard title={{ order: order.amenity?.name || 'Order', guest: 'Who ordered', place: 'Where' }[view]} text={`Ordered ${new Date(order.created_at).toLocaleString()}`} end={<StatusBadge status={order.status} colors={{ pending: 'brand', fulfilled: 'success', cancelled: 'danger' }} />}>
+                <Facts items={{
+                    order: [
+                        ['Total', `KES ${Number(order.total || 0).toLocaleString('en-KE')}`],
+                        ['Updated', new Date(order.updated_at).toLocaleString()],
+                    ],
+                    guest: [['Name', guest], ['Email', order.guest?.email]],
+                    place: [['Property', order.property?.name || 'Unknown'], ['Address', order.property?.address || 'No address']],
+                }[view]} />
             </TitledCard>
         </PageShell>
     );

@@ -114,21 +114,9 @@
     @apply text-dark/25;
 }
 
-/* Controller how-to and copyable values. */
+/* Controller how-to. */
 .wifi-admin__howto {
     @apply flex list-decimal flex-col gap-3 pl-5 text-sm text-dark;
-}
-
-.wifi-admin__copy {
-    @apply mt-1 inline-flex max-w-full items-center gap-1 rounded-lg bg-dark/5 py-1 pl-2.5 pr-1 align-middle;
-}
-
-.wifi-admin__copy code {
-    @apply break-all text-xs font-bold;
-}
-
-.wifi-admin__copy button {
-    @apply inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted hover:bg-dark/10 hover:text-dark;
 }
 
 .wifi-admin__side-title {

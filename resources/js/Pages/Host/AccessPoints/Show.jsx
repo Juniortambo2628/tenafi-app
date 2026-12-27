@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { router } from '@inertiajs/react';
 import PageShell from '@/Layouts/PageShell';
+import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import Facts, { TitledCard } from '@/Components/Dashboard/Facts';
 import StatusBadge from '@/Components/Dashboard/StatusBadge';
-import { ArrowLeft, Power, Trash2 } from 'lucide-react';
+import { ArrowLeft, MapPin, Power, Router, Trash2 } from 'lucide-react';
 import { useConfirm } from '@/hooks/useConfirm';
 
 export default function AccessPointShow({ accessPoint }) {
+    const [view, setView] = useState('device');
     const [processing, setProcessing] = useState(false);
     const { confirm, ConfirmDialogEl } = useConfirm();
 
@@ -44,14 +46,25 @@ export default function AccessPointShow({ accessPoint }) {
                     { label: 'Remove', variant: 'danger', icon: Trash2, onClick: remove },
                 ]}
         >
-            <TitledCard title="Access point" text="Its status and clients are read from UniFi about every 5 minutes.">
-                <Facts items={[
+            <ViewSwitcher
+                label="Access point"
+                views={[
+                    { id: 'device', label: 'Status', icon: Router },
+                    { id: 'place', label: 'Where it is', icon: MapPin },
+                ]}
+                value={view}
+                onChange={setView}
+            />
+            <TitledCard title={view === 'device' ? 'Status' : 'Where it is'} text={view === 'device' ? 'Its status and clients are read from UniFi about every 5 minutes.' : undefined}>
+                <Facts items={view === 'device' ? [
                     ['Status', <StatusBadge status={accessPoint.status} />],
                     ['MAC address', accessPoint.mac_address],
                     ['Connected clients', accessPoint.connected_clients_count],
                     ['Last seen', accessPoint.last_seen ? new Date(accessPoint.last_seen).toLocaleString() : 'Never'],
                     ['Added', new Date(accessPoint.created_at).toLocaleDateString()],
-                    ['Property', [accessPoint.property?.name || 'Unknown', accessPoint.property?.address || 'No address'].join(', ')],
+                ] : [
+                    ['Property', accessPoint.property?.name || 'Unknown'],
+                    ['Address', accessPoint.property?.address || 'No address'],
                 ]} />
             </TitledCard>
             {ConfirmDialogEl}
