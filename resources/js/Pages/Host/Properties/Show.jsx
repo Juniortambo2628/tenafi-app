@@ -4,6 +4,7 @@ import { notify } from '@/Components/Toast';
 import './Show.css';
 import StatusBadge from '@/Components/Dashboard/StatusBadge';
 import PageShell from '@/Layouts/PageShell';
+import { deletePropertyQuestion } from '@/lib/deleteProperty';
 import Facts, { Rows, TitledCard } from '@/Components/Dashboard/Facts';
 import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import { ArrowLeft, BadgeCheck, MapPin, Palette, PencilLine, QrCode, Radio, Trash2, Users, Wifi } from 'lucide-react';
@@ -38,12 +39,7 @@ export default function PropertyShow({ property, wifi = {}, staffWifi = null, wi
     ].filter(Boolean);
 
     const remove = async () => {
-        const ok = await confirm({
-            title: 'Delete Property',
-            message: `Delete "${property.name}"? This will remove all associated guests and data. This cannot be undone.`,
-            confirmLabel: 'Delete',
-            variant: 'danger',
-        });
+        const ok = await confirm(deletePropertyQuestion(property));
         if (!ok) return;
         router.delete(route('host.properties.destroy', property.id), {
             onSuccess: () => notify.success('Property deleted'),

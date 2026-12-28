@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Property;
 use App\Models\Registration;
 use App\Models\User;
 use App\Services\Accounts\AccountCloser;
@@ -11,8 +12,10 @@ use App\Services\SignupConversionService;
 use App\Support\LocalTime;
 use App\Support\Phone;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
@@ -49,7 +52,7 @@ class UserController extends Controller
 
     public function create()
     {
-        return Inertia::render('Admin/Users/Create');
+        return Inertia::render('Admin/Users/Create', ['places' => $this->places()]);
     }
 
     public function store(Request $request, SignupConversionService $invites)
@@ -62,7 +65,9 @@ class UserController extends Controller
             'phone' => ['nullable', 'unique:users,phone_number', fn ($attribute, $value, $fail) => Phone::isValid($value) ?: $fail('Enter a phone number such as 0712 345 678.')],
             // "business" and "event" are host accounts with their own wording and pages (App\Support\AccountType).
             'role' => 'required|in:admin,host,business,event,staff,guest',
+            'property_id' => ['nullable', 'required_if:role,staff', Rule::exists('properties', 'id')->withoutTrashed()],
         ], [
+            'property_id.required_if' => self::WHERE,
             'email.required_without' => 'Add an email or a phone number to send the invitation to.',
             'phone.unique' => 'Another login already uses this number.',
         ]);
@@ -85,6 +90,10 @@ class UserController extends Controller
             'email_verified_at' => null,
         ]);
 
+        if ($user->isStaff()) {
+            $this->placeAt($user, $validated['property_id']);
+        }
+
         $sent = $invites->invite($user, ['email', 'whatsapp'], $this->sender());
 
         NotificationService::userCreated($user, auth()->user());
@@ -98,6 +107,26 @@ class UserController extends Controller
         abort_if($user->isGuest(), 404); // guests sign in with a code
 
         return back()->with(...$this->said($user, $invites->invite($user, ['email', 'whatsapp'], $this->sender())));
+    }
+
+    private const WHERE = 'Choose the property they work at. Without one they see nothing.';
+
+    /** Every property, with whose it is, to choose from. */
+    private function places(): Collection
+    {
+        return Property::orderBy('name')->get(['id', 'name', 'user_id'])
+            ->map(fn (Property $p) => ['id' => $p->id, 'name' => $p->name, 'owner' => trim("{$p->host?->first_name} {$p->host?->last_name}")]);
+    }
+
+    /** Staff work for one host: on that host's team, at this property and any others of theirs they had. */
+    private function placeAt(User $user, int $propertyId): void
+    {
+        $owner = Property::findOrFail($propertyId)->host;
+        $theirs = $user->staffProperties()->where('properties.user_id', $owner->id)->pluck('properties.id');
+
+        $user->update(['team_owner_id' => $owner->id, 'team_role' => 'staff', 'account_type' => $owner->account_type]);
+        $user->staffProperties()->sync($theirs->push($propertyId)->unique());
+        $user->clearPropertyIdsCache();
     }
 
     private function sender(): string
@@ -120,6 +149,8 @@ class UserController extends Controller
     {
         return Inertia::render('Admin/Users/Show', [
             'user' => $user,
+            'worksAt' => $user->isStaff() ? $user->staffProperties()->orderBy('name')->pluck('name') : [],
+            'places' => $this->places(),
         ]);
     }
 
@@ -131,13 +162,29 @@ class UserController extends Controller
             'role' => 'required|in:admin,host,staff,guest',
             'first_name' => 'sometimes|string|max:255',
             'last_name' => 'sometimes|string|max:255',
-        ]);
+            // Someone who works at a place already may keep it.
+            'property_id' => ['nullable', Rule::requiredIf($request->input('role') === 'staff' && ! $user->staffProperties()->exists()), Rule::exists('properties', 'id')->withoutTrashed()],
+        ], ['property_id.required' => self::WHERE]);
+        $place = $validated['property_id'] ?? null;
+        unset($validated['property_id']);
+
+        if ($validated['role'] === 'staff' && $user->properties()->exists()) {
+            return back()->with('error', "{$user->first_name} has properties of their own. Hand those over before making them staff.");
+        }
 
         if ($validated['role'] !== 'admin' && $user->isLastAdmin()) {
             return back()->with('error', 'This is the only admin. Make someone else an admin first.');
         }
 
         $user->update($validated);
+        if ($validated['role'] === 'staff' && $place) {
+            $this->placeAt($user, $place);
+        } elseif ($oldRole === 'staff' && $validated['role'] !== 'staff') {
+            // No longer on a host's team.
+            $user->update(['team_owner_id' => null, 'team_role' => null]);
+            $user->staffProperties()->detach();
+            $user->clearPropertyIdsCache();
+        }
 
         if (isset($validated['role']) && $validated['role'] !== $oldRole) {
             NotificationService::roleChanged($user, $oldRole, $validated['role'], auth()->user());

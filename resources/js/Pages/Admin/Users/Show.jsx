@@ -9,6 +9,7 @@ import Facts, { TitledCard } from '@/Components/Dashboard/Facts';
 import GlassModal from '@/Components/GlassModal';
 import { FormActions, FormField, Select } from '@/Components/Forms/FormPrimitives';
 import { ArrowLeft, Send, Shield, ShieldCheck, Trash2, User } from 'lucide-react';
+import PlaceSelect from '@/Components/Forms/PlaceSelect';
 import { useConfirm } from '@/hooks/useConfirm';
 
 const ROLES = [
@@ -18,12 +19,14 @@ const ROLES = [
     { value: 'guest', label: 'Guest' },
 ];
 
-export default function UserShow({ user }) {
+export default function UserShow({ user, worksAt, places }) {
     const { confirm, ConfirmDialogEl } = useConfirm();
     const { delete: destroy, processing } = useForm();
     const [view, setView] = useState('profile');
     const [editingRole, setEditingRole] = useState(false);
     const [newRole, setNewRole] = useState(user.role);
+    const [place, setPlace] = useState('');
+    const [placeError, setPlaceError] = useState(null);
 
     const breadcrumbs = [
         { label: 'Users', href: route('admin.users.index') },
@@ -51,21 +54,19 @@ export default function UserShow({ user }) {
     };
 
     const handleRoleChange = () => {
-        if (newRole === user.role) {
+        const needsPlace = newRole === 'staff' && !worksAt.length;
+        if (newRole === user.role && !place && !needsPlace) {
             setEditingRole(false);
             return;
         }
-        router.put(route('admin.users.update', user.id), { role: newRole }, {
+        router.put(route('admin.users.update', user.id), { role: newRole, ...(newRole === 'staff' && { property_id: place || null }) }, {
             preserveScroll: true,
-            onSuccess: () => {
-                notify.success(`Role changed to ${newRole}`);
-                setEditingRole(false);
-            },
-            onError: () => notify.error('Failed to update role'),
+            onSuccess: () => cancelRole(newRole),
+            onError: (errors) => { setPlaceError(errors.property_id ?? null); if (!errors.property_id) notify.error('Failed to update role'); },
         });
     };
 
-    const cancelRole = () => { setEditingRole(false); setNewRole(user.role); };
+    const cancelRole = (role = user.role) => { setEditingRole(false); setNewRole(role); setPlace(''); setPlaceError(null); };
 
     const roleTones = { admin: 'brand', host: 'info', staff: 'warning', guest: 'success' };
 
@@ -97,20 +98,31 @@ export default function UserShow({ user }) {
                     ['Phone', user.phone_number],
                 ] : [
                     ['Role', <StatusBadge status={user.role} colors={roleTones} />],
+                    user.role === 'staff' && ['Works at', worksAt.join(', ') || 'No property yet: they see nothing'],
                     ['Email check', user.email_verified_at ? 'Verified' : 'Not verified'],
                     ['Last signed in', user.last_login ? new Date(user.last_login).toLocaleString() : 'Not recorded'],
                 ]} />
             </TitledCard>
 
-            <GlassModal isOpen={editingRole} onClose={cancelRole} title="Change role" maxWidth="sm">
+            <GlassModal isOpen={editingRole} onClose={() => cancelRole()} title="Change role" maxWidth="sm">
                 <form onSubmit={(e) => { e.preventDefault(); handleRoleChange(); }} className="space-y-4">
                     <FormField label="Role">
                         <Select value={newRole} onChange={(e) => setNewRole(e.target.value)}>
                             {ROLES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
                         </Select>
                     </FormField>
+                    {newRole === 'staff' && (
+                        <PlaceSelect
+                            places={places}
+                            value={place}
+                            onChange={setPlace}
+                            error={placeError}
+                            required={!worksAt.length}
+                            empty={worksAt.length ? 'Where they work now' : undefined}
+                        />
+                    )}
                     <FormActions>
-                        <PillButton variant="ghost" onClick={cancelRole}>Cancel</PillButton>
+                        <PillButton variant="ghost" onClick={() => cancelRole()}>Cancel</PillButton>
                         <PillButton>Save</PillButton>
                     </FormActions>
                 </form>

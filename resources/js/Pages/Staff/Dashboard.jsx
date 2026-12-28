@@ -1,10 +1,22 @@
 import React, { useState } from 'react';
-import { Building2, Package, Users } from 'lucide-react';
+import { router } from '@inertiajs/react';
+import { Building2, Check, Package, Users } from 'lucide-react';
+import DataTable, { Stack } from '@/Components/Dashboard/DataTable';
+import { PAYMENT } from '@/Pages/Host/Orders/payment';
 import PageShell from '@/Layouts/PageShell';
 import { Rows, TitledCard } from '@/Components/Dashboard/Facts';
 import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 
 const nameOf = (person) => [person?.first_name, person?.last_name].filter(Boolean).join(' ') || 'Guest';
+
+const ORDER_COLUMNS = [
+    { id: 'order', header: 'Order', accessorFn: (o) => o.amenity?.name, cell: ({ row: { original: o } }) => <Stack title={o.amenity?.name || 'Extra'} sub={`#${o.id} · ${nameOf(o.guest)}`} /> },
+    { header: 'Property', accessorKey: 'property.name' },
+    { header: 'Total', accessorKey: 'total', cell: ({ getValue }) => `KES ${Number(getValue() || 0).toLocaleString('en-KE')}`, meta: { align: 'right' } },
+    { id: 'payment', header: 'Payment', accessorFn: (o) => ({ paid: 'Paid', unpaid: 'To collect' })[o.payment_status] || PAYMENT[o.payment_status] || o.payment_status, meta: { phone: true } },
+];
+
+const markDone = (order) => router.patch(route('staff.orders.fulfil', order.id), {}, { preserveScroll: true });
 
 export default function StaffDashboard({ properties, recentGuests, pendingOrders, stats }) {
     const [view, setView] = useState('orders');
@@ -33,17 +45,14 @@ export default function StaffDashboard({ properties, recentGuests, pendingOrders
             />
 
             {view === 'orders' && (
-                <TitledCard title="Pending orders" text="Awaiting fulfilment.">
-                    <Rows
-                        empty="No pending orders"
-                        rows={pendingOrders.map((order) => ({
-                            id: order.id,
-                            title: order.amenity?.name,
-                            sub: `${nameOf(order.guest)} · ${order.property?.name ?? ''}`,
-                            end: `KES ${Number(order.total || 0).toLocaleString('en-KE')}`,
-                        }))}
-                    />
-                </TitledCard>
+                <DataTable
+                    title="Pending orders"
+                    data={pendingOrders}
+                    columns={ORDER_COLUMNS}
+                    rowActions={[{ key: 'done', label: 'Mark done', icon: Check, variant: 'main', onClick: markDone }]}
+                    searchPlaceholder="Search orders..."
+                    emptyMessage={properties.length ? 'No pending orders' : 'You haven’t been given a property yet. Ask your host.'}
+                />
             )}
 
             {view === 'properties' && (
