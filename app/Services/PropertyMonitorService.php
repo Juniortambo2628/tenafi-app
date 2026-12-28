@@ -14,9 +14,11 @@ use Illuminate\Support\Facades\Log;
 /**
  * Outage and occupancy alerts for hosts (alerts:check, every 5 minutes).
  *
- * Outage: an access point that has been seen before but not for
- * OUTAGE_MINUTES is down. The host hears once when it drops and once when
- * it's back. AP status comes from the UniFi controller when one is set up.
+ * Outage: the UniFi controller says an access point is offline, and it hasn't
+ * been seen for OUTAGE_MINUTES. The host hears once when it drops and once when
+ * it's back. A quiet venue isn't an outage: with no word from the controller
+ * nobody is told anything, and if the controller itself can't be reached the
+ * admins hear, once.
  *
  * Occupancy: rental hosts set a guest limit per property (occupancy
  * threshold). More distinct guests connecting within OCCUPANCY_HOURS than
@@ -27,7 +29,13 @@ class PropertyMonitorService
 {
     public const OUTAGE_MINUTES = 10;
 
+    /** With no word from a controller, an access point nobody has used for this long isn't called online. */
+    public const QUIET_HOURS = 24;
+
     public const OCCUPANCY_HOURS = 12;
+
+    /** @var list<string> the access points (MAC) the controller answered for in this check */
+    private array $reported = [];
 
     public function __construct(
         protected HostAlertService $alerts,
@@ -51,6 +59,8 @@ class PropertyMonitorService
      */
     public function syncFromUnifi(): int
     {
+        $this->reported = [];
+
         if (! $this->unifi->isConfigured()) {
             return 0;
         }
@@ -63,11 +73,13 @@ class PropertyMonitorService
             if (! WifiEvent::where('type', 'device_sync_failed')->where('created_at', '>=', now()->subHour())->exists()) {
                 WifiEvent::record('device_sync_failed', 'The access point check couldn\'t reach the controller: '.UnifiService::shortError($e->getMessage()), [], 'error');
             }
+            $this->controllerUnreachable();
 
             return 0;
         }
 
         Setting::setValue('unifi_last_sync_at', now()->toIso8601String(), 'unifi');
+        $this->controllerReached();
 
         $synced = 0;
         AccessPoint::with('property:id,name')->whereIn('mac_address', $devices->keys())->each(function (AccessPoint $ap) use ($devices, &$synced) {
@@ -83,6 +95,7 @@ class PropertyMonitorService
                 'last_seen' => $device['online'] ? now() : ($device['last_seen'] ?? $ap->last_seen),
                 'connected_clients_count' => $device['clients'],
             ]);
+            $this->reported[] = $ap->mac_address;
             $synced++;
         });
 
@@ -98,15 +111,15 @@ class PropertyMonitorService
         $outages = $recovered = 0;
 
         AccessPoint::with('property.host')->whereHas('property')->whereNotNull('last_seen')->each(function (AccessPoint $ap) use ($cutoff, &$outages, &$recovered) {
-            $down = $ap->status === 'offline' || $ap->last_seen->lt($cutoff);
+            $down = $ap->status === 'offline' && $ap->last_seen->lt($cutoff) && in_array($ap->mac_address, $this->reported, true);
             $place = $ap->property->name;
 
             if ($down && ! $ap->outage_alerted_at) {
                 $this->alerts->send($ap->property, 'outage_alert', 'WiFi is down',
-                    "The WiFi at {$place} ({$ap->name}) has been offline since {$ap->last_seen->format('H:i')}. Guests can't connect until it's back.");
-                $ap->update(['status' => 'offline', 'outage_alerted_at' => now()]);
+                    "The WiFi at {$place} ({$ap->name}) has been offline since {$ap->last_seen->timezone('Africa/Nairobi')->format('H:i')}. Guests can't connect until it's back.");
+                $ap->update(['outage_alerted_at' => now()]);
                 $outages++;
-            } elseif (! $down && $ap->outage_alerted_at) {
+            } elseif ($ap->status === 'online' && $ap->outage_alerted_at) {
                 $this->alerts->send($ap->property, 'outage_resolved', 'WiFi is back',
                     "The WiFi at {$place} ({$ap->name}) is back online after {$ap->outage_alerted_at->diffForHumans(null, true)}.");
                 $ap->update(['outage_alerted_at' => null]);
@@ -114,7 +127,38 @@ class PropertyMonitorService
             }
         });
 
+        AccessPoint::where('status', 'online')
+            ->whereNotIn('mac_address', $this->reported)
+            ->where('last_seen', '<', now()->subHours(self::QUIET_HOURS))
+            ->update(['status' => 'offline']);
+
         return ['outages' => $outages, 'recovered' => $recovered];
+    }
+
+    /** Tell the admins, once, when the controller has been out of reach for a while (one missed check is nothing). */
+    private function controllerUnreachable(): void
+    {
+        $since = Setting::getValue('unifi_unreachable_since');
+
+        if (! $since) {
+            Setting::setValue('unifi_unreachable_since', now()->toIso8601String(), 'unifi');
+        } elseif (! Setting::getValue('unifi_unreachable_told') && now()->subMinutes(self::OUTAGE_MINUTES)->gte($since)) {
+            Setting::setValue('unifi_unreachable_told', '1', 'unifi');
+            $this->alerts->sendToAdmins('The WiFi controller can\'t be reached',
+                'TenaFi hasn\'t been able to reach the UniFi controller for '.self::OUTAGE_MINUTES.' minutes or more. Until it can, hosts won\'t be told about access points going down. Admin -> WiFi Portal -> Logs shows the reason.');
+        }
+    }
+
+    private function controllerReached(): void
+    {
+        if (Setting::getValue('unifi_unreachable_told')) {
+            $this->alerts->sendToAdmins('The WiFi controller is back', 'TenaFi can reach the UniFi controller again, and hosts are told about outages as usual.');
+        }
+        foreach (['unifi_unreachable_since', 'unifi_unreachable_told'] as $key) {
+            if (Setting::getValue($key)) {
+                Setting::setValue($key, '', 'unifi');
+            }
+        }
     }
 
     public function checkOccupancy(): int

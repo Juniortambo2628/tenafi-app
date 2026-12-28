@@ -22,7 +22,7 @@ class HostawayDriver implements PmsDriver
                 'check_in' => $reservation['arrivalDate'] ?? $reservation['check_in'] ?? null,
                 'check_out' => $reservation['departureDate'] ?? $reservation['check_out'] ?? null,
                 'source' => 'Hostaway',
-                'external_id' => (string) ($reservation['id'] ?? $reservation['reservation_id'] ?? uniqid()),
+                'external_id' => (string) ($reservation['id'] ?? $reservation['reservation_id'] ?? ''),
             ];
         }
 

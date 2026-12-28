@@ -22,7 +22,7 @@ class Beds24Driver implements PmsDriver
                 'check_in' => $booking['arrival'] ?? $booking['check_in'] ?? null,
                 'check_out' => $booking['departure'] ?? $booking['check_out'] ?? null,
                 'source' => 'Beds24',
-                'external_id' => (string) ($booking['bookingId'] ?? $booking['id'] ?? uniqid()),
+                'external_id' => (string) ($booking['bookingId'] ?? $booking['id'] ?? ''),
             ];
         }
 

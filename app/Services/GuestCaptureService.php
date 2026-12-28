@@ -47,7 +47,7 @@ class GuestCaptureService
         $this->recordVisit($guest, $deviceMac);
 
         if ($isNew) {
-            NotificationService::guestConnected($property->name);
+            NotificationService::guestConnected($property);
         }
 
         return $guest;
