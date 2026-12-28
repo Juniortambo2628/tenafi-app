@@ -55,7 +55,7 @@ it('says a message was not sent when no service is set up', function () {
 });
 
 it('emails an invite that cannot go by phone, and tells the admin', function () {
-    $signup = Registration::create(['type' => 'host', 'first_name' => 'Njeri', 'last_name' => 'K', 'email' => 'njeri@example.com', 'phone' => '0712345679', 'status' => 'pending']);
+    $signup = Registration::create(['type' => 'host', 'first_name' => 'Njeri', 'last_name' => 'K', 'email' => 'njeri@example.com', 'phone' => '0712345679', 'status' => 'active']);
 
     $this->actingAs(User::factory()->create(['role' => 'admin']))
         ->post(route('admin.registrations.convert', $signup), ['channels' => ['whatsapp']])
@@ -65,7 +65,7 @@ it('emails an invite that cannot go by phone, and tells the admin', function () 
 });
 
 it('says so when an invite had nowhere to go', function () {
-    $signup = Registration::create(['type' => 'host', 'first_name' => 'Njeri', 'last_name' => 'K', 'phone' => '0712345679', 'status' => 'pending']);
+    $signup = Registration::create(['type' => 'host', 'first_name' => 'Njeri', 'last_name' => 'K', 'phone' => '0712345679', 'status' => 'active']);
 
     $this->actingAs(User::factory()->create(['role' => 'admin']))
         ->post(route('admin.registrations.convert', $signup), ['channels' => ['whatsapp']])->assertSessionHas('error');
