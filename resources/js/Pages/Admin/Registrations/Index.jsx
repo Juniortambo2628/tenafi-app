@@ -23,6 +23,20 @@ const STAGES = {
 // "customersPerDay" / "primary_platform" -> "Customers Per Day" / "Primary Platform"
 const humanize = (key) => key.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
+const NOT_GIVEN = 'Not given';
+
+// The name they gave, never what kind of place it is: hosts are not asked for a name.
+const placeName = (item) => item.business_name || item.answers?.eventName || null;
+
+// "Café", "Entire Place", "Wedding": the kind of place or event, when the form asked.
+const placeKind = (item) => item.answers?.businessType || item.answers?.eventType
+    || (item.property_type && item.property_type !== 'other' ? humanize(item.property_type) : null);
+
+const cameFrom = (item) => {
+    if (item.source_page === 'callback') return 'asked for a call back';
+    return item.source_page ? `on the /${item.source_page} page` : 'on the old waitlist form';
+};
+
 export default function RegistrationIndex({ registrations, filters = {}, counts = {} }) {
     const [selectedIds, setSelectedIds] = useState([]);
     const { confirm, ConfirmDialogEl } = useConfirm();
@@ -43,9 +57,9 @@ export default function RegistrationIndex({ registrations, filters = {}, counts 
     // Create the account and invite by every channel the sign-up gave us.
     // "Edit details": a call-back lead arrives with a number only; the team adds what they learn on the call.
     const [editing, setEditing] = useState(null);
-    const details = useForm({ first_name: '', last_name: '', email: '', business_name: '' });
+    const details = useForm({ first_name: '', last_name: '', email: '', business_name: '', location: '' });
     const openDetails = (item) => {
-        details.setData({ first_name: item.first_name || '', last_name: item.last_name || '', email: item.email || '', business_name: item.business_name || '' });
+        details.setData({ first_name: item.first_name || '', last_name: item.last_name || '', email: item.email || '', business_name: item.business_name || '', location: item.location || '' });
         details.clearErrors();
         setEditing(item);
     };
@@ -151,15 +165,22 @@ export default function RegistrationIndex({ registrations, filters = {}, counts 
         },
         {
             id: 'business',
-            accessorFn: (item) => item.business_name,
+            accessorFn: (item) => placeName(item),
             header: 'Business / Property',
-            cell: ({ row: { original: item } }) => item.business_name || item.answers?.businessType || (item.property_type && item.property_type !== 'other' ? humanize(item.property_type) : '-'),
+            cell: ({ row: { original: item } }) => <Stack title={placeName(item) || NOT_GIVEN} sub={placeKind(item)} />,
         },
         {
             id: 'location',
             accessorFn: (item) => item.location,
             header: 'Location',
-            cell: ({ row: { original: item } }) => item.location || '-',
+            cell: ({ row: { original: item } }) => item.location || NOT_GIVEN,
+        },
+        {
+            id: 'signed-up',
+            accessorFn: (item) => item.created_at,
+            header: 'Signed up',
+            meta: { detailOnly: true },
+            cell: ({ row: { original: item } }) => `${new Date(item.created_at).toLocaleDateString()}, ${cameFrom(item)}`,
         },
         {
             id: 'units',
@@ -386,6 +407,9 @@ export default function RegistrationIndex({ registrations, filters = {}, counts 
                         </FormField>
                         <FormField label={editing.type === 'event' ? 'Event or venue name' : 'Business or property name'} error={details.errors.business_name}>
                             <TextInput id="lead-business" value={details.data.business_name} onChange={(e) => details.setData('business_name', e.target.value)} autoComplete="off" />
+                        </FormField>
+                        <FormField label="Location" hint="Their first property starts with this name and location." error={details.errors.location}>
+                            <TextInput id="lead-location" value={details.data.location} onChange={(e) => details.setData('location', e.target.value)} autoComplete="off" />
                         </FormField>
                         <FormActions>
                             <PillButton type="button" variant="ghost" onClick={() => setEditing(null)}>Cancel</PillButton>
