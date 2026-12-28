@@ -7,7 +7,7 @@ import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import DataTable, { Stack } from '@/Components/Dashboard/DataTable';
 import { CheckCircle2, CircleOff, Eye, PencilLine, Plus, Sparkles } from 'lucide-react';
 
-export default function AmenityIndex({ amenities, counts, filters, properties }) {
+export default function AmenityIndex({ amenities, counts, filters, properties, extrasOn = true }) {
     const [adding, setAdding] = useState(false);
     // The amenity stays set while the dialog closes, so its title doesn't change on the way out.
     const [editing, setEditing] = useState({ open: false, amenity: null });
@@ -45,6 +45,7 @@ export default function AmenityIndex({ amenities, counts, filters, properties })
         <PageShell
             headTitle="Amenities"
                 title="Property Amenities"
+                subtitle={extrasOn ? undefined : 'Guests can’t order extras on your plan. They’re part of Starter and Growth.'}
                 breadcrumbs={[{ label: 'Amenities' }]}
                 actions={[
                     { label: 'Add Amenity', variant: 'primary', icon: <Plus size={16} />, onClick: () => setAdding(true) },

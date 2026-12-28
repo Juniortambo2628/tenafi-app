@@ -6,6 +6,8 @@ use App\Jobs\SendCampaignJob;
 use App\Models\Campaign;
 use App\Models\CampaignRecipient;
 use App\Models\Guest;
+use App\Models\User;
+use App\Services\Billing\AccountPlan;
 use App\Support\LocalTime;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
@@ -67,10 +69,21 @@ class CampaignAutomation
                 return;
             }
 
-            if (static::isBroadcast($campaign)) {
-                if (! $campaign->sent_at && $campaign->scheduled_at?->isPast()) {
-                    $queued += $this->sendBroadcast($campaign);
-                }
+            $broadcast = static::isBroadcast($campaign);
+            if ($broadcast && ($campaign->sent_at || ! $campaign->scheduled_at?->isPast())) {
+                return;
+            }
+
+            // The plan has ended or been used up since it was switched on.
+            if ($refusal = $this->dispatcher->planRefusal($campaign)) {
+                $campaign->update(['status' => 'paused']);
+                AccountPlan::tell(User::findOrFail($campaign->user_id), "“{$campaign->name}” is paused", [$refusal]);
+
+                return;
+            }
+
+            if ($broadcast) {
+                $queued += $this->sendBroadcast($campaign);
 
                 return;
             }

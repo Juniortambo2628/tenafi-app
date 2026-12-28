@@ -83,7 +83,8 @@ it('lets a manager in on the owner’s plan', function () {
     $manager = acceptInvite(inviteManager());
     Setting::setValue('billing_enabled', 'enabled', 'billing', 'string');
 
-    $this->actingAs($manager)->get(route('host.dashboard'))->assertRedirect(route('host.billing.index'));
+    // Without a plan too: the owner is on Free, and nobody is sent to a page that refuses them.
+    $this->actingAs($manager)->get(route('host.dashboard'))->assertOk();
 
     $this->owner->subscriptions()->create(['type' => 'default', 'stripe_id' => 'mpesa_X', 'stripe_status' => 'active', 'stripe_price' => 'basic_monthly', 'quantity' => 1, 'ends_at' => now()->addMonth()]);
     // A fresh login, as the next real request would be (the owner's subscriptions aren't cached on it).

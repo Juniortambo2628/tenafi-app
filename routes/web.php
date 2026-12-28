@@ -51,7 +51,6 @@ use App\Http\Controllers\TrackController;
 use App\Http\Controllers\VenueController;
 use App\Http\Controllers\VisitorController;
 use App\Http\Controllers\WifiPortalController;
-use App\Http\Middleware\EnsureUserIsSubscribed;
 use App\Models\LandingPage;
 use App\Services\Cms\V2Pages;
 use Illuminate\Support\Facades\Route;
@@ -208,11 +207,12 @@ Route::middleware(['auth', 'verified', 'host'])->prefix('host')->name('host.')->
         Route::get('/billing', [SubscriptionController::class, 'index'])->name('billing.index');
         Route::post('/billing/paystack', [SubscriptionController::class, 'storePaystack'])->name('billing.paystack');
         Route::post('/billing/mpesa', [SubscriptionController::class, 'storeMpesa'])->name('billing.mpesa');
+        Route::post('/billing/cancel', [SubscriptionController::class, 'cancel'])->name('billing.cancel');
+        Route::post('/billing/keep', [SubscriptionController::class, 'keep'])->name('billing.keep');
         Route::post('/billing/simulate', [SubscriptionController::class, 'simulateMpesa'])->name('billing.simulate');
     });
 
     // Property transfers: an owner hands a property to another TenaFi account (Admin -> Settings, starts off).
-    // Outside the plan check, so a new owner without a plan yet can still accept.
     Route::middleware('account.owner')->group(function () {
         Route::get('/transfers', [PropertyTransferController::class, 'index'])->name('transfers.index');
         Route::post('/transfers', [PropertyTransferController::class, 'store'])->name('transfers.store');
@@ -221,8 +221,8 @@ Route::middleware(['auth', 'verified', 'host'])->prefix('host')->name('host.')->
         Route::post('/transfers/{transfer}/cancel', [PropertyTransferController::class, 'cancel'])->name('transfers.cancel');
     });
 
-    // Protected Host Routes (Requires Subscription)
-    Route::middleware([EnsureUserIsSubscribed::class])->group(function () {
+    // Everyone gets in, on the Free plan too. What a plan includes is applied where it is used (AccountPlan).
+    Route::group([], function () {
         Route::get('/dashboard', [HostDashboardController::class, 'index'])->name('dashboard');
 
         // Properties

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Mail\ReviewRequestMail;
 use App\Models\Guest;
 use App\Models\Property;
+use App\Services\Billing\AccountPlan;
 use App\Services\Messaging\Messenger;
 use App\Support\LocalTime;
 use App\Support\SplashDesign;
@@ -53,6 +54,9 @@ class ReviewRequestService
         Property::where('review_requests_enabled', true)
             ->whereNotNull('review_url')
             ->each(function (Property $property) use (&$sent) {
+                if (! AccountPlan::forProperty($property)->allows('reviews')) {
+                    return;
+                }
                 $this->due($property)->each(function (Guest $guest) use ($property, &$sent) {
                     $guest->setRelation('property', $property);
                     $sent += (int) $this->send($guest);

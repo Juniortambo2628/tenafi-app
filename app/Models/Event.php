@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Billing\AccountPlan;
 use App\Services\Billing\PlanPricing;
 use App\Support\LocalTime;
 use App\Traits\BelongsToHost;
@@ -54,12 +55,12 @@ class Event extends Model
         return ! $this->ownerOnPlan();
     }
 
-    /** The organiser's monthly plan (or trial) is active. */
+    /** The organiser is on a plan, in their free months or in the days after one ends. */
     public function ownerOnPlan(): bool
     {
         $owner = $this->owner?->accountOwner();
 
-        return (bool) $owner && ($owner->subscribed('default') || $owner->onTrial());
+        return (bool) $owner && AccountPlan::for($owner)->active();
     }
 
     /** A confirmed payment for the quote. */

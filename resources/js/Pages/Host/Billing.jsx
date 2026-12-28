@@ -2,30 +2,48 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, usePage, router } from '@inertiajs/react';
 import { notify } from '@/Components/Toast';
 import PageShell from '@/Layouts/PageShell';
-import { CreditCard, Receipt, Smartphone } from 'lucide-react';
+import { CircleOff, CreditCard, Gauge, Receipt, RotateCcw, Smartphone } from 'lucide-react';
 import './Billing.css';
-import { Rows, TitledCard } from '@/Components/Dashboard/Facts';
+import Facts, { Rows, TitledCard } from '@/Components/Dashboard/Facts';
 import PillButton from '@/Components/Dashboard/PillButton';
 import StatusBadge from '@/Components/Dashboard/StatusBadge';
 import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
+import InputError from '@/Components/InputError';
+import { useConfirm } from '@/hooks/useConfirm';
 import { FormField, TextInput } from '@/Components/Forms/FormPrimitives';
 
 const kes = (n) => `KES ${Number(n || 0).toLocaleString('en-KE')}`;
 
 const formatDate = (value) => new Date(value).toLocaleDateString('en-KE', { day: 'numeric', month: 'short', year: 'numeric' });
 
+// What the date beside the plan is.
+const ENDS = { paid: 'Paid until', grace: 'Works until', free_months: 'Free until' };
+
+/** Where the account stands, in a sentence. */
+function standing({ state, cancelled, ends_at, grace_ends, free_months, next }) {
+    if (cancelled && ends_at && state !== 'free') return `You’ve cancelled. Everything works until ${formatDate(grace_ends ?? next?.until ?? ends_at)}, then you move to Free.`;
+
+    return {
+        waiting: `Your ${free_months} free months start on the day your TenaFi device is installed.`,
+        free_months: `Your free months run until ${ends_at && formatDate(ends_at)}. Choose a plan any time before then: it starts when they end.`,
+        paid: ends_at ? `Paid until ${formatDate(ends_at)}. We’ll remind you a week before and the day before.` : 'Set up for you by TenaFi.',
+        grace: `Your plan ended on ${ends_at && formatDate(ends_at)}. Everything works until ${grace_ends && formatDate(grace_ends)}, then you move to Free.`,
+        free: 'Your WiFi page, your guest list and your dashboard. Choose a plan to send campaigns and review requests.',
+    }[state];
+}
+
 /**
  * Plan picker + payment. Every price shown comes from the server's quote
  * (PlanPricing); changing the selection reloads just the quote.
  */
-export default function Billing({ paystackPublicKey, billingLive, subscription, mpesaTransactions, plans, cycles, volumeDiscounts, currentQuote, quote }) {
+export default function Billing({ paystackPublicKey, billingLive, account, mpesaTransactions, plans, cycles, volumeDiscounts, quote }) {
     const { auth } = usePage().props;
     const [selection, setSelection] = useState({
         plan: quote.plan,
         units: quote.units,
         cycle: quote.cycle,
     });
-    const [view, setView] = useState('plan');
+    const [view, setView] = useState(billingLive ? 'now' : 'plan');
     const firstRender = useRef(true);
 
     useEffect(() => {
@@ -40,13 +58,27 @@ export default function Billing({ paystackPublicKey, billingLive, subscription, 
     }, [selection]);
 
     const update = (key, value) => setSelection((s) => ({ ...s, [key]: value }));
-    const paidThrough = subscription?.ends_at;
-    const isActive = paidThrough && new Date(paidThrough) > new Date();
+    const { confirm, ConfirmDialogEl } = useConfirm();
+    const until = account.next?.until ?? account.ends_at;
+    const isActive = ['paid', 'grace', 'free_months'].includes(account.state);
+
+    const cancel = async () => {
+        const ok = await confirm({
+            title: 'Cancel your plan?',
+            message: account.state === 'grace'
+                ? 'You move to Free now. Your WiFi page and guest list stay. Campaigns, review requests and extras stop.'
+                : `Everything works until ${until ? formatDate(until) : 'your plan ends'}. Then you move to Free: your WiFi page and guest list stay, and campaigns, review requests and extras stop. Time already paid for isn’t refunded.`,
+            confirmLabel: 'End My Plan',
+            variant: 'danger',
+        });
+        if (ok) router.post(route('host.billing.cancel'), {}, { preserveScroll: true });
+    };
     const discountTiers = Object.entries(volumeDiscounts).sort(([a], [b]) => a - b)
         .map(([units, percent]) => `${percent}% off from ${units} units`).join(', ');
 
     const views = [
-        { id: 'plan', label: 'Plan and payment', icon: <CreditCard size={14} /> },
+        { id: 'now', label: 'Your plan', icon: <Gauge size={14} /> },
+        { id: 'plan', label: isActive ? 'Renew or change' : 'Choose a plan', icon: <CreditCard size={14} /> },
         { id: 'payments', label: 'Recent payments', icon: <Receipt size={14} />, count: mpesaTransactions.length || undefined },
     ];
 
@@ -54,39 +86,53 @@ export default function Billing({ paystackPublicKey, billingLive, subscription, 
         <PageShell
             headTitle="Billing"
             title="Billing & Subscription"
-            subtitle="One price per unit. Everything included. Pay by M-Pesa or card."
+            subtitle="One price per unit, per month. Pay by M-Pesa or card."
             breadcrumbs={[{ label: 'Billing' }]}
-            stats={[
-                { label: 'Current plan', value: currentQuote ? currentQuote.plan_name : 'No plan yet' },
-                currentQuote && { label: currentQuote.cycle_label, value: `${currentQuote.units} unit${currentQuote.units > 1 ? 's' : ''}` },
-                paidThrough && { label: isActive ? 'Paid through' : 'Expired', value: formatDate(paidThrough) },
+            stats={billingLive ? [
+                { label: 'Current plan', value: account.plan },
+                account.ends_at && account.state !== 'free' && { label: ENDS[account.state], value: formatDate(account.grace_ends ?? account.ends_at) },
+            ].filter(Boolean) : []}
+            actions={[
+                isActive && !account.cancelled && { label: 'Cancel plan', variant: 'danger', icon: <CircleOff size={16} />, onClick: cancel },
+                isActive && account.cancelled && { label: 'Keep plan', variant: 'primary', icon: <RotateCcw size={16} />, onClick: () => router.post(route('host.billing.keep'), {}, { preserveScroll: true }) },
             ].filter(Boolean)}
         >
-            <ViewSwitcher label="Billing" views={views} value={view} onChange={setView} />
+            <ViewSwitcher label="Billing" views={billingLive ? views : views.filter((v) => v.id !== 'now')} value={view} onChange={setView} />
+
+            {view === 'now' && (
+                <TitledCard title={`You’re on ${account.plan}`} text={standing(account)}>
+                    <Facts items={[
+                        ['WhatsApp and SMS messages this month', account.messages.limit === 0 ? 'Not on this plan' : account.messages.limit === null ? `${account.messages.sent.toLocaleString()} sent, no limit` : `${account.messages.sent.toLocaleString()} of ${account.messages.limit.toLocaleString()}`],
+                        ['Units', account.paid_units ? `${account.places} in use, ${account.paid_units} paid for` : account.places],
+                        account.next && ['After your free months', `${account.next.plan}, paid until ${formatDate(account.next.until)}`],
+                    ]} />
+                </TitledCard>
+            )}
 
             {view === 'plan' && (
                 <>
-                    {auth.eventBilling && auth.account?.type === 'event' && !isActive && (
+                    {auth.eventBilling && auth.account?.type === 'event' && account.state !== 'paid' && (
                         <p className="host-billing-event-note">
                             Running a one-off event instead? Skip the plan and pay per event: <Link href={route('host.events.index')} className="font-semibold underline">set up your event</Link> and request a quote from its page.
                         </p>
                     )}
 
                     <div className="host-billing-columns">
-                        <TitledCard title={isActive ? 'Renew or change plan' : 'Choose your plan'}>
+                        <TitledCard title={isActive ? 'Renew or change plan' : 'Choose your plan'} text="Nothing is charged by itself: you pay when you choose to.">
                             <div className="host-billing-plans" role="radiogroup" aria-label="Plan">
                                 {plans.map((plan) => (
                                     <Choice key={plan.id} on={selection.plan === plan.id} onClick={() => update('plan', plan.id)}>
                                         <span>{plan.name}</span>
                                         <b>{kes(plan.price)}</b>
                                         <small>per unit / month</small>
+                                        <small>{plan.messages} {plan.channels.includes('whatsapp') ? 'WhatsApp or SMS' : 'SMS'} messages a month per unit</small>
                                     </Choice>
                                 ))}
                             </div>
 
                             <div className="host-billing-selection-grid">
-                                <FormField label="Units (rentals or locations)" hint={discountTiers}>
-                                    <TextInput type="number" min="1" max="1000" value={selection.units} onChange={(e) => update('units', Math.max(1, parseInt(e.target.value, 10) || 1))} />
+                                <FormField label="Units (rentals or locations)" hint={account.places > 1 ? `You have ${account.places}. ${discountTiers}` : discountTiers}>
+                                    <TextInput type="number" min={account.places} max="1000" value={selection.units} onChange={(e) => update('units', parseInt(e.target.value, 10) || 1)} />
                                 </FormField>
                             </div>
 
@@ -103,8 +149,8 @@ export default function Billing({ paystackPublicKey, billingLive, subscription, 
                         </TitledCard>
 
                         <TitledCard title={billingLive ? 'Due now' : 'What it will cost'}>
-                            <QuoteSummary quote={quote} />
-                            <PaymentPanel quote={quote} selection={selection} user={auth.user} paystackPublicKey={paystackPublicKey} billingLive={billingLive} />
+                            <QuoteSummary quote={quote} live={billingLive} />
+                            <PaymentPanel quote={quote} selection={selection} user={auth.user} paystackPublicKey={paystackPublicKey} billingLive={billingLive} waiting={account.state === 'waiting'} freeMonths={account.free_months} />
                         </TitledCard>
                     </div>
                 </>
@@ -123,6 +169,7 @@ export default function Billing({ paystackPublicKey, billingLive, subscription, 
                     />
                 </TitledCard>
             )}
+            {ConfirmDialogEl}
         </PageShell>
     );
 }
@@ -132,7 +179,7 @@ function Choice({ on, onClick, children }) {
     return <button type="button" role="radio" aria-checked={on} onClick={onClick} className={`host-billing-choice ${on ? 'is-selected' : ''}`}>{children}</button>;
 }
 
-function QuoteSummary({ quote }) {
+function QuoteSummary({ quote, live }) {
     const units = `${quote.units} unit${quote.units > 1 ? 's' : ''}`;
 
     return (
@@ -146,11 +193,12 @@ function QuoteSummary({ quote }) {
                 <dt>For {quote.months} month{quote.months > 1 ? 's' : ''}</dt>
                 <dd>{kes(quote.total)}</dd>
             </div>
+            {live && <div><dt>If you pay today</dt><dd>{formatDate(quote.starts_at)} to {formatDate(quote.ends_at)}</dd></div>}
         </dl>
     );
 }
 
-function PaymentPanel({ quote, selection, user, paystackPublicKey, billingLive }) {
+function PaymentPanel({ quote, selection, user, paystackPublicKey, billingLive, waiting, freeMonths }) {
     const [method, setMethod] = useState('mpesa');
     const [phone, setPhone] = useState(user.phone_number || '');
     const [processing, setProcessing] = useState(false);
@@ -198,8 +246,17 @@ function PaymentPanel({ quote, selection, user, paystackPublicKey, billingLive }
         );
     }
 
+    if (waiting) {
+        return (
+            <div className="host-billing-pay">
+                <p className="text-sm text-soft">Your {freeMonths} free months start on the day your TenaFi device is installed, so there’s nothing to pay yet.</p>
+            </div>
+        );
+    }
+
     return (
         <div className="host-billing-pay">
+            <InputError message={errors.units} className="mb-4" />
             {cardAvailable && (
                 <div className="host-billing-plans" role="radiogroup" aria-label="Payment method">
                     <Choice on={method === 'mpesa'} onClick={() => setMethod('mpesa')}><span>M-Pesa</span></Choice>

@@ -3,15 +3,10 @@
 use App\Models\Setting;
 use App\Models\User;
 
-it('redirects unpaid hosts to billing when billing is enabled and paystack key is present', function () {
-    config(['services.paystack.public_key' => 'pk_test_xxx']);
+it('lets a host without a plan use the dashboard, on the Free plan', function () {
     Setting::setValue('billing_enabled', 'enabled', 'billing', 'string');
 
-    $host = User::factory()->host()->create();
-
-    $response = $this->actingAs($host)->get(route('host.dashboard'));
-
-    $response->assertRedirect(route('host.billing.index'));
+    $this->actingAs(User::factory()->host()->create())->get(route('host.dashboard'))->assertOk();
 });
 
 it('allows unpaid hosts to access dashboard when billing is disabled', function () {

@@ -3,6 +3,7 @@
 namespace App\Services\Messaging;
 
 use App\Models\Guest;
+use App\Services\Billing\AccountPlan;
 use App\Services\NullSmsDriver;
 use App\Services\SmsDriverInterface;
 use Illuminate\Support\Facades\Log;
@@ -48,15 +49,30 @@ class Messenger
     /**
      * Send to a guest's phone, with %FIRSTNAME%-style placeholders filled in.
      *
-     * @return array{success: bool, channel: string, message?: string}
+     * It counts towards the month's messages of the account whose guest it is.
+     *
+     * @param  bool  $counted  false for a message TenaFi has to send (a property changed hands)
+     * @return array{success: bool, channel: string, message?: string, limit?: bool}
      */
-    public function toGuest(Guest $guest, string $channel, string $message): array
+    public function toGuest(Guest $guest, string $channel, string $message, bool $counted = true): array
     {
         if (! $guest->phone) {
             return ['success' => false, 'channel' => $channel, 'message' => 'Guest has no phone number.'];
         }
 
-        return $this->send($channel, $guest->phone, static::personalize($message, $guest));
+        $plan = $counted && $guest->property ? AccountPlan::forProperty($guest->property) : null;
+        if ($plan && ! $plan->takeMessage()) {
+            $plan->tellMessagesUsed();
+
+            return ['success' => false, 'channel' => $channel, 'message' => 'No messages left this month.', 'limit' => true];
+        }
+
+        $result = $this->send($channel, $guest->phone, static::personalize($message, $guest));
+        if (! $result['success']) {
+            $plan?->returnMessage();
+        }
+
+        return $result;
     }
 
     /**

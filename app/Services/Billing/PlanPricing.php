@@ -30,9 +30,7 @@ class PlanPricing
      */
     public function plans(string $audience = 'hosts'): array
     {
-        $section = collect(LandingPage::publicSections(V2Pages::audienceSlug($audience)) ?: LandingPage::publicSections($audience))
-            ->firstWhere('section_key', 'pricing');
-        $content = $section['content'] ?? [];
+        $content = $this->content($audience);
         $published = [];
         for ($i = 0; array_key_exists("plans.{$i}.id", $content); $i++) {
             // As the site reads it (pricingMath.js kesOf): the digits of "KES 1,500".
@@ -42,6 +40,23 @@ class PlanPricing
         return collect(config('billing.plans'))
             ->map(fn ($plan, $id) => ['price' => ($published[$id] ?? 0) ?: $plan['price']] + $plan)
             ->all();
+    }
+
+    /** How many months are free at the start, as the pricing page says. */
+    public function freeMonths(string $audience = 'hosts'): int
+    {
+        $published = $this->content($audience)['free_months'] ?? null;
+
+        return is_numeric($published) ? max(0, (int) $published) : config('billing.free_months');
+    }
+
+    /** @return array<string, mixed> */
+    private function content(string $audience): array
+    {
+        $section = collect(LandingPage::publicSections(V2Pages::audienceSlug($audience)) ?: LandingPage::publicSections($audience))
+            ->firstWhere('section_key', 'pricing');
+
+        return $section['content'] ?? [];
     }
 
     /**

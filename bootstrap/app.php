@@ -2,7 +2,6 @@
 
 use App\Http\Middleware\AccountOwnerOnly;
 use App\Http\Middleware\AdminOnly;
-use App\Http\Middleware\EnsureUserIsSubscribed;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\HostOnly;
 use App\Http\Middleware\MaintenanceMode;
@@ -34,7 +33,6 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->alias([
-            'subscribed' => EnsureUserIsSubscribed::class,
             'admin' => AdminOnly::class,
             'staff' => StaffOnly::class,
             'host' => HostOnly::class,

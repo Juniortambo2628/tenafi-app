@@ -16,6 +16,8 @@ Schedule::command('payments:check')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('alerts:check')->everyFiveMinutes()->withoutOverlapping();
 // The WiFi log keeps 30 days (WifiEvent::prunable).
 Schedule::command('model:prune', ['--model' => [WifiEvent::class]])->dailyAt('03:15');
+// Free months that start, and plans that are ending.
+Schedule::command('plans:run')->dailyAt('08:20')->timezone('Africa/Nairobi');
 Schedule::command('reports:monthly')->monthlyOn(1, '08:00')->timezone('Africa/Nairobi');
 Schedule::command('birthdays:send')->dailyAt('09:00')->timezone('Africa/Nairobi');
 Schedule::command('campaigns:run')->everyFiveMinutes()->withoutOverlapping();

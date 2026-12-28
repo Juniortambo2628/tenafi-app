@@ -17,7 +17,7 @@ class BillingSwitchController extends Controller
         if (! $data['on']) {
             $billing->turnOff();
 
-            return back()->with('success', 'Billing is off. Every host can use their dashboard.');
+            return back()->with('success', 'Billing is off. Every host can use everything.');
         }
 
         $state = $billing->state();

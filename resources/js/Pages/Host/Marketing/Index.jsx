@@ -19,7 +19,7 @@ import {
     Megaphone } from 'lucide-react';
 import './Index.css';
 
-export default function MarketingIndex({ campaigns, stats, insights = [], triggers = [] }) {
+export default function MarketingIndex({ campaigns, stats, messagesLeft = null, insights = [], triggers = [] }) {
     const { confirm, ConfirmDialogEl } = useConfirm();
     const [view, setView] = useState('campaigns');
 
@@ -82,7 +82,8 @@ export default function MarketingIndex({ campaigns, stats, insights = [], trigge
         { label: 'Avg. Open Rate', value: stats.avgOpenRate },
         { label: 'Total Clicks', value: stats.clicks.toLocaleString() },
         { label: 'Reachable Guests', value: (stats.reachable ?? 0).toLocaleString() },
-    ];
+        messagesLeft !== null && { label: 'Messages Left', value: messagesLeft.toLocaleString() },
+    ].filter(Boolean);
 
     return (
         <PageShell

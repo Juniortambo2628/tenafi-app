@@ -79,7 +79,7 @@ class TransferNoticeService
             }
         }
 
-        return $this->messenger->toGuest($guest, 'whatsapp', static::whatsappText($guest, $newOwner))['success'];
+        return $this->messenger->toGuest($guest, 'whatsapp', static::whatsappText($guest, $newOwner), counted: false)['success'];
     }
 
     public static function newOwnerName(PropertyTransfer $transfer): string

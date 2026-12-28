@@ -32,7 +32,7 @@ class GuestOrderController extends Controller
 
         return response()->json([
             'property' => new PropertyResource($property),
-            'amenities' => AmenityResource::collection($property->amenities()->where('is_active', true)->get()),
+            'amenities' => AmenityResource::collection(ExtrasPaymentService::offeredAt($property) ? $property->amenities()->where('is_active', true)->get() : collect()),
             'orders' => Order::whereIn('guest_id', $user->guestRecords()->pluck('id'))
                 ->where('property_id', $propertyId)
                 ->latest()

@@ -7,6 +7,7 @@ use App\Models\Campaign;
 use App\Models\Event;
 use App\Models\Guest;
 use App\Models\MarketingEvent;
+use App\Services\Billing\AccountPlan;
 use App\Services\CampaignAutomation;
 use App\Services\CampaignDispatcher;
 use App\Services\MarketingInsights;
@@ -60,6 +61,7 @@ class MarketingController extends Controller
                 'clicks' => $totalClicked,
                 'reachable' => $reachable,
             ],
+            'messagesLeft' => AccountPlan::for(Auth::user())->messagesLeft(),
             'insights' => app(MarketingInsights::class)->forHost(Auth::user()),
             'triggers' => collect([CampaignAutomation::CONNECTS, CampaignAutomation::BEFORE_ARRIVAL, CampaignAutomation::CHECKOUT_DAY])
                 ->map(fn ($trigger) => [
@@ -261,8 +263,9 @@ class MarketingController extends Controller
     /** Why this campaign can't go out, or null. */
     protected function cannotSend(Campaign $campaign): ?string
     {
-        if (app(CampaignDispatcher::class)->canSend($campaign)) {
-            return null;
+        $dispatcher = app(CampaignDispatcher::class);
+        if ($dispatcher->canSend($campaign)) {
+            return $dispatcher->planRefusal($campaign);
         }
 
         return ($campaign->type === 'sms' ? 'SMS isn’t set up yet' : 'WhatsApp and SMS aren’t set up yet').', so nothing would be sent. You can send it by email.';
