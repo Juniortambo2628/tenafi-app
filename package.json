@@ -12,7 +12,7 @@
     "devDependencies": {
         "@axe-core/playwright": "^4.14.1",
         "@headlessui/react": "^2.0.0",
-        "@okjt/ui": "^0.16.0",
+        "@okjt/ui": "^0.16.1",
         "@playwright/test": "1.63.0",
         "@tailwindcss/forms": "^0.5.3",
         "@tailwindcss/postcss": "^4.1.18",
@@ -32,9 +32,9 @@
     "dependencies": {
         "@inertiajs/react": "^2.3.13",
         "@laravel/passkeys": "^0.2.0",
-        "@okjt/dashboard": "^0.34.0",
+        "@okjt/dashboard": "^0.35.0",
         "@okjt/inertia": "^0.1.0",
-        "@okjt/site": "^0.15.0",
+        "@okjt/site": "^0.16.0",
         "@react-email/components": "^1.0.7",
         "@tanstack/react-query": "^5.108.9",
         "@tanstack/react-table": "^8.21.3",
