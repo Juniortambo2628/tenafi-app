@@ -72,6 +72,8 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         'password' => 'hashed',
         'last_login' => 'datetime',
         'billing_units' => 'integer',
+        'trial_ends_at' => 'datetime',
+        'plan_cancelled_at' => 'datetime',
         'two_factor_enabled' => 'boolean',
         'two_factor_secret' => 'encrypted',
         'two_factor_recovery_codes' => 'encrypted:array',

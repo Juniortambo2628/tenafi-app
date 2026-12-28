@@ -26,7 +26,7 @@ class BillingTest extends TestCase
         parent::setUp();
         Mail::fake();
         Setting::setValue('billing_enabled', 'enabled', 'billing');
-        $this->host = User::factory()->create(['role' => 'host', 'phone_number' => '+254712345678']);
+        $this->host = User::factory()->create(['role' => 'host', 'phone_number' => '+254712345678', 'trial_ends_at' => now()->subYear()]);
     }
 
     /** @dataProvider quotes */

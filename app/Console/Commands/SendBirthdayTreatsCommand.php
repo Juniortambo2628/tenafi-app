@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Mail\BirthdayTreatMail;
 use App\Models\Guest;
 use App\Models\User;
+use App\Services\Billing\AccountPlan;
 use App\Services\Messaging\Messenger;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
@@ -37,6 +38,9 @@ class SendBirthdayTreatsCommand extends Command
             ->whereHas('property', fn ($q) => $q->whereNotNull('birthday_offer')->where('birthday_offer', '!=', '')
                 ->whereHas('host', fn ($q) => $q->where('account_type', User::ACCOUNT_BUSINESS)))
             ->each(function (Guest $guest) use ($messenger, $today, &$sent) {
+                if (! AccountPlan::forProperty($guest->property)->allows('birthdays')) {
+                    return;
+                }
                 if ($messenger->toGuest($guest, 'whatsapp', $guest->property->birthday_offer)['success'] || $this->email($guest)) {
                     $guest->forceFill(['birthday_sent_year' => $today->year])->save();
                     $sent++;

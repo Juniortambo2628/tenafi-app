@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\MpesaService;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -29,7 +30,7 @@ class BillingSwitch
         ];
     }
 
-    /** Account owners who would lose their dashboard until they pay. */
+    /** Account owners without a paid plan: their free months start, and then they pay or move to Free. */
     public function withoutPlan(): Collection
     {
         return User::where('role', 'host')->whereNull('team_owner_id')->with('subscriptions')->get()
@@ -43,6 +44,9 @@ class BillingSwitch
             $this->clearPractice();
             Setting::setValue('billing_enabled', 'enabled', 'billing');
         });
+
+        // Free months start now where a device is in, so nobody's campaigns stop overnight.
+        Artisan::call('plans:run');
     }
 
     public function turnOff(): void

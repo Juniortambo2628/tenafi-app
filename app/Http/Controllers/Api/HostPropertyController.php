@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PropertyResource;
 use App\Models\Property;
+use App\Services\Billing\AccountPlan;
 use Illuminate\Http\Request;
 
 class HostPropertyController extends Controller
@@ -26,6 +27,10 @@ class HostPropertyController extends Controller
             'wifi_ssid' => 'nullable|string|max:255',
             'occupancy_threshold' => 'nullable|integer|min:1',
         ]);
+
+        if ($refusal = AccountPlan::for($request->user())->placeRefusal()) {
+            return response()->json(['message' => $refusal], 403);
+        }
 
         $property = $request->user()->properties()->create($validated);
 

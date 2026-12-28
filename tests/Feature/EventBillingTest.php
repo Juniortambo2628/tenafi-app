@@ -7,6 +7,7 @@ use App\Models\Notification;
 use App\Models\Property;
 use App\Models\Setting;
 use App\Models\User;
+use App\Services\Billing\AccountPlan;
 use App\Services\Billing\PaystackVerifier;
 use App\Services\MpesaService;
 use App\Services\Unifi\UnifiService;
@@ -40,18 +41,19 @@ function quoteEvent(int $amount = 15000): void
     test()->event->forceFill(['expected_attendees' => 300, 'quote_status' => 'quoted', 'quote_amount' => $amount, 'quoted_at' => now()])->save();
 }
 
-it('lets an organiser without a plan reach events, but nothing else', function () {
-    $this->actingAs($this->organiser)->get(route('host.dashboard'))->assertRedirect(route('host.billing.index'));
-    $this->actingAs($this->organiser)->get(route('host.guests.index'))->assertRedirect(route('host.billing.index'));
+it('puts an organiser without a plan on Free, with events to pay for', function () {
+    expect(AccountPlan::for($this->organiser)->state)->toBe('free');
+    $this->actingAs($this->organiser)->get(route('host.dashboard'))->assertOk();
     $this->actingAs($this->organiser)->get(route('host.properties.index'))->assertOk(); // venues, to hold events
     $this->actingAs($this->organiser)->get(route('host.events.index'))->assertOk()
         ->assertInertia(fn ($page) => $page->where('events.0.needs_payment', true));
     $this->actingAs($this->organiser)->get(route('host.events.show', $this->event))->assertOk()
         ->assertInertia(fn ($page) => $page->where('payment.status', 'none')->where('payment.canPay', true)->where('messageUrl', null));
 
-    // With the switch off, the plan is needed as before.
+    // With pay per event off, there's nothing to pay for this one.
     Setting::setValue('event_billing_enabled', '0', 'general', 'boolean');
-    $this->actingAs($this->organiser)->get(route('host.events.index'))->assertRedirect(route('host.billing.index'));
+    $this->actingAs($this->organiser)->get(route('host.events.index'))->assertOk()
+        ->assertInertia(fn ($page) => $page->where('events.0.needs_payment', false));
 });
 
 it('keeps an unpaid event off the WiFi page until it is paid', function () {

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\MpesaTransaction;
 use App\Models\User;
+use App\Services\Billing\AccountPlan;
 use App\Support\LocalTime;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -66,12 +67,17 @@ class AdminPaymentController extends Controller
             ->map(function ($host) {
                 $latestTransaction = $host->mpesaTransactions()->latest()->first();
 
+                $plan = AccountPlan::for($host);
+
                 return [
                     'id' => $host->id,
                     'name' => $host->first_name.' '.$host->last_name,
                     'email' => $host->email,
                     'phone_number' => $host->phone_number,
-                    'subscribed' => $host->subscribed('default'),
+                    'subscribed' => $plan->state === 'off' ? $host->subscribed('default') : in_array($plan->state, ['paid', 'grace'], true),
+                    'plan_state' => $plan->state,
+                    'plan' => $plan->state === 'off' ? null : $plan->name(),
+                    'plan_ends' => $plan->endsAt,
                     'subscription_status' => $host->subscription('default')?->stripe_status ?? 'none',
                     'total_paid' => $host->mpesaTransactions()->real()->where('Status', 'completed')->sum('Amount'),
                     'transaction_count' => $host->mpesaTransactions()->count(),

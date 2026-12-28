@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Property;
 use App\Models\Setting;
+use App\Services\Billing\AccountPlan;
 use App\Services\PropertyStats;
 use App\Services\ReviewRequestService;
 use App\Services\Unifi\UnifiService;
@@ -113,6 +114,9 @@ class PropertyController extends Controller
         if (! $property->review_url) {
             return back()->with('error', 'Add your Google review link first.');
         }
+        if (! AccountPlan::forProperty($property)->allows('reviews')) {
+            return back()->with('error', 'Review requests aren’t part of the Free plan. Choose a plan in Billing to send them.');
+        }
 
         $sent = $reviews->everyone($property)->get()
             ->each(fn ($guest) => $guest->setRelation('property', $property))
@@ -180,6 +184,9 @@ class PropertyController extends Controller
     {
         $this->authorize('create', Property::class);
         $validated = $request->validate($this->rules());
+        if ($refusal = AccountPlan::for(Auth::user())->placeRefusal()) {
+            return back()->with('error', $refusal);
+        }
 
         // A new page starts with its template's headline, sign-up fields and tiles.
         $business = SplashDesign::isBusiness((new Property(['business_type' => $validated['business_type'] ?? null]))->setRelation('host', Auth::user()));

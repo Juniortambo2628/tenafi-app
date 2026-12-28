@@ -6,7 +6,7 @@ use App\Mail\MonthlyReportMail;
 use App\Models\Guest;
 use App\Models\MarketingEvent;
 use App\Models\User;
-use App\Services\Billing\PlanPricing;
+use App\Services\Billing\AccountPlan;
 use App\Services\Messaging\Messenger;
 use App\Support\Brand;
 use App\Support\LocalTime;
@@ -21,8 +21,6 @@ use Illuminate\Support\Facades\Mail;
  */
 class MonthlyReportService
 {
-    public const PLANS = ['starter', 'growth'];
-
     public function __construct(protected Messenger $messenger) {}
 
     /**
@@ -43,10 +41,9 @@ class MonthlyReportService
     {
         return User::where('role', 'host')->whereNull('team_owner_id')
             ->whereHas('properties')
-            ->when(PlanPricing::enforced(), fn ($q) => $q
-                ->whereIn('billing_plan', self::PLANS)
-                ->whereHas('subscriptions', fn ($q) => $q->where('type', 'default')->where('ends_at', '>', now())))
-            ->get();
+            ->get()
+            ->filter(fn (User $user) => AccountPlan::for($user)->allows('report'))
+            ->values();
     }
 
     /**

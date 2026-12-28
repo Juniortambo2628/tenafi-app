@@ -7,6 +7,8 @@ use App\Models\Campaign;
 use App\Models\CampaignRecipient;
 use App\Models\Guest;
 use App\Models\Property;
+use App\Models\User;
+use App\Services\Billing\AccountPlan;
 use App\Services\Messaging\Messenger;
 use App\Services\Messaging\OptOutService;
 use App\Support\LocalTime;
@@ -26,6 +28,18 @@ class CampaignDispatcher
     public function canSend(Campaign $campaign): bool
     {
         return $campaign->type === 'email' || $this->messenger->canSend((string) $campaign->type);
+    }
+
+    /** Why the owner's plan doesn't let this campaign go out, or null. */
+    public function planRefusal(Campaign $campaign): ?string
+    {
+        $owner = User::find($campaign->user_id);
+        // Everyone it goes to at once, less those who had it before it was paused.
+        $people = CampaignAutomation::isBroadcast($campaign)
+            ? $this->audienceQuery($campaign)->when($campaign->exists, fn ($q) => $q->whereDoesntHave('campaignRecipients', fn ($q) => $q->where('campaign_id', $campaign->id)))->count()
+            : null;
+
+        return $owner ? AccountPlan::for($owner)->campaignRefusal($campaign, $people) : null;
     }
 
     /**
@@ -57,6 +71,14 @@ class CampaignDispatcher
 
                 if ($result['success'] && $result['channel'] === 'whatsapp') {
                     $recipient->update(['message_id' => $result['message'] ?? null]);
+                }
+
+                if ($result['limit'] ?? false) {
+                    // No messages left: stop here, and leave the rest to be sent once it's switched on again.
+                    $recipient->delete();
+                    Campaign::whereKey($campaign->id)->where('status', 'active')->update(['status' => 'paused']);
+
+                    return false;
                 }
 
                 if (! $result['success']) {

@@ -59,7 +59,7 @@ class GuestPortalController extends Controller
                 // For the "Text Your Host Directly" button.
                 'host_whatsapp' => preg_replace('/\D/', '', (string) Phone::toE164($property->host?->phone_number)) ?: null,
             ],
-            'amenities' => $property->amenities()->where('is_active', true)->get()->map(fn ($a) => [
+            'amenities' => (ExtrasPaymentService::offeredAt($property) ? $property->amenities()->where('is_active', true)->get() : collect())->map(fn ($a) => [
                 'id' => $a->id,
                 'name' => $a->name,
                 'description' => $a->description,

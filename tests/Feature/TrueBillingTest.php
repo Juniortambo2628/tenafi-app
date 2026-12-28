@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\AccessPoint;
 use App\Models\Amenity;
 use App\Models\Guest;
 use App\Models\LandingContent;
@@ -109,8 +110,10 @@ describe('the billing switch', function () {
 
         $this->actingAs($this->admin)->post(route('admin.settings.billing'), ['on' => true, 'without_plan' => 0])->assertSessionHas('error');
         expect(PlanPricing::enforced())->toBeFalse();
+        AccessPoint::factory()->create(['property_id' => Property::factory()->create(['user_id' => $this->host->id])->id, 'last_seen' => now()]);
         $this->actingAs($this->admin)->post(route('admin.settings.billing'), ['on' => true, 'without_plan' => 1])->assertSessionHas('success');
-        expect(PlanPricing::enforced())->toBeTrue();
+        expect(PlanPricing::enforced())->toBeTrue()
+            ->and($this->host->fresh()->trial_ends_at?->isFuture())->toBeTrue('the free months start with the switch');
         $this->actingAs($this->admin)->post(route('admin.settings.billing'), ['on' => false])->assertSessionHas('success');
         expect(PlanPricing::enforced())->toBeFalse();
     });

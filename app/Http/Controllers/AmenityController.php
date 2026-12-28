@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Amenity;
 use App\Models\Property;
+use App\Services\Billing\AccountPlan;
 use App\Traits\HasImageUpload;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -28,6 +29,8 @@ class AmenityController extends Controller
             ->paginate(15);
 
         return Inertia::render('Host/Amenities/Index', [
+            // Off on Basic and Free: guests can't order them.
+            'extrasOn' => AccountPlan::for(Auth::user())->allows('extras'),
             'amenities' => $amenities,
             'filters' => $request->only(['search', 'view']),
             // For the side panel: everything, whatever is searched.

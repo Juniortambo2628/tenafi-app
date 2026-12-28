@@ -299,8 +299,8 @@ export default function Index({ settings, logos = [], billing }) {
     const switchBilling = async () => {
         const hosts = `${billing.without_plan} ${billing.without_plan === 1 ? 'host has' : 'hosts have'}`;
         const ok = await confirm(billing.on
-            ? { title: 'Turn Billing Off?', message: 'Every host can use their dashboard again without paying. Plans already paid for stay as they are.', confirmLabel: 'Turn Off', variant: 'warning' }
-            : { title: 'Turn Billing On?', message: `${hosts} no plan, and can’t use the dashboard until they pay.${billing.practice ? ` Practice payments (${billing.practice}) and the plans they gave are cleared.` : ''}`, confirmLabel: 'Turn On', variant: 'danger' });
+            ? { title: 'Turn Billing Off?', message: 'Every host can use everything again without paying, with no limits. Plans already paid for stay as they are.', confirmLabel: 'Turn Off', variant: 'warning' }
+            : { title: 'Turn Billing On?', message: `${hosts} no paid plan. Their free months of Basic start now and we email them, or on the day their device is installed. After that they pay or move to Free. Limits on messages, campaigns and extras apply straight away.${billing.practice ? ` Practice payments (${billing.practice}) and the plans they gave are cleared.` : ''}`, confirmLabel: 'Turn On', variant: 'danger' });
         if (ok) router.post(route('admin.settings.billing'), { on: !billing.on, without_plan: billing.without_plan }, { preserveScroll: true });
     };
 
@@ -404,11 +404,11 @@ export default function Index({ settings, logos = [], billing }) {
             {activeTab === 'billing' && (
                 <TitledCard
                     title="Paid plans"
-                    text={billing.on ? 'Hosts need a plan to use their dashboard.' : 'Every host can use their dashboard, and nobody can be charged.'}
+                    text={billing.on ? 'Free months, plans and their limits apply.' : 'Every host can use everything, and nobody can be charged.'}
                     end={<StatusBadge status={billing.on ? 'On' : 'Off'} tone={billing.on ? 'success' : 'warning'} />}
                 >
                     <Facts items={[
-                        [billing.on ? 'Hosts without a plan now' : 'Hosts without a plan, who would have to pay', billing.without_plan],
+                        [billing.on ? 'Hosts without a paid plan' : 'Hosts without a paid plan, who would start their free months', billing.without_plan],
                         !billing.on && ['Practice payments, cleared when billing starts', billing.practice],
                     ].filter(Boolean)} />
                     {!billing.on && <p className="settings-page__hint">{billing.blocked || 'Saving payment keys never turns this on. Only “Turn billing on” does.'}</p>}

@@ -7,6 +7,7 @@ use App\Models\Event;
 use App\Models\MpesaTransaction;
 use App\Models\User;
 use App\Services\Billing\PlanPricing;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -147,26 +148,56 @@ class SubscriptionService
      */
     public function extend(User $user, string $provider, string $reference, array $quote): void
     {
+        $endsAt = $this->endsAfter($user, $quote);
         $user->forceFill([
             'billing_plan' => $quote['plan'],
             'billing_units' => $quote['units'],
             'billing_cycle' => $quote['cycle'],
+            'plan_cancelled_at' => null,
         ])->save();
 
         $subscription = $user->subscriptions()->where('type', 'default')->first();
-        $from = $subscription?->ends_at?->isFuture() ? $subscription->ends_at : now();
         $attributes = [
             'stripe_id' => $provider.'_'.$reference,
             'stripe_status' => 'active',
             'stripe_price' => $quote['plan'].'_'.$quote['cycle'],
             'quantity' => $quote['units'],
-            // No overflow: a month paid on 31 Oct runs to 30 Nov, not 1 Dec.
-            'ends_at' => $from->copy()->addMonthsNoOverflow($quote['months']),
+            'ends_at' => $endsAt,
         ];
 
         $subscription
             ? $subscription->update($attributes)
             : $user->subscriptions()->create(['type' => 'default'] + $attributes);
+    }
+
+    /** When a plan paid for now starts: today, or when the free months end. */
+    public function startsAt(User $user): CarbonInterface
+    {
+        return $user->trial_ends_at?->isFuture() ? $user->trial_ends_at : now();
+    }
+
+    /**
+     * When the plan would end if this quote were paid now. Time already paid
+     * for is kept; on another plan or number of units it is worth the same
+     * money, so it lasts longer or shorter.
+     *
+     * @param  array<string, mixed>  $quote
+     */
+    public function endsAfter(User $user, array $quote): CarbonInterface
+    {
+        $from = $this->startsAt($user)->copy();
+        $paidUntil = $user->subscriptions()->where('type', 'default')->first()?->ends_at;
+
+        if ($paidUntil?->gt($from)) {
+            $now = $this->currentQuote($user);
+            $same = $now['plan'] === $quote['plan'] && $now['units'] === $quote['units'];
+            $from = $same ? $paidUntil->copy() : $from->addSeconds((int) floor(
+                $from->diffInSeconds($paidUntil) * ($now['total'] / $now['months']) / max(1, $quote['total'] / $quote['months'])
+            ));
+        }
+
+        // No overflow: a month paid on 31 Oct runs to 30 Nov, not 1 Dec.
+        return $from->addMonthsNoOverflow($quote['months']);
     }
 
     public function sendReceipt(User $user, MpesaTransaction $transaction): void

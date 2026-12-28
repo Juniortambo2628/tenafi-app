@@ -4,8 +4,10 @@ namespace App\Services;
 
 use App\Models\Amenity;
 use App\Models\Order;
+use App\Models\Property;
 use App\Models\Setting;
 use App\Models\User;
+use App\Services\Billing\AccountPlan;
 use App\Support\Phone;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -48,6 +50,7 @@ class ExtrasPaymentService
     {
         $guest = $user->guestRecords()->where('property_id', $amenity->property_id)->latest()->first();
         abort_unless($guest && $amenity->is_active, 403, 'This extra is not available at your property.');
+        abort_unless(static::offeredAt($amenity->property), 403, 'Extras can’t be ordered here right now. Ask your host.');
 
         $order = Order::create([
             'guest_id' => $guest->id,
@@ -60,6 +63,12 @@ class ExtrasPaymentService
         $this->tellHost($order->refresh());
 
         return ['order' => $order] + $result;
+    }
+
+    /** Extras are on Starter and Growth. */
+    public static function offeredAt(Property $property): bool
+    {
+        return AccountPlan::forProperty($property)->allows('extras');
     }
 
     /**
