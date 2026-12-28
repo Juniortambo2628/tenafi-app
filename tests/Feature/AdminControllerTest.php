@@ -6,7 +6,6 @@ use App\Models\PolicyDocument;
 use App\Models\Registration;
 use App\Models\Setting;
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
@@ -435,18 +434,8 @@ it('allows an admin to manage landing content', function () {
 */
 
 it('allows an admin to view system info', function () {
-    $admin = User::factory()->admin()->create();
-
-    $mockObj = new stdClass;
-    $mockObj->size_mb = 1.5;
-
-    DB::shouldReceive('select')
-        ->once()
-        ->andReturn([$mockObj]);
-
-    $response = $this->actingAs($admin)->get(route('admin.system.index'));
-
-    $response->assertOk();
+    $this->actingAs(User::factory()->admin()->create())->get(route('admin.system.index'))->assertOk()
+        ->assertInertia(fn ($page) => $page->component('Admin/System/Index')->where('phpVersion', PHP_VERSION)->has('checks')->has('problems', 0));
 });
 
 it('denies a non-admin from viewing system info', function () {

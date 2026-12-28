@@ -202,6 +202,8 @@ Flip any of these under Site-wide → Feature status, and every badge on every p
   - `SMS_DRIVER=africastalking`, `AFRICASTALKING_USERNAME`, `AFRICASTALKING_API_KEY`, and an approved sender ID in `AFRICASTALKING_FROM`
   - `WHATSAPP_DRIVER=whatsapp_cloud`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`
   - `WHATSAPP_TEMPLATE`: a Meta-approved template whose body is just `{{1}}`. Business-started WhatsApp messages need one.
+- Backups: `backups:create` runs every night at 2:30 (Kenyan time) and keeps 14 in `storage/app/backups` (the database, without uploaded pictures and the WiFi log). `backups:verify` then restores the newest into a throwaway database to prove it works. They are on the same server, so they don't replace the server's own backups; set `BACKUP_OFFSITE_DISK` to copy them elsewhere. To restore one, which first saves a copy of how things are now: `php artisan tinker --execute="print_r(app(App\Services\Backups::class)->restore('backup-….zip'));"`.
+- What went wrong: `problems:tell` emails the admins at 7:45, only when something did. Admin → System shows the last 7 days.
 - Campaigns only reach WiFi guests who ticked "Send me offers". Guests added by hand or by PMS sync have no consent record and are included, so the host is responsible for those.
 
 - The app now uses a TenaFi wordmark (`public/brand/`, built from Glen's yellow logo pill) via `App\Support\Brand`. Admin → Settings → site name and logo override it everywhere: dashboard, auth pages, guest portal, captive portal, emails and favicon. Upload the official logo there when it's final, plus the og:image and the product mockups above.

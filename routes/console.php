@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Problem;
 use App\Models\WifiEvent;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -15,8 +16,13 @@ Schedule::command('reviews:send')->cron('0 8-20 * * *')->timezone('Africa/Nairob
 // Payments whose answer from M-Pesa never arrived.
 Schedule::command('payments:check')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('alerts:check')->everyFiveMinutes()->withoutOverlapping();
-// The WiFi log keeps 30 days (WifiEvent::prunable).
-Schedule::command('model:prune', ['--model' => [WifiEvent::class]])->dailyAt('03:15');
+// The WiFi log and the counts of what went wrong keep 30 days (their prunable()).
+Schedule::command('model:prune', ['--model' => [WifiEvent::class, Problem::class]])->dailyAt('03:15');
+// A backup every night, kept for 14, and proof that it can be restored.
+Schedule::command('backups:create', ['--label=scheduled', '--keep=14', '--offsite'])->dailyAt('02:30')->timezone('Africa/Nairobi')->withoutOverlapping();
+Schedule::command('backups:verify')->dailyAt('02:45')->timezone('Africa/Nairobi')->withoutOverlapping();
+// What went wrong, to the admins: only when something did.
+Schedule::command('problems:tell')->dailyAt('07:45')->timezone('Africa/Nairobi');
 // Free months that start, and plans that are ending.
 Schedule::command('plans:run')->dailyAt('08:20')->timezone('Africa/Nairobi');
 Schedule::command('reports:monthly')->monthlyOn(1, '08:00')->timezone('Africa/Nairobi');

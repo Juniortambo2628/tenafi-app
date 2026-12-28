@@ -13,6 +13,8 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
+use Okjt\Kit\Console\CreateBackup;
+use Okjt\Kit\Console\VerifyBackup;
 use Okjt\Kit\Http\Middleware\SecurityHeaders;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -22,6 +24,8 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
+    // The kit's backup commands (the rest of its provider stays out: config/okjt.php).
+    ->withCommands([CreateBackup::class, VerifyBackup::class])
     ->withMiddleware(function (Middleware $middleware): void {
         // Security headers on every page and API answer (config/okjt.php).
         $middleware->append(SecurityHeaders::class);

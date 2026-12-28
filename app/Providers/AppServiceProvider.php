@@ -3,19 +3,25 @@
 namespace App\Providers;
 
 use App\Models\Guest;
+use App\Models\Problem;
 use App\Models\User;
 use App\Rules\NotACommonPassword;
+use App\Services\Backups;
 use App\Services\MpesaService;
 use App\Services\Unifi\UnifiService;
 use App\Support\Phone;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Console\Events\ScheduledTaskFailed;
 use Illuminate\Http\Request;
+use Illuminate\Log\Events\MessageLogged;
+use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Okjt\Kit\Backups\BackupService;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -27,6 +33,7 @@ class AppServiceProvider extends ServiceProvider
         // Resolve the portal's UniFi client from admin-managed settings
         // (database) with .env as the fallback.
         $this->app->bind(UnifiService::class, fn () => UnifiService::fromSettings());
+        $this->app->bind(BackupService::class, Backups::class);
         $this->app->bind(MpesaService::class, fn () => MpesaService::fromSettings());
     }
 
@@ -52,6 +59,11 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perMinute(60)->by('extras-ip:'.$request->ip()),
             ]));
         });
+
+        // What the admins hear about in the morning (problems:tell).
+        Event::listen(JobFailed::class, Problem::fromJob(...));
+        Event::listen(ScheduledTaskFailed::class, Problem::fromTask(...));
+        Event::listen(MessageLogged::class, Problem::fromLog(...));
 
         // Every way in fires Login. With two-step sign-in the password step
         // fires it too, before the code, so that one doesn't count.
