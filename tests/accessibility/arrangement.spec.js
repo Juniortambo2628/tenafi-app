@@ -7,13 +7,12 @@ import { quiet, signIn } from './sign-in.js';
  * each part of each page fits the screen, with the side panel beside one card
  * whose inside scrolls. A new dashboard page is added here.
  *
- * Left out: Admin → System (it reads MySQL's own tables, and this runs on
- * SQLite), and pages that need a record the example data doesn't have.
+ * Left out: pages that need a record the example data doesn't have.
  */
 const PEOPLE = {
     admin: {
         email: 'admin@tena.com',
-        pages: ['dashboard', 'devices', 'event-quotes', 'hosts', 'hosts/2', 'landing', 'mpesa', 'payments', 'payments/hosts', 'policies', 'policies/create', 'policies/privacy-policy', 'policies/privacy-policy/edit', 'registrations', 'settings', 'transfers', 'users', 'users/2', 'users/create', 'wifi'].map((page) => `/admin/${page}`),
+        pages: ['dashboard', 'devices', 'event-quotes', 'hosts', 'hosts/2', 'landing', 'mpesa', 'payments', 'payments/hosts', 'policies', 'policies/create', 'policies/privacy-policy', 'policies/privacy-policy/edit', 'registrations', 'settings', 'system', 'transfers', 'users', 'users/2', 'users/create', 'wifi'].map((page) => `/admin/${page}`),
     },
     host: {
         email: 'host@tena.com',

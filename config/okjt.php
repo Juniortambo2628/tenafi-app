@@ -1,11 +1,32 @@
 <?php
 
+use App\Services\Backups;
+use Okjt\Kit\Backups\BackupCreated;
+
 /*
- * The OKJT kit's settings (okjt/laravel-kit). Only its security headers are
- * used here, so the package isn't auto-discovered (composer.json) and its
+ * The OKJT kit's settings (okjt/laravel-kit). Only its security headers,
+ * backups and health checks are used here, so the package isn't auto-discovered (composer.json) and its
  * routes, schedule and commands stay out.
  */
 return [
+    // Every night (routes/console.php), in storage/app/backups, which the web can't reach.
+    'backups' => [
+        'service' => Backups::class,
+        'auto' => false,
+        'mail' => BackupCreated::class,
+        // A copy somewhere other than this server, once a disk is set up for it.
+        'offsite' => ['disk' => env('BACKUP_OFFSITE_DISK') ?: null, 'path' => 'backups', 'email' => null],
+        'skipped_tables' => [
+            'migrations', 'personal_access_tokens', 'sessions', 'cache', 'cache_locks',
+            'jobs', 'job_batches', 'failed_jobs', 'password_reset_tokens',
+            // The WiFi log is only kept for 30 days, and counts of what went wrong too.
+            'wifi_events', 'problems',
+        ],
+    ],
+
+    // Admin → System and the morning notice (App\Services\SystemHealth adds background jobs and backups).
+    'health' => ['defaults' => ['database', 'cache', 'mail', 'storage', 'app'], 'checks' => [], 'scheduler' => false],
+
     'security_headers' => [
         'enabled' => true,
         'headers' => [
