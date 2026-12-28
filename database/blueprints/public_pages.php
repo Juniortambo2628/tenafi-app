@@ -273,10 +273,7 @@ return [
             'title' => 'Announcement bar',
             'content' => [
                 'enabled' => '1',
-                // {taken}, {total} and {left} would come from the old trial slot counter; no longer used.
                 'text' => 'See TenaFi working for your place · Book a demo by call, video or a visit',
-                // Used when the counter is off (no total in Settings).
-                'text_without_slots' => 'See TenaFi working for your place · Book a demo by call, video or a visit',
                 'link_label' => 'Book a demo',
                 'link_href' => '/#trial',
                 // Comma-separated page slugs (home, hosts, business). Empty = every page.
@@ -326,17 +323,6 @@ return [
                 'menu_business' => '',
                 'message_events' => 'Hi TenaFi, I’m planning an event and I’d like to talk about event WiFi.',
                 'menu_events' => '',
-            ],
-        ],
-        'trial_slots' => [
-            // The numbers come from real sign-ups; the total and start date are in Admin -> Settings.
-            'title' => 'Slot counter (old free trial; off)',
-            'content' => [
-                'taken_text' => '{taken} of {total} free trial slots taken',
-                'left_text' => '{left} slots left',
-                'last_text' => 'Only 1 slot left',
-                'full_text' => 'All {total} free trial slots taken',
-                'full_note' => 'WhatsApp us to join the waitlist',
             ],
         ],
         'feature_status' => [
@@ -409,7 +395,6 @@ return [
                 'price_link_label' => 'See pricing',
                 'price_link' => '#pricing',
                 'ticks' => "Book a call, video or visit\nInstalled for you\nCancel with 30 days’ notice",
-                'show_slots' => '0',
                 // "image" (the hero photo, the default) or "splash" (a drawn WiFi page and floating cards).
                 'visual' => 'splash',
                 'visual_screen' => "color: #4A3123\nbrand: Kahawa House | Café · Westlands\nheadline: Karibu! Free WiFi.\ntiles: ☕ View menu | 📶 Free WiFi | 🎂 Birthday treat\nFirst name\n+254 Phone number\nBirthday (day and month)\noptin: Send me offers, news and a birthday treat",
@@ -693,7 +678,6 @@ return [
                 'body' => 'Book a demo by call or video, or we visit and show it on your own WiFi. We recommend the right device and plan, with no commitment.',
                 'note' => '',
                 'ticks' => "A call, a video call or a visit\nWe recommend your device and plan\nNo commitment",
-                'show_slots' => '0',
                 // Plans come from the live /hosts pricing section, never typed twice.
                 'pricing_anchor' => 'pricing',
                 'pricing_title' => 'Pricing',
@@ -765,7 +749,6 @@ return [
                 'callback_link' => '#join',
                 'callback_thanks' => 'Thanks! We’ll call or WhatsApp you within one working day.',
                 'ticks' => "Book a call, video or visit\nInstalled for you\nCancel with 30 days’ notice",
-                'show_slots' => '0',
                 // "image" (the hero photo) or "splash" (a drawn WiFi page and floating cards).
                 'visual' => 'splash',
                 'visual_screen' => "color: #0F4C45\nbrand: The Loft Nairobi | Kilimani\nheadline: Karibu! You’re home.\ntiles: 📖 Guide | 🕑 Checkout | 🚕 Transfers\nFirst name\nEmail address\n+254 Phone number\noptin: Send me offers and early access to direct deals",
@@ -1033,8 +1016,6 @@ return [
                 // TODO(Glen): multi-unit discount from 5 or 10 units?
                 'footnote' => "Month to month after your free months; cancel with 30 days\u{2019} notice. Pay yearly and get 2 months free, from month 4. Multi-unit operators: 20% off from 10 units, 30% off from 50. Your TenaFi device is yours. WhatsApp and SMS allowances included; heavy use billed at cost.",
                 'show_contact_form' => '0',
-                // TODO(Glen): keep, relabel or turn off the TrialSlots counter (show_slots)?
-                'show_slots' => '0',
                 'cta_headline' => '',
                 ...$offer('unit', 'A one-bedroom rental on Basic with TenaFi Lite', 'basic', 'lite'),
                 'plans' => $plans('unit', [
@@ -1080,7 +1061,6 @@ return [
                 'menu_label' => 'Book a demo',
                 'menu_description' => 'By call, video or a visit to your place.',
                 'signup_type' => 'host',
-                'show_slots' => '0',
                 'badge' => 'Book a demo',
                 'title' => "Let\u{2019}s get started",
                 'subtitle' => 'Book a demo for your short-term rentals: a call, a video call or a visit. We show you TenaFi working and recommend the right device and plan.',
@@ -1155,7 +1135,6 @@ return [
                 'callback_link' => '#signup',
                 'callback_thanks' => 'Thanks! We’ll call or WhatsApp you within one working day.',
                 'ticks' => "Book a call, video or visit\nInstalled for you\nCancel with 30 days’ notice",
-                'show_slots' => '0',
                 // "image" (the hero photo) or "splash" (a drawn WiFi page and floating cards).
                 'visual' => 'splash',
                 'visual_screen' => "color: #4A3123\nbrand: Kahawa House | Café · Westlands\nheadline: Karibu! Free WiFi.\ntiles: ☕ Menu | 📶 Free WiFi | 🎂 Birthday\nFirst name\n+254 Phone number\nBirthday (day and month)\noptin: Send me offers, news and a birthday treat",
@@ -1396,8 +1375,6 @@ return [
                 'subtitle' => 'Your WiFi page, customer list and support, month to month. Get your TenaFi device and your first 3 months of Basic are free.',
                 'footnote' => "Month to month after your free months; cancel with 30 days\u{2019} notice. Pay yearly and get 2 months free, from month 4. Several locations? We\u{2019}ll quote group pricing. Your TenaFi device is yours. WhatsApp and SMS allowances included; heavy use billed at cost.",
                 'show_contact_form' => '0',
-                // TODO(Glen): keep, relabel or turn off the TrialSlots counter (show_slots)?
-                'show_slots' => '0',
                 'cta_headline' => '',
                 ...$offer('location', 'A café on Starter with one TenaFi Pro', 'starter', 'pro'),
                 'plans' => $plans('location', [
@@ -1442,7 +1419,6 @@ return [
                 'menu_label' => 'Book a demo',
                 'menu_description' => 'By call, video or a visit to your place.',
                 'signup_type' => 'business',
-                'show_slots' => '0',
                 'badge' => 'Book a demo',
                 'title' => "Let\u{2019}s get started",
                 'subtitle' => 'Book a demo for your business: a call, a video call or a visit. We show you TenaFi working and recommend the right device and plan.',
@@ -1697,7 +1673,6 @@ return [
                 'menu_description' => 'Tell us about your event.',
                 // Quotes land in Admin -> Sign-ups as type "event", with the usual alerts.
                 'signup_type' => 'event',
-                'show_slots' => '0',
                 'badge' => 'Get a quote',
                 'title' => 'Tell us about your event.',
                 'subtitle' => 'We’ll come back with a plan and a quote. Event pricing depends on the size, the venue and how many days it runs. Rather talk? WhatsApp us on +254 703 501 597.',

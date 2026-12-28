@@ -100,5 +100,5 @@
 }
 
 .help-support__btn--wa {
-    @apply border-green-600 bg-green-600 text-[#fff] hover:border-green-700 hover:bg-green-700;
+    @apply border-green-700 bg-green-700 text-[#fff] hover:border-green-800 hover:bg-green-800;
 }

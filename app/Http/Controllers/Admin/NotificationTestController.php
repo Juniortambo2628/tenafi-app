@@ -3,12 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Mail\ContactEnquiryMail;
 use App\Mail\OtpMail;
 use App\Mail\PasswordChangedMail;
+use App\Mail\PasswordResetMail;
 use App\Mail\SignupConfirmationMail;
 use App\Mail\TestPaymentReceiptMail;
 use App\Mail\WaitlistConfirmationMail;
-use App\Mail\WaitlistWelcomeMail;
 use App\Mail\WelcomeMail;
 use App\Models\Registration;
 use Illuminate\Http\Request;
@@ -33,7 +34,7 @@ class NotificationTestController extends Controller
     {
         $validated = $request->validate([
             'email' => 'required|email',
-            'template' => 'required|string|in:welcome,password_changed,otp,receipt,waitlist_confirmation,signup_welcome,waitlist_welcome',
+            'template' => 'required|string|in:welcome,password_changed,otp,receipt,waitlist_confirmation,signup_welcome,reset,contact_enquiry',
         ]);
 
         $email = $validated['email'];
@@ -85,12 +86,12 @@ class NotificationTestController extends Controller
                 ])));
                 break;
 
-            case 'waitlist_welcome':
-                Mail::to($email)->send(new WaitlistWelcomeMail(
-                    firstName: 'Test',
-                    lastName: 'User',
-                    email: $email,
-                ));
+            case 'contact_enquiry':
+                Mail::to($email)->send(new ContactEnquiryMail('Test User', $email, 'A test enquiry', 'This is a test of the contact enquiry email.'));
+                break;
+
+            case 'reset':
+                Mail::to($email)->send(new PasswordResetMail('Test User', route('password.request')));
                 break;
         }
 

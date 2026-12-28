@@ -14,10 +14,10 @@ import { useConfirm } from '@/hooks/useConfirm';
 
 /**
  * Fields the site no longer shows (Pay monthly and the two ways to pay, Nov
- * 2026). They're hidden from the forms but kept in the database: saving a
+ * 2026; the free trial slot counter, Dec 2026). They're hidden from the forms but kept in the database: saving a
  * section sends them back unchanged.
  */
-const RETIRED_FIELD = /^(pay_(label|buy_\w+|monthly_\w+)|monthly_price_line|device_price_line|monthly_line|example_upfront|example_monthly|example_saving|table_label|row_upfront\w*|row_monthly\w*)$/;
+const RETIRED_FIELD = /^(pay_(label|buy_\w+|monthly_\w+)|monthly_price_line|device_price_line|monthly_line|example_upfront|example_monthly|example_saving|table_label|row_upfront\w*|row_monthly\w*|show_slots|text_without_slots)$/;
 const RETIRED_ITEM_FIELD = /^(monthly_kes|months|monthly_addon_kes|addon_months)$/;
 const RETIRED_LIST = /^options$/;
 export const isRetiredField = (key) => {
@@ -57,7 +57,6 @@ const FIELD_OPTIONS = {
     show_contact_form: YES_NO,
     highlight: YES_NO,
     kind: opts({ value: 'hosts', label: 'Short-term rentals' }, { value: 'business', label: 'Business' }),
-    show_slots: YES_NO,
     enabled: YES_NO,
     // Journey steps use wifi…crm; other sections draw with Mockup.jsx (splash, chat, rating, …).
     mockup: opts(

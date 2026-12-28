@@ -1,12 +1,9 @@
 <?php
 
-use App\Console\Commands\PricingDevicesCommand;
 use App\Models\LandingContent;
-use App\Models\LandingPage;
 use App\Models\LandingSection;
 use App\Models\Setting;
 use App\Models\User;
-use Illuminate\Support\Facades\Storage;
 
 function pricingContent(string $slug, string $sectionKey, string $key): ?LandingContent
 {
@@ -55,48 +52,6 @@ it('lets an admin switch the pricing page on and off in Settings', function () {
         ->assertSessionHasNoErrors();
 
     expect(Setting::getValue('pricing_page_enabled'))->toBe('1');
-});
-
-it('drops the old device terms from a footnote and keeps the rest of it', function () {
-    expect(PricingDevicesCommand::newFootnote(OLD_FOOTNOTE))
-        ->toBe('Then month to month. WhatsApp and SMS allowances included; heavy use billed at cost. Your TenaFi device is bought upfront or over your first 12 months, and then it’s yours.')
-        ->and(PricingDevicesCommand::newFootnote('The device stays TenaFi&rsquo;s; we maintain and replace it.'))
-        ->toBe('Your TenaFi device is bought upfront or over your first 12 months, and then it’s yours.')
-        ->and(PricingDevicesCommand::newFootnote('Glen’s own words.'))->toBe('Glen’s own words.');
-});
-
-it('puts the devices and pricing live with a dry run, a backup and a restore', function () {
-    Storage::fake('local');
-    pricingContent('hosts', 'pricing', 'footnote')->update(['value' => OLD_FOOTNOTE]);
-    pricingContent('business', 'pricing', 'footnote')->update(['value' => OLD_FOOTNOTE]);
-    $link = LandingContent::whereHas('section', fn ($q) => $q->where('section_key', 'header')->whereHas('page', fn ($p) => $p->where('slug', LandingPage::SITE)))
-        ->where('content_key', 'like', 'links.%.href')->where('value', '/#pricing')->firstOrFail();
-    LandingPage::clearCache();
-
-    $this->artisan('tenafi:pricing-devices --dry-run')
-        ->expectsOutputToContain('[hosts/pricing] footnote')
-        ->expectsOutputToContain('[site/header] '.$link->content_key)
-        ->expectsOutputToContain('/pricing: switch on')
-        ->expectsOutputToContain('Dry run: nothing was saved')
-        ->assertSuccessful();
-    expect(pricingContent('hosts', 'pricing', 'footnote')->value)->toBe(OLD_FOOTNOTE)
-        ->and(Setting::getValue('pricing_page_enabled', '0'))->toBe('0');
-
-    $this->artisan('tenafi:pricing-devices')->expectsOutputToContain('Backup saved')->assertSuccessful();
-
-    expect(pricingContent('hosts', 'pricing', 'footnote')->value)->not->toContain('KES 1,500')->toContain('and then it’s yours')
-        ->and(pricingContent('business', 'pricing', 'footnote')->value)->not->toContain('stays TenaFi')
-        ->and($link->fresh()->value)->toBe('/pricing')
-        ->and(Setting::getValue('pricing_page_enabled'))->toBe('1');
-    $this->get('/pricing')->assertOk();
-
-    $this->artisan('tenafi:pricing-devices --dry-run')->expectsOutputToContain('already live')->assertSuccessful();
-
-    $backup = basename(Storage::disk('local')->files('cms-backups')[0]);
-    $this->artisan("tenafi:pricing-devices --restore={$backup}")->assertSuccessful();
-    expect(pricingContent('hosts', 'pricing', 'footnote')->value)->toBe(OLD_FOOTNOTE)
-        ->and($link->fresh()->value)->toBe('/#pricing')
-        ->and(Setting::getValue('pricing_page_enabled'))->toBe('0');
 });
 
 it('gives each device card a picture slot in the editor', function () {

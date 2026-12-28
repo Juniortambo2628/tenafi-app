@@ -12,14 +12,12 @@ The copy, sources and sign-up questions are taken from his files. The design is 
 | `/hosts` | hero (drawn WiFi page, call back, counter), stats__problem `#h-problem`, features__outcomes, how_it_works `#h-how`, demo `#h-demo`, stats__commission, worth_calculator `#h-worth` (rentals), comparison__party `#h-party`, comparison_table, detailed_features `#h-product` (drawn mockups), features__protect `#h-protect`, credibility (dark), journey `#h-first-month`, pricing `#h-pricing`, cta_banner__founding, faq, cta_banner__crosssell, signup `#join` |
 | `/business` | hero (drawn WiFi page, call back, counter), features__why, demo `#b-demo`, comparison__qr `#b-qr`, comparison_table, features__industries, how_it_works `#b-how`, detailed_features `#b-product` (drawn mockups), stats__reviews `#b-reviews`, worth_calculator `#b-worth` (business), credibility (dark), journey `#b-first-month`, pricing `#b-pricing`, cta_banner__founding, faq, cta_banner__crosssell, signup `#signup` |
 | `/events` | hero (dark, drawn event WiFi page), tiles (kinds of events), comparison__gap (versus), features__plays, detailed_features__events (`#attendees`, `#sponsors`, `#every-event`, `#after`), how_it_works `#e-how` (venue and big-crowd cards), comparison_table, worth_calculator (events mode), signup `#enquire` (sign-up type `event`, no trial counter), faq. Created switched off; `tenafi:homepage-copy` switches it on |
-| `/pricing` | devices `#devices` (TenaFi Lite, Pro, Outdoor: picture, coverage, upfront and monthly price; "add more devices" examples; four promises), pay_options `#ways-to-pay` (buy upfront or pay monthly; a monthly price table and a worked first-year example, both worked out from the device prices and the live /hosts plans; notes; booking buttons). V2 design. Off until Admin → Settings "Pricing page" or `php artisan tenafi:pricing-devices` (which also drops the old "device stays TenaFi's" / "KES 1,500 per extra device" footnote lines and points the header Pricing link at /pricing; `--dry-run`, backup, `--restore=`) |
+| `/pricing` | devices `#devices` (TenaFi Lite, Pro, Outdoor: picture, coverage, upfront and monthly price; "add more devices" examples; four promises), pay_options `#ways-to-pay` (buy upfront or pay monthly; a monthly price table and a worked first-year example, both worked out from the device prices and the live /hosts plans; notes; booking buttons). V2 design. Off until Admin → Settings "Pricing page" |
 | `/pricing/lite`, `/pricing/pro`, `/pricing/outdoor` | One page per device, from the /pricing devices section: picture, price, specifications (`items.N.specs`, "Label \| Value" per line), highlights, up to three more pictures (`device_N_gallery_1..3`), what's included, the other devices. Off with /pricing; admins can preview |
 | `/privacy`, `/terms` | Admin → Policies, in the same layout |
-| Site-wide (not routable) | seo (defaults + og:image), header (logo, default nav), announcement, footer (grouped columns), whatsapp_button, trial_slots, feature_status |
+| Site-wide (not routable) | seo (defaults + og:image), header (logo, default nav), announcement, footer (grouped columns), whatsapp_button, feature_status |
 
 Everything is editable in **Admin → Public Pages**, with one tab per page. The defaults live in `database/blueprints/public_pages.php`.
-
-The new look on `/hosts` and `/business` arrives hidden (migration `2026_11_02_000001`). `php artisan tenafi:audience-pages --dry-run` lists what it adds, and without `--dry-run` it backs up, then writes only the new fields (hero drawing, ticks, counter and call-back form; drawn mockups in the product rows; the dark proof style), switches the new sections on and puts both pages in blueprint order. The pages' existing wording is not touched. `--restore=` undoes it.
 
 ### Section types (all reusable on any page)
 
@@ -47,19 +45,17 @@ To use one type twice on a page, add a variant suffix (`stats__problem`, `stats_
 
 The three-audience homepage adds options to existing section types. Each is off unless its field is filled, so other pages look the same:
 
-- `hero`: `audiences` (links under the headline), `price_line` with `{price}` (the cheapest plan on the live /hosts pricing), `ticks` (one per line), `show_slots`, and `visual` = `splash` with `visual_screen` and `visual_cards` (a drawn WiFi page and three floating cards).
+- `hero`: `audiences` (links under the headline), `price_line` with `{price}` (the cheapest plan on the live /hosts pricing), `ticks` (one per line), and `visual` = `splash` with `visual_screen` and `visual_cards` (a drawn WiFi page and three floating cards).
 - `path_cards`: per card `tags` (comma-separated), and `mockup` + `screen` to draw the picture instead of the photo.
 - `comparison`: `style` = `versus` (crosses vs ticks, the highlighted panel dark) and `stats` (value / label) above the sources.
 - `detailed_features`: per row `anchor`, `mockup` + `screen`, `note`, and its own `cta_label` / `cta_href`; an empty `cta_text` means no shared button.
 - `how_it_works`: `cards` (title / text) under the steps.
 - `credibility`: `style` = `dark`, `quote` + `quote_name` in place of the photo, and `sources`.
-- `cta_banner`: `style` = `trial` with `ticks`, `show_slots`, an "After the trial" card listing the live /hosts plans (`pricing_title`, `pricing_note`, `pricing_links`, `pricing_anchor`), and `buttons_title`. A button href `whatsapp:<message>` opens WhatsApp on the Site-wide number.
-- Site-wide `announcement`: `enabled`, `text` with `{taken}` / `{total}` / `{left}` from the trial counter, `text_without_slots`, `link_label`, `link_href`, `pages` (comma-separated slugs, empty = all).
+- `cta_banner`: `style` = `trial` with `ticks`, an "After the trial" card listing the live /hosts plans (`pricing_title`, `pricing_note`, `pricing_links`, `pricing_anchor`), and `buttons_title`. A button href `whatsapp:<message>` opens WhatsApp on the Site-wide number.
+- Site-wide `announcement`: `enabled`, `text`, `link_label`, `link_href`, `pages` (comma-separated slugs, empty = all).
 - Site-wide `footer`: `groups` (title + links, one per line as `Label | /href`) replace the single Quick Links column.
 
 **Drawn mockups** (`resources/js/Components/Public/Mockup.jsx`, reusable on any page): a `mockup` type and a `screen` field, one item per line. `---` starts another panel, and `@type` on its first line picks that panel's type. Types: `splash`, `chat`, `rating`, `stats`, `attendees`, `guide`, `mpesa`; line keys such as `brand:`, `headline:`, `tiles:`, `msg:`, `row:`, `to:` are documented at the top of the file. Every drawing carries an "Example" label. Use made-up names only.
-
-**Moving the live homepage onto this copy** (Kevin, after review): `php artisan migrate` adds the new sections hidden. Then `php artisan tenafi:homepage-copy --dry-run` lists every field it would change; without `--dry-run` it saves a backup to `storage/app/private/cms-backups/`, applies the copy, switches the homepage sections on and orders them. `--restore=<file>` undoes it.
 
 ### The journey section
 
@@ -176,12 +172,11 @@ Flip any of these under Site-wide → Feature status, and every badge on every p
   The homepage has its own "Trusted by" section (see below).
 - The brand font (Inter) and colours (ink #1E1E1E, muted #5B6170) follow his brand reference.
 
-## WhatsApp button and free trial slots
+## WhatsApp button
 
 - **WhatsApp menu**: Site-wide → Floating WhatsApp button → `menu_home` / `menu_hosts` / `menu_business` (one option per line, `Label | pre-filled message`) and `menu_greeting`. A page with options gets a small menu (closes on Escape or a click outside); a page without keeps the plain button. Clicks are counted as `whatsapp_click` with the option, e.g. `public.whatsapp_click:home:i-own-a-business`.
 - **"What's it worth" calculator** (section type `worth_calculator`, reusable on any page): `mode` empty for three tabs, or `hosts` / `business` / `events` for one. Every assumption (`hosts_avg_stay`, `hosts_guests_per_stay`, `hosts_join_rate`, `hosts_direct_share`, `hosts_ota_fee`, `business_open_days`, `business_join_rate`, `business_review_rate`, `business_offer_use`, `events_connect_rate`, `events_join_rate`; rates in %) is a field, and the note under the results lists the values in use after "Estimate only.". The old /hosts `roi_calculator` is unchanged.
 - **Floating WhatsApp button**: on every public page, bottom right (an icon only on phones). Site-wide → Floating WhatsApp button holds the number (+254 703 501 597), the label, and the pre-filled message per page (`message_home`, `message_hosts`, `message_business`); `enabled` switches it off. Clicks are counted as `whatsapp_click`.
-- **"X of 50 free trial slots taken"**: shown above the plans and above the sign-up form (each section's `show_slots`). *Taken* is counted from real sign-ups (`registrations`, host and business, not marked inactive) since Admin → Settings → "Count trial sign-ups from"; the total is Admin → Settings → "Free trial slots" (0 hides it). It's never hard-coded, never exceeds the total, and a new sign-up shows straight away. The wording, including the full and waitlist lines, is Site-wide → Free trial slot counter.
 
 ## Branding and editable lists
 

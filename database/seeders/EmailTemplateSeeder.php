@@ -30,26 +30,6 @@ class EmailTemplateSeeder extends Seeder
                 'type' => 'string',
             ],
 
-            // ── Waitlist Welcome / Follow-up Email ──
-            [
-                'key' => 'waitlist_welcome_subject',
-                'value' => 'Welcome to the TenaFi family!',
-                'group' => 'email_templates',
-                'type' => 'string',
-            ],
-            [
-                'key' => 'waitlist_welcome_heading',
-                'value' => 'Welcome to the TenaFi family!',
-                'group' => 'email_templates',
-                'type' => 'string',
-            ],
-            [
-                'key' => 'waitlist_welcome_body',
-                'value' => '',
-                'group' => 'email_templates',
-                'type' => 'string',
-            ],
-
             // ── Contact Enquiry (admin notification) ──
             [
                 'key' => 'contact_enquiry_heading',

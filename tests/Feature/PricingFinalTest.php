@@ -4,7 +4,6 @@ use App\Models\LandingContent;
 use App\Models\LandingPage;
 use App\Models\LandingSection;
 use App\Models\User;
-use Illuminate\Support\Facades\Storage;
 use Symfony\Component\Process\Process;
 
 /*
@@ -78,46 +77,4 @@ it('puts "TenaFi free for 3 months, and the device is yours" in front on the hom
 
     expect($home['free_price_line'])->toBe('TenaFi free for {free_months} months, and the device is yours. Then from {price}/month.')
         ->and($pricing['meta_title'])->toBe('TenaFi pricing: free for 3 months, and the device is yours');
-});
-
-it('changes live prices only with --apply-prices, shows them before and after, and can be undone', function () {
-    Storage::fake('local');
-    $pricing = finalSection('hosts', 'pricing');
-    $set = fn (string $key, string $value) => LandingContent::updateOrCreate(['section_id' => $pricing->id, 'content_key' => $key], ['value' => $value, 'type' => 'text']);
-
-    // Live today: the old prices with typed dollars, Free hidden, no allowances, the trial sentence.
-    $set('plans.0.price_kes', '3000');
-    $set('plans.0.price', 'KES 3,000');
-    $set('plans.0.unit', 'per unit, per month (about $23)');
-    $set('show_free_plan', '0');
-    LandingContent::where('section_id', $pricing->id)->where('content_key', 'plans.0.messages_note')->delete();
-    $set('subtitle', 'Your guests already log in to your WiFi. Free trial from 1st December until 4 January 2027, with first installations from Monday 16 November, in time for the December high season.');
-    LandingPage::clearCache();
-
-    $this->artisan('tenafi:pricing-offer --dry-run')
-        ->expectsOutputToContain('Prices (changed only with --apply-prices)')
-        ->expectsOutputToContain('[hosts/pricing] plans.0.price_kes: 3000 -> 1500')
-        ->expectsOutputToContain('[hosts/pricing] plans.0.unit')
-        ->assertSuccessful();
-
-    // Without the flag: everything but the prices.
-    $this->artisan('tenafi:pricing-offer')->assertSuccessful();
-    expect(finalField('hosts', 'pricing', 'plans.0.price_kes'))->toBe('3000')
-        ->and(finalField('hosts', 'pricing', 'plans.0.unit'))->toBe('per unit, per month')
-        ->and(finalField('hosts', 'pricing', 'show_free_plan'))->toBe('1')
-        ->and(finalField('hosts', 'pricing', 'plans.0.messages_note'))->toBe('Email campaigns included. 100 SMS review requests a month.')
-        ->and(finalField('hosts', 'pricing', 'subtitle'))->toBe('Your guests already log in to your WiFi. Get your TenaFi device and your first 3 months of Basic are free. Installations from Monday 16 November, in time for the December high season.');
-
-    // With it: the prices.
-    $this->artisan('tenafi:pricing-offer --apply-prices')->assertSuccessful();
-    expect(finalField('hosts', 'pricing', 'plans.0.price_kes'))->toBe('1500')
-        ->and(finalField('hosts', 'pricing', 'plans.0.price'))->toBe('KES 1,500');
-    $this->artisan('tenafi:pricing-offer --dry-run --apply-prices')->expectsOutputToContain('Nothing to fill')->assertSuccessful();
-
-    // The backup of the --apply-prices run (the one holding the price changes).
-    $backup = collect(Storage::disk('local')->files('cms-backups'))
-        ->first(fn ($f) => str_contains($f, 'pricing-offer') && str_contains(Storage::disk('local')->get($f), 'plans.0.price_kes'));
-    $this->artisan('tenafi:pricing-offer --restore='.basename($backup))->assertSuccessful();
-    expect(finalField('hosts', 'pricing', 'plans.0.price_kes'))->toBe('3000')
-        ->and(finalField('hosts', 'pricing', 'plans.0.price'))->toBe('KES 3,000');
 });

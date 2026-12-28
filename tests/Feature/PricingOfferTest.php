@@ -1,11 +1,9 @@
 <?php
 
-use App\Console\Commands\PricingOfferCommand;
 use App\Models\LandingContent;
 use App\Models\LandingPage;
 use App\Models\LandingSection;
 use App\Models\Setting;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use Symfony\Component\Process\Process;
 
@@ -91,8 +89,7 @@ it('words one free month and several, and never shows "(about $0)"', function ()
 
 it('splits a list field saved in any format into its lines', function (string $saved) {
     $lines = ['Everything in Starter', '2 to 4 campaigns a month', 'Birthday and anniversary offers'];
-    expect(offerMath('(m) => m.splitLines('.json_encode($saved).').map((l) => l.replace(/<[^>]+>/g, "").trim()).filter(Boolean)'))->toBe($lines)
-        ->and(PricingOfferCommand::lines($saved))->toBe($lines);
+    expect(offerMath('(m) => m.splitLines('.json_encode($saved).').map((l) => l.replace(/<[^>]+>/g, "").trim()).filter(Boolean)'))->toBe($lines);
 })->with([
     'newlines' => "Everything in Starter\n2 to 4 campaigns a month\nBirthday and anniversary offers",
     'windows' => "Everything in Starter\r\n2 to 4 campaigns a month\r\nBirthday and anniversary offers",
@@ -140,7 +137,7 @@ it('ships the offer on a fresh install: 3 free months of Basic, the steps, Free,
         ->and($pricing['plans.3.features'])->toContain("Your {$who} list, export it any time")
         ->and($pricing['plans.0.cta'])->toBe('Start 3 months free')
         // One feature per line: Growth renders as a list.
-        ->and(count(PricingOfferCommand::lines($pricing['plans.2.features'])))->toBe(4)
+        ->and(count(explode("\n", $pricing['plans.2.features'])))->toBe(4)
         ->and($pricing['plans.2.features'])->toContain('Featured on Tena Direct [[tena_direct]], plus VIP WiFi tiers [[vip_wifi]]')
         ->and($pricing['vat_note'] ?? '')->toBe('')
         ->and(LandingPage::liveOffer($slug)['freeMonths'])->toBe(3);
@@ -164,76 +161,6 @@ it('gives the homepage the offer from /hosts: its free months and three steps', 
 });
 
 // ---- The live-safe command ----
-
-it('brings a live page to the offer without touching the admin’s own wording, and can be undone', function () {
-    Storage::fake('local');
-    $pricing = offerSection('business', 'pricing');
-    $set = fn (LandingSection $s, string $key, ?string $value) => $value === null
-        ? LandingContent::where('section_id', $s->id)->where('content_key', $key)->delete()
-        : LandingContent::updateOrCreate(['section_id' => $s->id, 'content_key' => $key], ['value' => $value, 'type' => 'text']);
-
-    // The live page as it is today: no offer fields, no Free plan, the old wording TenaFi
-    // shipped, an admin's own Basic features, Growth pasted with tabs and Pay monthly FAQs.
-    LandingContent::where('section_id', $pricing->id)->where(fn ($q) => $q->whereIn('content_key', ['free_months', 'base_free_plan', 'show_free_plan', 'price_unit', 'offer_note', 'intro_line', 'then_line', 'device_line_card'])
-        ->orWhere('content_key', 'like', 'steps.%')->orWhere('content_key', 'like', 'plans.3.%'))->delete();
-    $set($pricing, 'subtitle', 'The device, installation, WiFi page, customer list and support. Month to month.');
-    $set($pricing, 'example_text', '{label} pays {buy} in year one buying the device, or {monthly} paying monthly. Buying saves {saving}.');
-    $set($pricing, 'pay_monthly_label', 'Pay monthly');
-    $set($pricing, 'plans.0.features', "Glen’s own first line\nGlen’s own second line");
-    $set($pricing, 'plans.0.cta', 'Choose Basic');
-    $set($pricing, 'plans.1.features', "Everything in Basic\nA campaign every month on WhatsApp, SMS and email\nA monthly report on reviews and return visits [[monthly_report]]");
-    $set($pricing, 'plans.2.features', "Everything in Starter\t2 to 4 campaigns a month\tVIP WiFi tiers");
-    $faq = offerSection('business', 'faq');
-    $faqKeys = LandingContent::where('section_id', $faq->id)->where('content_key', 'like', 'items.%')->pluck('content_key');
-    $last = $faqKeys->map(fn ($k) => (int) explode('.', $k)[1])->max();
-    LandingContent::where('section_id', $faq->id)->whereIn('value', ['What’s free?', 'Can I start on Starter or Growth?'])->get()
-        ->each(fn ($q) => LandingContent::where('section_id', $faq->id)->whereIn('content_key', [$q->content_key, str_replace('.question', '.answer', $q->content_key)])->delete());
-    $set($faq, 'items.'.($last + 1).'.question', 'Do I have to buy the device?');
-    $set($faq, 'items.'.($last + 1).'.answer', 'No. Choose Pay monthly and pay KES 0 upfront. Buying the device upfront costs less over your first year.');
-    $pricingFaq = offerSection('pricing', 'faq');
-    LandingContent::where('section_id', $pricingFaq->id)->delete();
-    $pricingFaq->delete();
-    $footnote = offerField('business', 'pricing', 'footnote');
-    LandingPage::clearCache();
-
-    $this->artisan('tenafi:pricing-offer --dry-run')
-        ->expectsOutputToContain('[business/pricing] free_months')
-        ->expectsOutputToContain('[business/pricing] steps.0.title')
-        ->expectsOutputToContain('[business/pricing] plans.3.id')
-        ->expectsOutputToContain('[pricing] new section: faq')
-        ->expectsOutputToContain('Admin checklist')
-        ->assertSuccessful();
-    expect(offerField('business', 'pricing', 'free_months'))->toBeNull();
-
-    $this->artisan('tenafi:pricing-offer')->assertSuccessful();
-
-    expect(offerField('business', 'pricing', 'free_months'))->toBe('3')
-        ->and(offerField('business', 'pricing', 'steps.2.title'))->toBe('Then choose')
-        ->and([offerField('business', 'pricing', 'plans.3.id'), offerField('business', 'pricing', 'plans.3.price_kes')])->toBe(['free', '0'])
-        // Old wording TenaFi shipped: updated. The admin's own: untouched.
-        ->and(offerField('business', 'pricing', 'subtitle'))->toContain('first 3 months of Basic are free')
-        ->and(offerField('business', 'pricing', 'example_text'))->toBe('{label}: {device_price} once, {intro_phrase}, then {plan}. Year one: {year_one}.')
-        ->and(offerField('business', 'pricing', 'plans.0.features'))->toBe("Glen’s own first line\nGlen’s own second line")
-        ->and(offerField('business', 'pricing', 'plans.0.cta'))->toBe('Start 3 months free')
-        ->and(offerField('business', 'pricing', 'plans.1.features'))->toContain("to fill quiet days\nA monthly results report")
-        ->and(offerField('business', 'pricing', 'plans.2.features'))->toBe("Everything in Starter\n2 to 4 campaigns a month\nVIP WiFi tiers")
-        ->and(offerField('business', 'pricing', 'footnote'))->toBe($footnote)
-        // Stored Pay monthly fields stay in the database (they are no longer shown).
-        ->and(offerField('business', 'pricing', 'pay_monthly_label'))->toBe('Pay monthly')
-        ->and(LandingContent::where('section_id', $faq->id)->where('value', 'Yes. You buy your TenaFi device once and it’s yours, and your first 3 months of Basic are free.')->exists())->toBeTrue()
-        ->and(LandingContent::where('section_id', $faq->id)->where('value', 'What’s free?')->exists())->toBeTrue()
-        ->and(offerSection('pricing', 'faq'))->not->toBeNull();
-
-    // Running it again changes nothing.
-    $this->artisan('tenafi:pricing-offer --dry-run')->expectsOutputToContain('Nothing to fill')->assertSuccessful();
-
-    $backup = basename(collect(Storage::disk('local')->files('cms-backups'))->first(fn ($f) => str_contains($f, 'pricing-offer')));
-    $this->artisan("tenafi:pricing-offer --restore={$backup}")->assertSuccessful();
-    expect(offerField('business', 'pricing', 'free_months'))->toBeNull()
-        ->and(offerField('business', 'pricing', 'plans.3.id'))->toBeNull()
-        ->and(offerField('business', 'pricing', 'plans.2.features'))->toBe("Everything in Starter\t2 to 4 campaigns a month\tVIP WiFi tiers")
-        ->and(offerSection('pricing', 'faq'))->toBeNull();
-});
 
 it('hides the retired Pay monthly fields from the admin forms, keeping them saved', function () {
     $editor = file_get_contents(resource_path('js/Components/CMS/SectionEditor.jsx'));

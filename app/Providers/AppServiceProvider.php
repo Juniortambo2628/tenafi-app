@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Mail\PasswordResetMail;
 use App\Models\Guest;
 use App\Models\Problem;
 use App\Models\User;
@@ -11,6 +12,7 @@ use App\Services\MpesaService;
 use App\Services\Unifi\UnifiService;
 use App\Support\Phone;
 use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Events\ScheduledTaskFailed;
 use Illuminate\Http\Request;
@@ -46,6 +48,10 @@ class AppServiceProvider extends ServiceProvider
 
         // Every place a password is chosen (registering, invitations, resets, the profile page).
         Password::defaults(fn () => Password::min(10)->rules([new NotACommonPassword]));
+
+        // The "forgot password" email, in the wording saved in Admin -> Settings -> Emails.
+        ResetPassword::toMailUsing(fn (User $user, string $token) => (new PasswordResetMail($user->name, url(route('password.reset', ['token' => $token, 'email' => $user->getEmailForPasswordReset()], false))))
+            ->to($user->getEmailForPasswordReset()));
 
         // Everyone at a venue shares one address, so extras are limited by guest,
         // and by the number the M-Pesa prompt goes to.

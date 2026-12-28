@@ -11,7 +11,6 @@ const emailComponents = {
     receipt: () => import('@/Emails/PaymentReceipt'),
     reset: () => import('@/Emails/ForgotPasswordEmail'),
     waitlist_confirmation: () => import('@/Emails/WaitlistConfirmationEmail'),
-    waitlist_welcome: () => import('@/Emails/WaitlistWelcomeEmail'),
     contact_enquiry: () => import('@/Emails/ContactEnquiryEmail'),
 };
 
@@ -20,7 +19,6 @@ function resolveBody(settings, template) {
         case 'welcome': return settings.welcome_email_body || '';
         case 'receipt': return settings.receipt_email_body || '';
         case 'waitlist_confirmation': return settings.waitlist_confirmation_body || '';
-        case 'waitlist_welcome': return settings.waitlist_welcome_body || '';
         case 'contact_enquiry': return settings.contact_enquiry_body || '';
         default: return settings.forgot_password_email_body || '';
     }
@@ -31,7 +29,6 @@ function resolveHeading(settings, template) {
         case 'welcome': return settings.welcome_email_heading || '';
         case 'receipt': return settings.receipt_email_heading || '';
         case 'waitlist_confirmation': return settings.waitlist_confirmation_heading || '';
-        case 'waitlist_welcome': return settings.waitlist_welcome_heading || '';
         case 'contact_enquiry': return settings.contact_enquiry_heading || '';
         default: return settings.forgot_password_email_heading || '';
     }
@@ -49,7 +46,6 @@ export default function EmailPreview({ settings }) {
         { id: 'reset', name: 'Password Reset' },
         { id: 'waitlist_confirmation', name: 'Waitlist Confirmation' },
         { id: 'signup_welcome', name: 'Welcome to TenaFi' },
-        { id: 'waitlist_welcome', name: 'Waitlist Welcome' },
         { id: 'contact_enquiry', name: 'Contact Enquiry' },
     ];
 
@@ -88,7 +84,6 @@ export default function EmailPreview({ settings }) {
         settings.business_address, brand.logo, settings.welcome_email_heading,
         settings.welcome_email_body, settings.receipt_email_heading, settings.receipt_email_body,
         settings.waitlist_confirmation_heading, settings.waitlist_confirmation_body,
-        settings.waitlist_welcome_heading, settings.waitlist_welcome_body,
         settings.contact_enquiry_heading, settings.contact_enquiry_body,
         settings.forgot_password_email_heading, settings.forgot_password_email_body,
         activeTemplate]);

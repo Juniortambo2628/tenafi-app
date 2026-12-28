@@ -92,23 +92,6 @@ const EMAIL_TEMPLATES = [
         ],
     },
     {
-        id: 'waitlist_welcome',
-        name: 'Waitlist Welcome',
-        subjectKey: 'waitlist_welcome_subject',
-        headingKey: 'waitlist_welcome_heading',
-        bodyKey: 'waitlist_welcome_body',
-        subjectPlaceholder: 'Welcome to the TenaFi family!',
-        headingPlaceholder: 'Welcome to the TenaFi family!',
-        bodyPlaceholder: 'Customize the welcome message...',
-        variables: [
-            { key: 'First Name', label: 'First Name', description: 'Recipient first name' },
-            { key: 'Last Name', label: 'Last Name', description: 'Recipient last name' },
-            { key: 'Email', label: 'Email', description: 'Recipient email' },
-            { key: 'Business Name', label: 'Business Name', description: 'Your business name' },
-            { key: 'Business Address', label: 'Business Address', description: 'Your business address' },
-        ],
-    },
-    {
         id: 'contact_enquiry',
         name: 'Contact Enquiry',
         headingKey: 'contact_enquiry_heading',
@@ -187,9 +170,7 @@ export default function Index({ settings, logos = [], billing }) {
             support_email: flattened.support_email || 'support@tena.com',
             signup_alert_emails: flattened.signup_alert_emails || '',
             signup_alert_webhook_url: flattened.signup_alert_webhook_url || '',
-            trial_slots_total: flattened.trial_slots_total ?? '50',
             kes_per_usd: flattened.kes_per_usd ?? '129',
-            trial_slots_since: flattened.trial_slots_since || '',
             callbacks_enabled: flattened.callbacks_enabled || '0',
             demo_enabled: flattened.demo_enabled || '0',
             v2_pages_enabled: flattened.v2_pages_enabled || '0',
@@ -220,9 +201,6 @@ export default function Index({ settings, logos = [], billing }) {
             waitlist_confirmation_subject: flattened.waitlist_confirmation_subject || '',
             waitlist_confirmation_heading: flattened.waitlist_confirmation_heading || '',
             waitlist_confirmation_body: flattened.waitlist_confirmation_body || '',
-            waitlist_welcome_subject: flattened.waitlist_welcome_subject || '',
-            waitlist_welcome_heading: flattened.waitlist_welcome_heading || '',
-            waitlist_welcome_body: flattened.waitlist_welcome_body || '',
             contact_enquiry_heading: flattened.contact_enquiry_heading || '',
             contact_enquiry_body: flattened.contact_enquiry_body || '',
         }
@@ -377,22 +355,6 @@ export default function Index({ settings, logos = [], billing }) {
                             />
                         </FormField>
 
-                        <FormField label="Free trial slots" hint="The total behind “X of 50 free trial slots taken” on the public pages. Taken is counted from real sign-ups. 0 hides the counter.">
-                            <TextInput
-                                type="number"
-                                min="0"
-                                value={data.settings.trial_slots_total}
-                                onChange={(e) => updateSetting('trial_slots_total', e.target.value)}
-                            />
-                        </FormField>
-
-                        <FormField label="Count trial sign-ups from" hint="Sign-ups from this date count as taken slots (marking one inactive frees its slot). Leave empty to count every sign-up, including the old waitlist.">
-                            <TextInput
-                                type="date"
-                                value={data.settings.trial_slots_since}
-                                onChange={(e) => updateSetting('trial_slots_since', e.target.value)}
-                            />
-                        </FormField>
                         {switches('signups')}
                     </div>
                 </TitledCard>

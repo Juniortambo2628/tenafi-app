@@ -6,7 +6,6 @@ use App\Models\LandingPage;
 use App\Models\PolicyDocument;
 use App\Models\Setting;
 use App\Services\Cms\V2Pages;
-use App\Support\TrialSlots;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
@@ -221,7 +220,6 @@ class PublicPageController extends Controller
         return Inertia::render($component, $props + [
             'site' => $site,
             'menus' => LandingPage::navMenus(),
-            'trial' => TrialSlots::summary(),
             // Live rental plans, quoted by the homepage hero and trial card.
             'plans' => LandingPage::livePlans('hosts'),
             // The offer on /hosts (free months and its three steps), for the homepage and How it works.
