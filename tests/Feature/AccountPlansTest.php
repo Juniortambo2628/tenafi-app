@@ -234,7 +234,7 @@ describe('campaigns', function () {
 
     it('are counted in the period the plan gives', function () {
         pay($this->host, 'basic', 1, 'yearly');
-        campaign($this->host, ['status' => 'completed', 'activated_at' => now()->subDays(5)]);
+        campaign($this->host, ['status' => 'archived', 'activated_at' => now()->subDays(5)]);
         $refusal = fn (array $with = []) => planOf($this->host)->campaignRefusal(campaign($this->host, $with));
 
         expect($refusal())->toContain('1 WhatsApp or SMS campaign every three months')
