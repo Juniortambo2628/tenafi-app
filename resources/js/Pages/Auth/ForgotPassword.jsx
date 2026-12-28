@@ -38,7 +38,7 @@ export default function ForgotPassword({ status }) {
                         <div className="forgot-title-area">
                             <h1 className="forgot-title">Recover Access</h1>
                             <p className="forgot-subtitle">
-                                Forgot your password? No problem. Just let us know your email address and we'll send you a reset link.
+                                Tell us the email or phone number you sign in with, and we’ll send you a link to choose a new password.
                             </p>
                         </div>
                     </div>
@@ -51,19 +51,20 @@ export default function ForgotPassword({ status }) {
 
                     <form onSubmit={submit} className="forgot-form">
                         <div className="forgot-field-group">
-                            <label htmlFor="email" className="forgot-label">Email Address</label>
+                            <label htmlFor="email" className="forgot-label">Email or Phone Number</label>
                             <div className="forgot-input-group">
                                 <div className="forgot-input-icon">
                                     <Mail size={16} />
                                 </div>
                                 <input
                                     id="email"
-                                    type="email"
+                                    type="text"
+                                    autoComplete="username"
                                     name="email"
                                     value={data.email}
                                     onChange={(e) => setData('email', e.target.value)}
                                     className="forgot-input"
-                                    placeholder="john@example.com"
+                                    placeholder="Email or 0712 345 678"
                                     required
                                     autoFocus
                                 />

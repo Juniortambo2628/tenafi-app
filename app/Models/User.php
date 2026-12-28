@@ -198,6 +198,12 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return $this->hasMany(MpesaTransaction::class);
     }
 
+    /** Someone who signs in with their phone has no address to check. */
+    public function hasVerifiedEmail(): bool
+    {
+        return blank($this->email) || $this->email_verified_at !== null;
+    }
+
     /**
      * Goes in this person's invitation link. It changes with their password, so
      * a link stops working once it, or a newer one, has been used.

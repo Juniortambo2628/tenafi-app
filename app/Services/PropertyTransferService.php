@@ -124,11 +124,13 @@ class PropertyTransferService
             "{$ownerName} wants to hand {$property->name} to you on TenaFi, with its WiFi page, devices and guest list.",
             $recipient
                 ? 'Sign in and open Properties → Transfers to accept or decline. The offer is open until '.static::when($transfer->expires_at).'.'
-                : 'To accept, sign up for TenaFi with this email address, then open Properties → Transfers. The offer is open until '.static::when($transfer->expires_at).'.',
+                : 'To accept, set up your TenaFi account with the button below: it takes a minute. The offer is open until '.static::when($transfer->expires_at).'.',
             $transfer->device_takeover
                 ? 'Its TenaFi '.($transfer->device_count === 1 ? 'device is' : 'devices are').' still being paid off: KES '.number_format($transfer->device_balance_kes).' left, KES '.number_format($transfer->device_monthly_kes).' a month. Accepting means you take over those payments, after TenaFi checks with you.'
                 : '',
-        ], ['label' => 'Review the offer', 'url' => route('host.transfers.index')]);
+        ], $recipient
+            ? ['label' => 'Review the offer', 'url' => route('host.transfers.index')]
+            : ['label' => 'Set up your account', 'url' => URL::temporarySignedRoute('register.transfer', $transfer->expires_at, ['transfer' => $transfer->id])]);
 
         return $transfer;
     }

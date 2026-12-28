@@ -40,7 +40,7 @@
                         <a href="{{ $actionUrl }}" style="display:inline-block;padding:14px 32px;background-color:{{ $accentColor }};color:#000;font-weight:700;font-size:14px;text-decoration:none;border-radius:10px">Set Up Your Password</a>
                     </p>
                     <p style="margin:24px 0 0;font-size:13px;color:#888">
-                        This invitation link will expire in 60 minutes. If you didn't expect this email, you can safely ignore it.
+                        This invitation link works for {{ \App\Services\SignupConversionService::INVITE_DAYS }} days. If you didn't expect this email, you can safely ignore it.
                     </p>
                 </td></tr>
             </table>

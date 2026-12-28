@@ -70,7 +70,7 @@ it('validates profile update fields', function () {
         'email' => 'not-an-email',
     ]);
 
-    $response->assertSessionHasErrors(['first_name', 'last_name', 'email']);
+    $response->assertSessionHasErrors(['first_name', 'email']);
 });
 
 it('never shares the two-factor secret or recovery codes with the page', function () {

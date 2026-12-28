@@ -22,7 +22,7 @@ export default function UpdateProfileInformation({
         useForm({
             first_name: user.first_name,
             last_name: user.last_name,
-            email: user.email,
+            email: user.email || '',
             phone_number: phoneNumber || '',
             avatar: null,
         });
@@ -100,18 +100,17 @@ export default function UpdateProfileInformation({
                         />
                     </FormField>
 
-                    <FormField label="Last Name" error={errors.last_name} required>
+                    <FormField label="Last Name" error={errors.last_name}>
                         <TextInput
                             id="last_name"
                             value={data.last_name}
                             onChange={(e) => setData('last_name', e.target.value)}
-                            required
                             autoComplete="family-name"
                         />
                     </FormField>
                 </div>
 
-                <FormField label="Phone Number" error={errors.phone_number}>
+                <FormField label="Phone Number" error={errors.phone_number} hint="You can sign in with this too.">
                     <TextInput
                         id="phone_number"
                         type="tel"
@@ -122,18 +121,18 @@ export default function UpdateProfileInformation({
                     />
                 </FormField>
 
-                <FormField label="Email Address" error={errors.email} required>
+                <FormField label="Email Address" error={errors.email} required={!data.phone_number}>
                     <TextInput
                         id="email"
                         type="email"
                         value={data.email}
                         onChange={(e) => setData('email', e.target.value)}
-                        required
+                        required={!data.phone_number}
                         autoComplete="username"
                     />
                 </FormField>
 
-                {mustVerifyEmail && user.email_verified_at === null && (
+                {mustVerifyEmail && user.email && user.email_verified_at === null && (
                     <div className="profile-form__notice">
                         <p className="profile-form__notice-text">
                             Your email address is unverified.

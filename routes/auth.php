@@ -23,7 +23,11 @@ Route::middleware('guest')->group(function () {
     Route::get('register', [RegisteredUserController::class, 'create'])
         ->name('register');
 
-    Route::post('register', [RegisteredUserController::class, 'store']);
+    // The property transfer email's link for someone without an account (signed, open as long as the offer).
+    Route::middleware(['signed', 'throttle:10,1'])->group(function () {
+        Route::get('register/transfer/{transfer}', [RegisteredUserController::class, 'createForTransfer'])->name('register.transfer');
+        Route::post('register/transfer/{transfer}', [RegisteredUserController::class, 'storeForTransfer']);
+    });
 
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');

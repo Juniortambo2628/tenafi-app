@@ -52,7 +52,7 @@ class CallbackController extends Controller
         $hero = collect(LandingPage::publicSections('home'))->firstWhere('section_key', 'hero');
 
         // An existing lead keeps everything it told us; the request is added to its answers.
-        $registration = Registration::firstOrNew(['phone' => $phone, 'type' => $type]);
+        $registration = Registration::applying($phone, $type);
         $isNew = ! $registration->exists;
         $lastRequest = $registration->answers['callbackRequestedAt'] ?? null;
         if ($isNew) {
@@ -73,6 +73,7 @@ class CallbackController extends Controller
             'callbackFor' => $data['kind'],
             'callbackRequestedAt' => now()->toIso8601String(),
         ]);
+        $registration->reopen();
         $registration->save();
 
         // Announce new leads, and repeat requests at most once a day.

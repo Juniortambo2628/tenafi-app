@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
 
 class Registration extends Model
 {
@@ -77,6 +78,35 @@ class Registration extends Model
     public function scopeClosed(Builder $query): void
     {
         $query->whereNull('user_id')->where('status', 'inactive');
+    }
+
+    /**
+     * The sign-up this person already made for this place, or a new one. A
+     * different place is a sign-up of its own, so neither is lost.
+     */
+    public static function applying(string $phone, string $type, ?string $place = null): self
+    {
+        $name = fn (?string $value) => Str::lower(trim((string) $value));
+        $earlier = static::where('phone', $phone)->where('type', $type)->latest('id')->get()
+            // One still being dealt with first.
+            ->sortBy(fn (self $r) => $r->user_id !== null)
+            ->first(fn (self $r) => $name($place) === '' || $name($r->place()) === '' || $name($r->place()) === $name($place));
+
+        return $earlier ?? new static(['phone' => $phone, 'type' => $type]);
+    }
+
+    /** What they call the place, or the event. */
+    public function place(): ?string
+    {
+        return $this->business_name ?: ($this->answers['eventName'] ?? null);
+    }
+
+    /** They came back after the team closed it: it's waiting again. */
+    public function reopen(): void
+    {
+        if ($this->user_id === null && $this->status === 'inactive') {
+            $this->status = 'active';
+        }
     }
 
     /** waiting, account or closed: read from the account itself, never set by hand. */

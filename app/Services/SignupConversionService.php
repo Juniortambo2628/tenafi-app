@@ -40,18 +40,22 @@ class SignupConversionService
 
     /**
      * @param  list<string>  $channels  'email' and/or 'whatsapp'
-     * @return array{user: User, sent: list<string>}
+     * @return array{user: User, sent: list<string>, added: bool} added: put on the account of someone who signs in already
      */
     public function convert(Registration $registration, array $channels = ['email', 'whatsapp']): array
     {
         $user = $registration->user_id ? User::find($registration->user_id) : null;
         $user ??= $this->findOrCreateUser($registration);
 
-        if (! $user->properties()->exists()) {
+        // A second sign-up with another place adds it to the account they have; sending the invite again doesn't.
+        $known = $registration->user_id !== null || blank($registration->place())
+            ? $user->properties()->exists()
+            : $user->properties()->get()->contains(fn ($p) => Str::lower(trim($p->name)) === Str::lower(trim($registration->place())));
+        if (! $known) {
             $type = self::SIGNUP_BUSINESS_TYPES[$registration->answers['businessType'] ?? ''] ?? null;
             $template = SplashDesign::recommendedTemplate($type);
             $user->properties()->create([
-                'name' => $registration->business_name ?: ($registration->answers['eventName'] ?? null) ?: "{$user->first_name}'s ".match ($registration->type) {
+                'name' => $registration->place() ?: "{$user->first_name}'s ".match ($registration->type) {
                     Registration::TYPE_BUSINESS => 'business',
                     Registration::TYPE_EVENT => 'event',
                     default => 'property',
@@ -65,21 +69,30 @@ class SignupConversionService
                 ], SplashDesign::groupFor($type) !== 'stays')) : null,
             ]);
         }
+        $added = $registration->user_id === null;
 
         $registration->update(['status' => 'converted', 'user_id' => $user->id]);
 
-        return ['user' => $user, 'sent' => $this->invite($user, $channels)];
+        // Someone who signs in already needs no invitation, only the news.
+        if ($added && $user->last_login) {
+            NotificationService::systemAlert('We’ve added a place', ($registration->place() ?: 'Your new place').' is on your account now.', $user->id);
+
+            return ['user' => $user, 'sent' => [], 'added' => true];
+        }
+
+        return ['user' => $user, 'sent' => $this->invite($user, $channels), 'added' => false];
     }
 
     /**
      * An invite that can't go by WhatsApp or SMS goes by email when there is one.
      *
      * @param  list<string>  $channels
+     * @param  bool  $reset  they asked for a new password: the link lasts an hour
      * @return list<string> the channels the invite went out on
      */
-    public function invite(User $user, array $channels): array
+    public function invite(User $user, array $channels, string $invitedBy = 'The TenaFi team', bool $reset = false): array
     {
-        $link = URL::temporarySignedRoute('invitation.show', now()->addDays(self::INVITE_DAYS), [
+        $link = URL::temporarySignedRoute('invitation.show', $reset ? now()->addHour() : now()->addDays(self::INVITE_DAYS), [
             'user' => $user->id,
             'key' => $user->invitationKey(),
         ]);
@@ -87,7 +100,9 @@ class SignupConversionService
 
         if (in_array('whatsapp', $channels, true) && $user->phone_number) {
             $result = $this->messenger->send('whatsapp', $user->phone_number,
-                "Hi {$user->first_name}, your TenaFi account is ready. Set your password to sign in (link valid for ".self::INVITE_DAYS." days): {$link}");
+                $reset
+                    ? "Choose a new TenaFi password here (the link lasts an hour): {$link} If you didn’t ask for this, ignore it."
+                    : "Hi {$user->first_name}, your TenaFi account is ready. Set your password to sign in (link valid for ".self::INVITE_DAYS." days): {$link}");
 
             if ($result['success']) {
                 $sent[] = $result['channel'];
@@ -100,7 +115,7 @@ class SignupConversionService
                     name: $user->first_name,
                     role: $user->role,
                     actionUrl: $link,
-                    invitedBy: 'The TenaFi team',
+                    invitedBy: $invitedBy,
                 ));
                 $sent[] = 'email';
             } catch (\Throwable $e) {
