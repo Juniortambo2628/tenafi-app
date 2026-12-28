@@ -251,7 +251,7 @@ export const HELP_ARTICLES = [
         steps: [
             'Go to WiFi Access → Amenities and add each extra with a name, price in KES and a short description.',
             'To change a price later, choose the amenity in the list and press Edit. New orders use the new price.',
-            'Guests see them on their homepage after connecting and tap Order.',
+            'Rentals’ guests see them on the page after connecting, with no second sign-in: they choose one, type their M-Pesa number and pay.',
             'They pay with an M-Pesa prompt on their phone. The order appears under Orders, marked paid.',
             'Mark orders as done from the Orders list.',
         ],

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Amenity;
+use App\Models\Guest;
 use App\Models\Order;
 use App\Models\Property;
 use App\Models\Setting;
@@ -49,7 +50,19 @@ class ExtrasPaymentService
     public function place(User $user, Amenity $amenity, ?string $phone = null): array
     {
         $guest = $user->guestRecords()->where('property_id', $amenity->property_id)->latest()->first();
-        abort_unless($guest && $amenity->is_active, 403, 'This extra is not available at your property.');
+        abort_unless($guest !== null, 403, 'This extra is not available at your property.');
+
+        return $this->order($guest, $amenity, $phone ?: $guest->phone);
+    }
+
+    /**
+     * An order for a guest of that property.
+     *
+     * @return array{order: Order, status: string, message: string}
+     */
+    public function order(Guest $guest, Amenity $amenity, ?string $phone): array
+    {
+        abort_unless($guest->property_id === $amenity->property_id && $amenity->is_active, 403, 'This extra is not available at your property.');
         abort_unless(static::offeredAt($amenity->property), 403, 'Extras can’t be ordered here right now. Ask your host.');
 
         $order = Order::create([
@@ -59,7 +72,7 @@ class ExtrasPaymentService
             'status' => 'pending',
             'total' => $amenity->price,
         ]);
-        $result = $this->checkout($order, $phone ?: $guest->phone);
+        $result = $this->checkout($order, $phone);
         $this->tellHost($order->refresh());
 
         return ['order' => $order] + $result;

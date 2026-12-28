@@ -2,12 +2,17 @@
 
 namespace App\Providers;
 
+use App\Models\Guest;
 use App\Models\User;
 use App\Rules\NotACommonPassword;
 use App\Services\MpesaService;
 use App\Services\Unifi\UnifiService;
+use App\Support\Phone;
 use Illuminate\Auth\Events\Login;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -34,6 +39,19 @@ class AppServiceProvider extends ServiceProvider
 
         // Every place a password is chosen (registering, invitations, resets, the profile page).
         Password::defaults(fn () => Password::min(10)->rules([new NotACommonPassword]));
+
+        // Everyone at a venue shares one address, so extras are limited by guest,
+        // and by the number the M-Pesa prompt goes to.
+        RateLimiter::for('portal-extras', function (Request $request) {
+            $guest = $request->route('guest');
+            $phone = Phone::toE164((string) $request->input('phone'));
+
+            return array_values(array_filter([
+                Limit::perMinutes(10, 8)->by('extras-guest:'.($guest instanceof Guest ? $guest->id : $guest)),
+                $phone ? Limit::perMinutes(10, 5)->by('extras-phone:'.sha1($phone)) : null,
+                Limit::perMinute(60)->by('extras-ip:'.$request->ip()),
+            ]));
+        });
 
         // Every way in fires Login. With two-step sign-in the password step
         // fires it too, before the code, so that one doesn't count.

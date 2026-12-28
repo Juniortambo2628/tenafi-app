@@ -262,11 +262,13 @@ class WifiPortalController extends Controller
         // success page carries it, with a link on to the original destination.
         $target = $data['url'] ?? null;
         $target = $target && preg_match('#^https?://#i', $target) ? $target : null;
-        if ($target && ! $context['design']['hasContent'] && ! $perks) {
+        // A rental's extras, to order here. They must never block the connection.
+        $extras = $guest ? rescue(fn () => PortalExtrasController::for($guest, $context['property'])) : null;
+        if ($target && ! $context['design']['hasContent'] && ! $perks && ! $extras) {
             return redirect()->away($target);
         }
 
-        return view('portal.connected', $context + ['continueUrl' => $target]);
+        return view('portal.connected', $context + ['continueUrl' => $target, 'extras' => $extras]);
     }
 
     /**
