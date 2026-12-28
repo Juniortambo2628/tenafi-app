@@ -74,7 +74,8 @@ class SignupController extends Controller
         // application from the same number updates the earlier one.
         $registration = Registration::firstOrNew(['phone' => $attributes['phone'], 'type' => $schema->type]);
         $isNew = ! $registration->exists;
-        $registration->fill($attributes);
+        // A blank the second time never wipes what they, or the team, already told us.
+        $registration->fill($isNew ? $attributes : array_filter($attributes, fn ($value) => $value !== null));
         if ($isNew) {
             $registration->status = 'active';
         }
