@@ -147,7 +147,7 @@ it('deletes one person everywhere, and nobody else', function () {
 it('keeps what was paid for, without who paid', function () {
     $guest = Guest::factory()->create(['property_id' => $this->place->id, 'email' => 'wanjiru@example.com', 'phone' => '+254712345678', 'notes' => 'Likes tea']);
     $event = Event::create(['user_id' => $this->host->id, 'property_id' => $this->place->id, 'name' => 'Expo', 'starts_on' => now(), 'ends_on' => now()]);
-    DB::table('event_guest')->insert(['event_id' => $event->id, 'guest_id' => $guest->id, 'days' => 1, 'answer' => 'Works at a bank', 'first_seen_at' => now(), 'last_seen_at' => now()]);
+    DB::table('event_guest')->insert(['event_id' => $event->id, 'guest_id' => $guest->id, 'days' => json_encode([now()->toDateString()]), 'answer' => 'Works at a bank', 'first_seen_at' => now(), 'last_seen_at' => now()]);
     $order = Order::create([
         'guest_id' => $guest->id, 'property_id' => $this->place->id, 'amenity_id' => Amenity::factory()->create(['property_id' => $this->place->id])->id,
         'status' => 'fulfilled', 'total' => 1500, 'payment_status' => 'pending', 'payer_phone' => '+254712345678', 'mpesa_receipt' => 'QXY1', 'payee_id' => $this->host->id,
