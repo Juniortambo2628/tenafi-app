@@ -14,6 +14,7 @@ import { useConfirm } from '@/hooks/useConfirm';
 import { notify } from '@/Components/Toast';
 import './Index.css';
 import { formatDay as day } from '@/lib/dates';
+import { formatDayTime } from '@okjt/ui/helpers';
 
 const STATUS = { pending: 'Waiting', accepted: 'Cooling off', completed: 'Completed', declined: 'Declined', cancelled: 'Cancelled', expired: 'Expired', reversed: 'Reversed' };
 const COLORS = {
@@ -26,7 +27,7 @@ const COLORS = {
     reversed: 'neutral',
 };
 const kes = (n) => `KES ${Number(n || 0).toLocaleString()}`;
-const when = (iso) => (iso ? new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) : '—');
+const when = (iso) => formatDayTime(iso, { year: false, none: '—' });
 
 /**
  * Properties -> Transfers (docs/plans/property-transfer.md, step 1): hand one

@@ -2,6 +2,8 @@
 /* The OKJT kit's colour names (ink, tint, accent, line, …) for the v2 public
    pages; generated from okjt.config.js by `npm run theme`. */
 @import "./okjt-theme.css";
+/* "fit": screens wide and tall enough for the dashboard's fixed-height pages, where only the card's body scrolls. */
+@import "@okjt/dashboard/fit.css";
 
 /* The brand's shared values. app.css imports this file, and every component
    stylesheet references it (@reference), so `bg-primary`, `text-dark`, ... work
@@ -53,10 +55,6 @@
     --color-gray-800: #e2e5ea;
     --color-gray-900: #f1f2f5;
 }
-
-/* "fit": screens wide and tall enough for the dashboard's fixed-height pages
-   (the kit's AdminPageLayout), where only the card's body scrolls. */
-@custom-variant fit (@media (min-width: 64rem) and (min-height: 40rem));
 
 /* The dashboard's look. Mkreativity's arrangement in TenaFi's own colours
    (Kevin, 23 December 2026): blurred glass cards (the kit's glass.css) over

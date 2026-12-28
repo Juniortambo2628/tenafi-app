@@ -10,6 +10,7 @@ import GlassModal from '@/Components/GlassModal';
 import { FormField, TextInput, FormActions, CheckboxField } from '@/Components/Forms/FormPrimitives';
 import { notify } from '@/Components/Toast';
 import './Index.css';
+import { formatDayTime } from '@okjt/ui/helpers';
 
 const STATUS = { pending: 'Waiting', accepted: 'Cooling off', completed: 'Completed', declined: 'Declined', cancelled: 'Cancelled', expired: 'Expired', reversed: 'Reversed' };
 const COLORS = {
@@ -30,7 +31,7 @@ const SUMMARY = {
     cancel: 'It stops here and nothing moves. Both owners are told by notification and email.',
     reverse: 'The property goes back to its previous owner with its guests, devices, campaigns and events, and any device payments taken over with it. The new owner’s team loses access, guest notices still waiting stop, and both owners are told. Only do this when both owners have agreed in writing.',
 };
-const when = (iso) => (iso ? new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) : '—');
+const when = (iso) => formatDayTime(iso, { year: false, none: '—' });
 
 /**
  * Admin -> Transfers (docs/plans/property-transfer.md, step 3): every property
