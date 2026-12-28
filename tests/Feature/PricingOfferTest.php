@@ -215,7 +215,7 @@ it('brings a live page to the offer without touching the admin’s own wording, 
         ->and(offerField('business', 'pricing', 'example_text'))->toBe('{label}: {device_price} once, {intro_phrase}, then {plan}. Year one: {year_one}.')
         ->and(offerField('business', 'pricing', 'plans.0.features'))->toBe("Glen’s own first line\nGlen’s own second line")
         ->and(offerField('business', 'pricing', 'plans.0.cta'))->toBe('Start 3 months free')
-        ->and(offerField('business', 'pricing', 'plans.1.features'))->toContain('Birthday treats sent for you')
+        ->and(offerField('business', 'pricing', 'plans.1.features'))->toContain("to fill quiet days\nA monthly results report")
         ->and(offerField('business', 'pricing', 'plans.2.features'))->toBe("Everything in Starter\n2 to 4 campaigns a month\nVIP WiFi tiers")
         ->and(offerField('business', 'pricing', 'footnote'))->toBe($footnote)
         // Stored Pay monthly fields stay in the database (they are no longer shown).
