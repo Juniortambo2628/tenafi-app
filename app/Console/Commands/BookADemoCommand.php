@@ -45,14 +45,23 @@ class BookADemoCommand extends Command
     ];
 
     /** Words that mean a field still talks about the free trial. */
-    private const TRIAL = '/free trial|after the trial|trial slot|book (a|your) slot|slots? (taken|left)|all of december|free for december|the whole of december|december is on us|16 november|no payment to book/i';
+    private const TRIAL = '/free trial|one-month trial|after the trial|trial slot|book (a|your) slot|book (my|your) installation|slots? (taken|left)|all of december|free for december|the whole of december|december is on us|16(th)? november|rest of november|no payment to book/i';
 
     /** Trial sentences inside longer texts, and what replaces them. */
     private const SENTENCES = [
         '/Free trial: installs from 16 November, and the rest of November and all of December are free\.\s*Then month to month;/u' => 'Month to month;',
         '/Free for December, then month to month\./u' => 'Month to month.',
         // The rentals pricing subtitle (also on the homepage and /pricing).
-        '/\s*Free trial from 1st December until 4 January 2027[^.]*\./u' => '',
+        '/\s*(<strong>)?Free trial from 1st December until 4 January 2027[^.]*\./u' => '',
+        // The dates beside the offer that still runs (3 months of Basic, free).
+        '/\s*Installations from Monday 16 November[^.]*\./u' => '',
+        '/\s*Installed in November\? The rest of November is free too\./u' => '',
+        // Under the hero: the trial and its old price give way to the offer.
+        '/Free (trial until from 1st December to 4 January 2027|one-month trial in December)\. Then from KES 3,000( per unit)? a month\./u' => 'TenaFi free for 3 months, and the device is yours.',
+        '/1 month free trial\. Monthly billing · Device included ·/u' => 'Month to month after your free months · Your device is yours ·',
+        '/After your free trial, TenaFi is/u' => 'TenaFi is',
+        '/Book your free trial/u' => 'Book your demo',
+        '/Which plan would you like for your free trial\?/u' => 'Pick a starting plan',
     ];
 
     /**
@@ -62,7 +71,8 @@ class BookADemoCommand extends Command
      */
     private const DEMO_FIELDS = [
         '*' => ['cta_primary', 'cta_label', 'callback_note', 'callback_link_label', 'price_line', 'ticks', 'submit_label', 'success_message', 'next_steps', 'menu_label', 'menu_description'],
-        'cta_banner' => ['badge', 'title', 'body', 'buttons_title', 'pricing_title', 'buttons.*.label', 'buttons.*.href'],
+        'pricing' => ['title', 'subtitle'],
+        'cta_banner' => ['badge', 'title', 'body', 'note', 'buttons_title', 'pricing_title', 'buttons.*.label', 'buttons.*.href'],
         'signup' => ['badge', 'subtitle'],
         'announcement' => ['text', 'text_without_slots', 'link_label'],
         'footer' => ['groups.*.links'],
@@ -166,28 +176,42 @@ class BookADemoCommand extends Command
         }
 
         // An FAQ about the trial becomes the demo question (its answer follows it).
-        if (preg_match('/^items\.(\d+)\.question$/', $key) && preg_match(self::TRIAL, $value)) {
+        if (preg_match('/^items\.(\d+)\.question$/', $key) && $this->mentionsTrial($value)) {
             return self::FAQ_QUESTION;
         }
-        if (preg_match('/^items\.(\d+)\.answer$/', $key, $m) && preg_match(self::TRIAL, (string) ($content["items.{$m[1]}.question"] ?? ''))) {
+        if (preg_match('/^items\.(\d+)\.answer$/', $key, $m) && $this->mentionsTrial((string) ($content["items.{$m[1]}.question"] ?? ''))) {
             return self::FAQ_ANSWER;
         }
 
-        if (! preg_match(self::TRIAL, $value)) {
+        if (! $this->mentionsTrial($value)) {
             return null;
         }
 
         // Trial sentences out of longer texts, keeping the rest.
-        $trimmed = preg_replace(array_keys(self::SENTENCES), array_values(self::SENTENCES), $value);
-        if (! preg_match(self::TRIAL, $trimmed)) {
+        $trimmed = preg_replace(array_keys(self::SENTENCES), array_values(self::SENTENCES), $this->plainSpaces($value));
+        if (! $this->mentionsTrial($trimmed)) {
             return $trimmed;
         }
 
         // Otherwise the blueprint's demo wording, for the fields rewritten for it.
         $rewritten = array_merge(self::DEMO_FIELDS['*'], self::DEMO_FIELDS[$type] ?? []);
-        $default = trim((string) ($defaults[$key] ?? ''));
+        if (! Str::is($rewritten, $key) || ! array_key_exists($key, $defaults)) {
+            return null;
+        }
 
-        return $default !== '' && Str::is($rewritten, $key) && ! preg_match(self::TRIAL, $default) ? $defaults[$key] : null;
+        // An empty default (the note about trial slots) takes the line away.
+        return ! $this->mentionsTrial((string) $defaults[$key]) ? (string) $defaults[$key] : null;
+    }
+
+    private function mentionsTrial(string $value): bool
+    {
+        return (bool) preg_match(self::TRIAL, $this->plainSpaces($value));
+    }
+
+    /** Text pasted into the editor often holds non-breaking spaces, which no wording above would match. */
+    private function plainSpaces(string $value): string
+    {
+        return str_replace(['&nbsp;', "\u{00A0}"], ' ', $value);
     }
 
     /** "How would you like your demo?" on the details step of a rentals or business form. */
@@ -225,14 +249,14 @@ class BookADemoCommand extends Command
         foreach (LandingContent::with('section.page')->get() as $row) {
             $value = (string) ($planned[$row->id] ?? $row->value);
             // The old counter's own wording is never shown now.
-            if ($row->section?->section_key === 'trial_slots' || ! preg_match(self::TRIAL, $value)) {
+            if ($row->section?->section_key === 'trial_slots' || ! $this->mentionsTrial($value)) {
                 continue;
             }
             $lines[] = "{$row->section?->page?->slug}/{$row->section?->section_key} {$row->content_key}: ".$this->short($value);
         }
 
         foreach (Setting::query()->get(['key', 'value']) as $setting) {
-            if (is_string($setting->value) && preg_match(self::TRIAL, $setting->value)) {
+            if (is_string($setting->value) && $this->mentionsTrial($setting->value)) {
                 $lines[] = "Admin -> Settings {$setting->key}: ".$this->short($setting->value);
             }
         }
@@ -273,6 +297,10 @@ class BookADemoCommand extends Command
 
     private function short(?string $value): string
     {
+        if (trim((string) $value) === '') {
+            return '(nothing)';
+        }
+
         return Str::limit(str_replace("\n", ' / ', strip_tags((string) $value)), 150);
     }
 }
