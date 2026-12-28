@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useForm, router } from '@inertiajs/react';
+import { useForm, router, usePage } from '@inertiajs/react';
 import { notify } from '@/Components/Toast';
 import { useConfirm } from '@/hooks/useConfirm';
 import './Index.css';
@@ -8,7 +8,8 @@ import TabbedModal from '@/Components/Dashboard/TabbedModal';
 import BulkActions from '@/Components/Dashboard/BulkActions';
 import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import DataTable, { Stack } from '@/Components/Dashboard/DataTable';
-import { BellOff, Edit2, Eye, Megaphone, Plus, Trash2, Users } from 'lucide-react';
+import { BellOff, Download, Edit2, Eye, Megaphone, Plus, Trash2, Users } from 'lucide-react';
+import StayDates, { stayText } from '@/Components/Guests/StayDates';
 import { T, useTerms } from '@/Components/Dashboard/Terms';
 
 // Inline: the legacy Bootstrap sheet's label rule outranks Tailwind's layered `flex`.
@@ -16,6 +17,9 @@ const consentRow = { display: 'flex', alignItems: 'flex-start', gap: 12 };
 
 export default function GuestIndex({ guests, counts, filters, properties }) {
     const t = useTerms();
+    const { account, team } = usePage().props.auth || {};
+    // Stays (check-in and check-out) are for rentals only.
+    const isRentals = !account || account.type === 'host';
     const [showModal, setShowModal] = useState(false);
     const [editingGuest, setEditingGuest] = useState(null);
     const [selectedIds, setSelectedIds] = useState([]);
@@ -28,6 +32,8 @@ export default function GuestIndex({ guests, counts, filters, properties }) {
         last_name: '',
         email: '',
         phone: '',
+        check_in: '',
+        check_out: '',
         contact_consent: false,
         marketing_opt_in: false,
     });
@@ -54,6 +60,8 @@ export default function GuestIndex({ guests, counts, filters, properties }) {
             last_name: guest.last_name,
             email: guest.email || '',
             phone: guest.phone || '',
+            check_in: guest.check_in?.slice(0, 10) || '',
+            check_out: guest.check_out?.slice(0, 10) || '',
             contact_consent: true,
             marketing_opt_in: !!guest.marketing_opt_in,
         });
@@ -108,8 +116,9 @@ export default function GuestIndex({ guests, counts, filters, properties }) {
             accessorFn: (guest) => guest.last_connected,
             cell: ({ getValue }) => (getValue() ? new Date(getValue()).toLocaleDateString() : 'Never'),
         },
+        isRentals && { id: 'stay', header: 'Stay', accessorFn: (guest) => stayText(guest) || 'No dates', enableSorting: false, meta: { detailOnly: true } },
         { id: 'number', header: 'ID', accessorFn: (guest) => guest.id, meta: { detailOnly: true } },
-    ];
+    ].filter(Boolean);
 
     const rowActions = [
         { key: 'open', label: 'Open', icon: Eye, variant: 'main', href: (guest) => route('host.guests.show', guest.id) },
@@ -119,8 +128,10 @@ export default function GuestIndex({ guests, counts, filters, properties }) {
 
     const breadcrumbs = [{ label: 'Guests' }];
     const actions = [
+        // The owner's list to take away, on every plan.
+        !team?.member && counts.all > 0 && { label: 'Export List', icon: <Download size={16} />, onClick: () => { window.location.href = route('host.guests.export'); } },
         { label: 'Add Guest', variant: 'primary', icon: <Plus size={16} />, onClick: openCreateModal },
-    ];
+    ].filter(Boolean);
 
     const modalTabs = [
         {
@@ -172,6 +183,7 @@ export default function GuestIndex({ guests, counts, filters, properties }) {
                         {errors.phone && <p className="input-error mt-1.5">{errors.phone}</p>}
                         <p className="text-xs text-soft mt-2 ml-1 font-bold">A phone number or an email is enough. Kenyan numbers can start with 0.</p>
                     </div>
+                    {isRentals && <StayDates data={data} setData={setData} errors={errors} />}
                     {!editingGuest && (
                         <div>
                             <label htmlFor="f-property" className="form-field__label"><T>Property</T></label>

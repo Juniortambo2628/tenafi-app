@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Services\ReviewRequestService;
+use App\Support\SplashDesign;
 use App\Traits\BelongsToHost;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -64,6 +66,11 @@ class Property extends Model
 
     protected static function booted(): void
     {
+        // A visit's review request goes out the same day; a stay's the day after check-out.
+        static::creating(function (Property $property) {
+            $property->review_request_delay_hours ??= SplashDesign::isBusiness($property) ? ReviewRequestService::VISIT_DELAY_HOURS : ReviewRequestService::STAY_DELAY_HOURS;
+        });
+
         // Ownership checks read User::propertyIds() from a cache; a new, moved or
         // deleted property must show up there straight away.
         $forget = function (Property $property) {

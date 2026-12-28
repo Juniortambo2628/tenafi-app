@@ -18,8 +18,8 @@ use Illuminate\Support\Carbon;
  * - Broadcasts ("Custom Date", or no trigger) go to the whole audience at
  *   their send time: right away on activation when no time is set.
  * - Trigger campaigns reach each guest once, after their event plus the
- *   campaign's delay: connecting to the WiFi, 24 hours before arrival, or
- *   the day of check-out. Only events after activation count, so switching
+ *   campaign's delay: connecting to the WiFi, 24 hours before arrival, the
+ *   day of check-out, or 60 days without a visit. Only events after activation count, so switching
  *   a campaign on doesn't message the whole guest book.
  */
 class CampaignAutomation
@@ -30,7 +30,16 @@ class CampaignAutomation
 
     public const CHECKOUT_DAY = 'Day of Checkout';
 
+    public const NOT_SEEN = 'Not Seen for 60 Days';
+
     public const CUSTOM_DATE = 'Custom Date';
+
+    public const NOT_SEEN_DAYS = 60;
+
+    /** Everything that sends on its own, and the ones that need a stay's dates (rentals). */
+    public const TRIGGERS = [self::CONNECTS, self::BEFORE_ARRIVAL, self::CHECKOUT_DAY, self::NOT_SEEN];
+
+    public const STAY_TRIGGERS = [self::BEFORE_ARRIVAL, self::CHECKOUT_DAY];
 
     /** Check-in and check-out dates are taken to happen at these hours, Kenyan time. */
     private const CHECK_IN_HOUR = 14;
@@ -116,13 +125,21 @@ class CampaignAutomation
 
         return match ($campaign->trigger_event) {
             self::CONNECTS => $query->whereBetween('last_connected', [$since, $eventBefore]),
-            // Arrival at CHECK_IN_HOUR: message 24h before, then the delay.
+            // Arrival at CHECK_IN_HOUR: message 24h before, then the delay. Dates
+            // can be added late: nobody is told about an arrival that has been.
             self::BEFORE_ARRIVAL => $query->whereNotNull('check_in')
                 ->whereDate('check_in', '<=', $this->dateOf($eventBefore->copy()->addDay(), self::CHECK_IN_HOUR))
-                ->whereDate('check_in', '>=', $this->dateOf($since->copy()->addDay(), self::CHECK_IN_HOUR)),
+                ->whereDate('check_in', '>=', $this->dateOf($since->copy()->addDay(), self::CHECK_IN_HOUR))
+                ->whereDate('check_in', '>', $this->dateOf($eventBefore, self::CHECK_IN_HOUR)),
             self::CHECKOUT_DAY => $query->whereNotNull('check_out')
                 ->whereDate('check_out', '<=', $this->dateOf($eventBefore, self::CHECKOUT_MESSAGE_HOUR))
-                ->whereDate('check_out', '>=', LocalTime::today($since)),
+                ->whereDate('check_out', '>=', LocalTime::today($since))
+                ->whereDate('check_out', '>=', LocalTime::today($eventBefore->copy()->subDays(2))),
+            // Their 60th day away falls after the campaign was switched on, and no stay is booked or just over.
+            self::NOT_SEEN => $query
+                ->whereBetween('last_connected', [$since->copy()->subDays(self::NOT_SEEN_DAYS), $eventBefore->copy()->subDays(self::NOT_SEEN_DAYS)])
+                ->where(fn ($q) => $q->whereNull('check_in')->orWhereDate('check_in', '<=', LocalTime::today($eventBefore->copy()->subDays(self::NOT_SEEN_DAYS))))
+                ->where(fn ($q) => $q->whereNull('check_out')->orWhereDate('check_out', '<=', LocalTime::today($eventBefore->copy()->subDays(self::NOT_SEEN_DAYS)))),
             default => $query->whereRaw('1 = 0'),
         };
     }

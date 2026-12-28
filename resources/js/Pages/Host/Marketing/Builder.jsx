@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useForm } from '@inertiajs/react';
-import {
+import { useForm, usePage } from '@inertiajs/react';
+import { UserRoundX,
     Mail, MessageCircle, MessageSquare, Users, Clock, Send, PenLine, ClipboardCheck, ArrowLeft, Loader2, Save,
     Wifi, CalendarClock, LogOut, CalendarDays, Gift, CheckCircle2, AlertTriangle, Smartphone } from 'lucide-react';
 import PageShell from '@/Layouts/PageShell';
@@ -20,8 +20,9 @@ const CHANNELS = [
 
 const TRIGGERS = [
     { value: 'Guest Connects to WiFi', title: 'When they join the WiFi', after: 'when they join the WiFi', event: 'they join the WiFi', sub: 'Welcome offers, menus, upsells', Icon: Wifi },
-    { value: '24 Hours Before Arrival', title: 'Before arrival', after: '24 hours before check-in', event: 'the 24-hours-before-arrival mark', sub: '24h before check-in (needs PMS bookings)', Icon: CalendarClock },
-    { value: 'Day of Checkout', title: 'On check-out day', after: 'on check-out day', event: 'check-out', sub: 'Thank-you, return-stay offers', Icon: LogOut },
+    { value: '24 Hours Before Arrival', title: 'Before arrival', after: '24 hours before check-in', event: 'the 24-hours-before-arrival mark', sub: '24h before check-in. Add the dates on Guests', stay: true, Icon: CalendarClock },
+    { value: 'Day of Checkout', title: 'On check-out day', after: 'on check-out day', event: 'check-out', sub: 'Thank-you, return-stay offers. Add the dates on Guests', stay: true, Icon: LogOut },
+    { value: 'Not Seen for 60 Days', title: 'Not seen for 60 days', after: '60 days after their last visit', event: 'the 60 days', sub: '“We miss you” offers', Icon: UserRoundX },
     { value: 'Custom Date', title: 'One-off broadcast', sub: 'Everyone in the audience, now or on a date', Icon: CalendarDays },
 ];
 
@@ -137,6 +138,9 @@ export default function MarketingBuilder({ campaign, properties = [], splashOffe
     const t = useTerms();
     const isEditing = !!campaign;
     const isActive = campaign?.status === 'active';
+    const { account } = usePage().props.auth || {};
+    // Arrival and check-out are for rentals; a campaign that already uses one keeps it.
+    const triggers = TRIGGERS.filter(x => !x.stay || !account || account.type === 'host' || x.value === campaign?.trigger_event);
     const [step, setStep] = useState('message');
     const [reach, setReach] = useState(null);
     const content = useRef(null);
@@ -310,7 +314,7 @@ export default function MarketingBuilder({ campaign, properties = [], splashOffe
             <>
                 <header className="studio-section__head"><div><h2>When does it send?</h2><p>Automations run on their own for every new guest. Broadcasts go out once.</p></div></header>
                 <div className="campaign-triggers" role="radiogroup" aria-label="Trigger">
-                    {TRIGGERS.map(({ value, title, sub, Icon }) => (
+                    {triggers.map(({ value, title, sub, Icon }) => (
                         <button key={value} type="button" role="radio" aria-checked={data.trigger_event === value} onClick={() => setData('trigger_event', value)}>
                             <Icon size={18} /><strong>{title}</strong><small>{sub}</small>
                         </button>

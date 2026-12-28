@@ -89,6 +89,7 @@ class PropertyController extends Controller
             'property' => $property,
             'reviewDefaults' => ['message' => ReviewRequestService::defaultMessage($property)],
             'venueUrl' => SplashDesign::isBusiness($property) ? route('venue.show', $property) : null,
+            'asksBirthday' => SplashDesign::forProperty($property)['fields']['birthday'],
             'staffWifiEnabled' => filter_var(Setting::getValue('staff_wifi_enabled', '0'), FILTER_VALIDATE_BOOLEAN),
             'visitorLogEnabled' => Property::visitorLogEnabled(),
             'reviewStats' => [
@@ -183,7 +184,7 @@ class PropertyController extends Controller
     public function store(Request $request)
     {
         $this->authorize('create', Property::class);
-        $validated = $request->validate($this->rules());
+        $validated = $request->validate($this->rules(), ['review_url.required_if_accepted' => 'Add your Google review link, or untick review requests for now.']);
         if ($refusal = AccountPlan::for(Auth::user())->placeRefusal()) {
             return back()->with('error', $refusal);
         }
@@ -209,7 +210,7 @@ class PropertyController extends Controller
     {
         $this->authorize('update', $property);
 
-        $validated = $request->validate($this->rules());
+        $validated = $request->validate($this->rules(), ['review_url.required_if_accepted' => 'Add your Google review link, or untick review requests for now.']);
 
         // The property form only carries the template and colour; keep the studio's content.
         if (isset($validated['branding_json'])) {

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Mail\MonthlyReportMail;
 use App\Models\Guest;
 use App\Models\MarketingEvent;
+use App\Models\Order;
 use App\Models\User;
 use App\Services\Billing\AccountPlan;
 use App\Services\Messaging\Messenger;
@@ -47,7 +48,7 @@ class MonthlyReportService
     }
 
     /**
-     * @return array{month: string, places: int, new_guests: int, returning_guests: int, messages_sent: int, reviews_requested: int, reviews_opened: int}
+     * @return array{month: string, places: int, new_guests: int, returning_guests: int, messages_sent: int, reviews_requested: int, reviews_opened: int, extras_sold: int, extras_kes: float}
      */
     public function build(User $user, Carbon $month): array
     {
@@ -56,6 +57,9 @@ class MonthlyReportService
         $to = LocalTime::startOfMonth($month->copy()->startOfMonth()->addMonth())->subSecond();
         $propertyIds = $user->properties()->pluck('id');
         $guests = fn () => Guest::whereIn('property_id', $propertyIds);
+        // Extras that brought money in: paid by M-Pesa, or handed over and paid at the property.
+        $extras = Order::earned()->whereIn('property_id', $propertyIds)->where('total', '>', 0)
+            ->whereRaw('COALESCE(paid_at, created_at) BETWEEN ? AND ?', [$from->copy()->utc()->toDateTimeString(), $to->copy()->utc()->toDateTimeString()]);
 
         return [
             'month' => $month->format('F Y'),
@@ -66,6 +70,8 @@ class MonthlyReportService
                 ->whereHas('campaign', fn ($q) => $q->where('user_id', $user->id))->count(),
             'reviews_requested' => $guests()->whereBetween('review_requested_at', [$from, $to])->count(),
             'reviews_opened' => $guests()->whereBetween('review_clicked_at', [$from, $to])->count(),
+            'extras_sold' => (clone $extras)->count(),
+            'extras_kes' => (float) $extras->sum('total'),
         ];
     }
 
@@ -98,7 +104,8 @@ class MonthlyReportService
         $people = $user->accountDefinition()['people'];
 
         return Brand::name()." report for {$report['month']}: {$report['new_guests']} new {$people}, {$report['returning_guests']} returning, "
-            ."{$report['messages_sent']} campaign messages sent, {$report['reviews_requested']} review requests ({$report['reviews_opened']} opened). "
+            ."{$report['messages_sent']} campaign messages sent, {$report['reviews_requested']} review requests ({$report['reviews_opened']} opened)"
+            .($report['extras_sold'] ? ", {$report['extras_sold']} extras sold (KES ".number_format($report['extras_kes']).')' : '').'. '
             .'Details: '.route('dashboard');
     }
 }

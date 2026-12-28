@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Guest;
 use App\Models\Order;
+use App\Support\LocalTime;
 use App\Support\Phone;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -46,6 +48,49 @@ class GuestController extends Controller
         ]);
     }
 
+    /** The whole list as a CSV file, for the account owner, on every plan. */
+    public function export()
+    {
+        $user = Auth::user();
+        // Names come from the WiFi page: a spreadsheet must not run one as a formula.
+        $text = fn (?string $value) => preg_match('/^[=+\-@\t\r]/', (string) $value) ? "'{$value}" : $value;
+        $day = fn ($at) => $at ? LocalTime::of($at)->toDateString() : null;
+
+        return response()->streamDownload(function () use ($user, $text, $day) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF"); // so Excel reads accents
+            fputcsv($out, ['First name', 'Last name', 'Phone', 'Email', ucfirst($user->accountDefinition()['place']), 'Wants offers', 'Birthday (month-day)', 'Visits', 'First seen', 'Last seen', 'Check-in', 'Check-out', 'Added by', 'Notes']);
+            foreach (Guest::forHost($user)->with('property:id,name')->lazyById(500) as $guest) {
+                fputcsv($out, [
+                    $text($guest->first_name), $text($guest->last_name), $guest->phone, $text($guest->email), $text($guest->property?->name),
+                    $guest->marketing_opt_in && ! $guest->opted_out_at ? 'Yes' : 'No',
+                    $guest->birthday, $guest->total_visits, $day($guest->created_at), $day($guest->last_connected),
+                    $guest->check_in?->toDateString(), $guest->check_out?->toDateString(), $text($guest->source), $text($guest->notes),
+                ]);
+            }
+            fclose($out);
+        }, $user->accountDefinition()['people'].'-'.LocalTime::today().'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /**
+     * A stay's dates, for hosts who aren't connected to a booking system: they set
+     * off the before-arrival and check-out messages and the occupancy figure.
+     *
+     * @return array<string, list<string>>
+     */
+    private function stayDates(): array
+    {
+        return [
+            'check_in' => ['nullable', 'date_format:Y-m-d', 'required_with:check_out'],
+            'check_out' => ['nullable', 'date_format:Y-m-d', 'after:check_in'],
+        ];
+    }
+
+    private const STAY_MESSAGES = [
+        'check_in.required_with' => 'Add the check-in date too.',
+        'check_out.after' => 'Check-out must be after check-in.',
+    ];
+
     /**
      * Add a guest by hand (walk-in, phone booking). Only into the host's own
      * properties; a guest already on file with the same phone or email is updated.
@@ -61,7 +106,7 @@ class GuestController extends Controller
             'phone' => ['nullable', 'required_without:email', 'string', 'max:20', $this->validPhone()],
             'contact_consent' => 'accepted',
             'marketing_opt_in' => 'nullable|boolean',
-        ], [
+        ] + $this->stayDates(), self::STAY_MESSAGES + [
             'property_id.in' => 'Choose one of your properties.',
             'email.required_without' => 'Add a phone number or an email address.',
             'phone.required_without' => 'Add a phone number or an email address.',
@@ -87,6 +132,8 @@ class GuestController extends Controller
             'consent_text' => 'Added by the host, who confirmed the guest agreed to be contacted about their stay'
                 .(! empty($validated['marketing_opt_in']) ? ' and to receive offers.' : '.'),
             'consented_at' => now(),
+            // Left empty, a stay already on file is kept.
+            ...array_filter(Arr::only($validated, ['check_in', 'check_out'])),
         ])->save();
 
         return redirect()->back()->with('success', $existed ? 'That guest was already on file, so their details were updated.' : 'Guest added successfully.');
@@ -122,7 +169,7 @@ class GuestController extends Controller
             'email' => 'sometimes|nullable|email|max:255',
             'phone' => ['sometimes', 'nullable', 'string', 'max:20', $this->validPhone()],
             'notes' => 'sometimes|nullable|string|max:5000',
-        ]);
+        ] + ($request->hasAny(['check_in', 'check_out']) ? $this->stayDates() : []), self::STAY_MESSAGES);
 
         $guest->update($validated);
 

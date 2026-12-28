@@ -14,6 +14,7 @@ import FilePondPluginImagePreview from 'filepond-plugin-image-preview';
 // Import FilePond styles
 import 'filepond/dist/filepond.min.css';
 import 'filepond-plugin-image-preview/dist/filepond-plugin-image-preview.css';
+import InputError from '@/Components/InputError';
 import { T, useTerms } from '@/Components/Dashboard/Terms';
 import SplashEditor from '@/Components/Properties/SplashEditor';
 import AddressPicker from '@/Components/Properties/AddressPicker';
@@ -71,6 +72,8 @@ export default function PropertyIndex({ properties, stats: live = {}, addressMap
         logo: null,
         branding_json: quickDesign(),
         occupancy_threshold: 20,
+        review_requests_enabled: false,
+        review_url: '',
     });
 
     const openCreateModal = () => {
@@ -137,9 +140,9 @@ export default function PropertyIndex({ properties, stats: live = {}, addressMap
 
         // useForm.post doesn't accept replacement data in its options argument.
         // Editing only changes the look; the server swaps template defaults the owner hasn't changed.
-        transform(values => editingProperty
+        transform(({ review_requests_enabled, review_url, ...values }) => editingProperty
             ? { ...values, branding_json: { template: values.branding_json.template, accent: values.branding_json.accent }, _method: 'patch' }
-            : values);
+            : { ...values, review_requests_enabled, review_url });
         post(url, options);
     };
 
@@ -156,7 +159,7 @@ export default function PropertyIndex({ properties, stats: live = {}, addressMap
 
     const stats = [
         { label: isRentals ? 'Active Units' : t('Properties'), value: properties.length },
-        // From PMS bookings; "—" until a PMS is connected.
+        // From guests' check-in and check-out dates; "—" until there are some.
         isRentals && { label: 'Occupancy (30 days)', value: live.occupancy == null ? '—' : `${live.occupancy}%` },
         { label: 'Access Points Online', value: live.aps_total ? `${live.aps_online} / ${live.aps_total}` : '—' },
     ].filter(Boolean);
@@ -354,8 +357,37 @@ export default function PropertyIndex({ properties, stats: live = {}, addressMap
                     )}
                 </div>
             )
-        }
-    ];
+        },
+        // Asked once, when it is set up; afterwards it is on the Edit page.
+        !editingProperty && {
+            label: 'Google reviews',
+            content: (
+                <div className="space-y-6">
+                    <p className="text-sm font-bold text-body">
+                        {business
+                            ? 'About three hours after a visit, TenaFi can thank each customer and ask for a Google review. After an evening visit, it waits until morning.'
+                            : 'The day after check-out, TenaFi can thank each guest and ask for a review.'}
+                    </p>
+                    <label className="flex items-center gap-3 text-sm font-bold cursor-pointer" style={{ display: 'flex' }}>
+                        <input type="checkbox" className="h-4 w-4 accent-black" checked={data.review_requests_enabled} onChange={e => setData('review_requests_enabled', e.target.checked)} />
+                        <span>Ask for reviews automatically</span>
+                    </label>
+                    <div>
+                        <label htmlFor="f-review-url" className="form-field__label">Google review link</label>
+                        <input id="f-review-url"
+                            type="url"
+                            className="form-input"
+                            placeholder="https://g.page/r/..."
+                            value={data.review_url}
+                            onChange={e => setData('review_url', e.target.value)}
+                        />
+                        <p className="text-xs text-soft mt-2 ml-1 font-bold">In your Google Business Profile, choose “Ask for reviews” and copy the link. No link yet? Leave this for now: it’s on the Edit page too.</p>
+                        <InputError className="mt-2" message={errors.review_url} />
+                    </div>
+                </div>
+            )
+        },
+    ].filter(Boolean);
 
     return (
         <PageShell
