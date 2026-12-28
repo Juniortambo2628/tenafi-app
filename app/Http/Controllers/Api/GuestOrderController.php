@@ -8,6 +8,7 @@ use App\Http\Resources\PropertyResource;
 use App\Models\Amenity;
 use App\Models\Order;
 use App\Models\Property;
+use App\Services\ExtrasPaymentService;
 use Illuminate\Http\Request;
 
 class GuestOrderController extends Controller
@@ -32,16 +33,14 @@ class GuestOrderController extends Controller
         return response()->json([
             'property' => new PropertyResource($property),
             'amenities' => AmenityResource::collection($property->amenities()->where('is_active', true)->get()),
-            'orders' => $user->guestRecords()
+            'orders' => Order::whereIn('guest_id', $user->guestRecords()->pluck('id'))
                 ->where('property_id', $propertyId)
-                ->first()
-                ?->orders()
                 ->latest()
                 ->get(),
         ]);
     }
 
-    public function store(Request $request)
+    public function store(Request $request, ExtrasPaymentService $payments)
     {
         $user = $request->user();
 
@@ -53,25 +52,10 @@ class GuestOrderController extends Controller
             'amenity_id' => 'required|exists:amenities,id',
         ]);
 
-        $amenity = Amenity::findOrFail($validated['amenity_id']);
-        $guestRecord = $user->guestRecords()
-            ->where('property_id', $amenity->property_id)
-            ->first();
-
-        if (! $guestRecord) {
-            abort(403, 'You are not a guest at this property.');
-        }
-
-        $order = Order::create([
-            'property_id' => $amenity->property_id,
-            'guest_id' => $guestRecord->id,
-            'amenity_id' => $amenity->id,
-            'status' => 'pending',
-            'total' => $amenity->price,
-        ]);
+        ['order' => $order, 'message' => $message] = $payments->place($user, Amenity::findOrFail($validated['amenity_id']));
 
         return response()->json([
-            'message' => 'Order placed successfully.',
+            'message' => $message,
             'order' => $order->load('amenity'),
         ], 201);
     }

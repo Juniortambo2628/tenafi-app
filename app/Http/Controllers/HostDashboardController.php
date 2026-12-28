@@ -42,7 +42,7 @@ class HostDashboardController extends Controller
         $avgOccupancy = $occupancy->occupancy($properties->pluck('id')->all());
 
         $totalOrders = Order::forHost($user)->count();
-        $totalRevenue = Order::forHost($user)->where('status', 'completed')->sum('total');
+        $totalRevenue = Order::forHost($user)->earned()->sum('total');
         $activeCampaigns = Campaign::where('user_id', $user->id)->where('status', 'Active')->count();
 
         // Guest trend (compare this week vs last week)
@@ -125,7 +125,7 @@ class HostDashboardController extends Controller
                 'name' => $date->format('M d'),
                 'revenue' => (float) Order::forHost($user)
                     ->whereDate('created_at', $date)
-                    ->where('status', 'completed')
+                    ->earned()
                     ->sum('total'),
             ];
         }

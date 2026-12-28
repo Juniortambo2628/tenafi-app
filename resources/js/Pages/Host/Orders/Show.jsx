@@ -5,6 +5,7 @@ import PageShell from '@/Layouts/PageShell';
 import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import Facts, { TitledCard } from '@/Components/Dashboard/Facts';
 import { ArrowLeft, Check, MapPin, ShoppingBag, User, X } from 'lucide-react';
+import { PAYMENT } from './payment';
 
 export default function OrderShow({ order }) {
     const [view, setView] = useState('order');
@@ -42,6 +43,8 @@ export default function OrderShow({ order }) {
                 <Facts items={{
                     order: [
                         ['Total', `KES ${Number(order.total || 0).toLocaleString('en-KE')}`],
+                        ['Payment', PAYMENT[order.payment_status] || order.payment_status],
+                        ...(order.mpesa_receipt ? [['M-Pesa receipt', order.mpesa_receipt]] : []),
                         ['Updated', new Date(order.updated_at).toLocaleString()],
                     ],
                     guest: [['Name', guest], ['Email', order.guest?.email]],

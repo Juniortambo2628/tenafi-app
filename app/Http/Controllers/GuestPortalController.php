@@ -22,7 +22,8 @@ class GuestPortalController extends Controller
     {
         $user = $request->user();
         $allowed = array_values(array_unique(array_map('intval', match (true) {
-            $user->isGuest() => $user->guestRecords()->pluck('property_id')->all(),
+            // The latest stay opens first, also before they have been on its WiFi.
+            $user->isGuest() => $user->guestRecords()->orderByRaw('COALESCE(last_connected, created_at) DESC')->latest('id')->pluck('property_id')->all(),
             $user->isStaff() => $user->staffProperties()->pluck('properties.id')->all(),
             default => $user->propertyIds(),
         })));
@@ -66,13 +67,18 @@ class GuestPortalController extends Controller
                 'icon' => $a->description ? strtolower(explode(' ', $a->description)[0]) : 'star',
             ]),
             'guidebook_link' => route('guest.guidebook', ['p' => $property->id]),
+            // Their other stays, to switch between.
+            'stays' => $user->isGuest()
+                ? Property::whereIn('id', $user->guestRecords()->pluck('property_id'))->whereKeyNot($property->id)->orderBy('name')->get(['id', 'name'])
+                : [],
             'orders' => $user?->isGuest()
                 ? Order::with('amenity:id,name')
                     ->whereIn('guest_id', $user->guestRecords()->pluck('id'))
                     ->where('property_id', $property->id)
-                    ->latest()->take(5)->get(['id', 'amenity_id', 'total', 'status', 'payment_status', 'created_at'])
+                    ->latest()->take(5)->get(['id', 'amenity_id', 'total', 'status', 'payment_status', 'mpesa_receipt', 'created_at'])
+                    ->map(fn (Order $o) => [...$o->only(['id', 'amenity', 'total', 'status', 'payment_status', 'created_at']), 'can_retry' => $o->canRetry()])
                 : [],
-            'guestPhone' => $user?->isGuest() ? $user->guestRecords()->where('property_id', $property->id)->value('phone') : null,
+            'guestPhone' => $user?->isGuest() ? $user->guestRecords()->where('property_id', $property->id)->latest()->value('phone') : null,
             'mpesaEnabled' => $payments->enabled(),
         ]);
     }

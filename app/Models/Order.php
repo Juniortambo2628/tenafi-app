@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Traits\BelongsToHost;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -41,6 +42,25 @@ class Order extends Model
     public function getHostPayoutAttribute(): float
     {
         return round((float) $this->total - (float) $this->platform_fee, 2);
+    }
+
+    /** Money the host has made: paid by M-Pesa, or paid at the property and fulfilled. */
+    public function scopeEarned(Builder $query): void
+    {
+        $query->where('orders.status', '!=', 'cancelled')
+            ->where(fn ($q) => $q->where('payment_status', 'paid')
+                ->orWhere(fn ($q) => $q->where('orders.status', 'fulfilled')->whereIn('payment_status', ['unpaid', 'not_required'])));
+    }
+
+    /** A failed payment the guest may try again: not when money did arrive, in the wrong amount. */
+    public function scopeRetryable(Builder $query): void
+    {
+        $query->where('orders.status', 'pending')->where('payment_status', 'failed')->whereNull('mpesa_receipt');
+    }
+
+    public function canRetry(): bool
+    {
+        return $this->status === 'pending' && $this->payment_status === 'failed' && ! $this->mpesa_receipt;
     }
 
     /**

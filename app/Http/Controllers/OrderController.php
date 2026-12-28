@@ -21,39 +21,12 @@ class OrderController extends Controller
         $user = $request->user();
 
         if ($user->isGuest()) {
-            $guest = $user->guestRecords()->latest()->first();
-
-            if (! $guest) {
-                return back()->with('error', 'No guest profile found.');
-            }
-
             $validated = $request->validate([
                 'amenity_id' => 'required|exists:amenities,id',
-                // M-Pesa number for the payment prompt (priced extras only).
-                'phone' => ['nullable', 'string', 'max:20', function ($attribute, $value, $fail) {
-                    if ($value && ! Phone::isValid(Phone::toE164($value))) {
-                        $fail('Enter your M-Pesa number, e.g. 0712 345 678.');
-                    }
-                }],
+                'phone' => $this->mpesaNumber(),
             ]);
 
-            $amenity = Amenity::findOrFail($validated['amenity_id']);
-
-            // Security: ensure amenity belongs to a property the guest can access.
-            $propertyIds = $user->guestRecords()->pluck('property_id');
-            if (! $propertyIds->contains($amenity->property_id)) {
-                abort(403, 'This amenity is not available at your property.');
-            }
-
-            $order = Order::create([
-                'guest_id' => $guest->id,
-                'property_id' => $amenity->property_id,
-                'amenity_id' => $amenity->id,
-                'status' => 'pending',
-                'total' => $amenity->price,
-            ]);
-
-            $result = $payments->checkout($order, $validated['phone'] ?? $guest->phone);
+            $result = $payments->place($user, Amenity::findOrFail($validated['amenity_id']), $validated['phone'] ?? null);
 
             return redirect()->back()->with($result['status'] === 'failed' ? 'error' : 'success', $result['message']);
         }
@@ -74,6 +47,27 @@ class OrderController extends Controller
         return redirect()->back()->with('success', 'Order created successfully.');
     }
 
+    /** A guest tries a failed payment again. */
+    public function pay(Request $request, Order $order, ExtrasPaymentService $payments)
+    {
+        abort_unless($request->user()->isGuest() && $request->user()->guestRecords()->whereKey($order->guest_id)->exists(), 404);
+        $validated = $request->validate(['phone' => $this->mpesaNumber()]);
+
+        $result = $payments->retry($order, $validated['phone'] ?? null);
+
+        return redirect()->back()->with($result['status'] === 'failed' ? 'error' : 'success', $result['message']);
+    }
+
+    /** The M-Pesa number for the payment prompt (priced extras only). */
+    private function mpesaNumber(): array
+    {
+        return ['nullable', 'string', 'max:20', function ($attribute, $value, $fail) {
+            if ($value && ! Phone::isValid(Phone::toE164($value))) {
+                $fail('Enter your M-Pesa number, e.g. 0712 345 678.');
+            }
+        }];
+    }
+
     /**
      * Display a listing of orders for the host's properties.
      */
@@ -81,8 +75,11 @@ class OrderController extends Controller
     {
         $orders = Order::forHost(Auth::user())
             ->with(['guest:id,first_name,last_name', 'property:id,name', 'amenity:id,name'])
-            ->when($request->status, function ($query, $status) {
-                $query->where('status', $status);
+            // Orders whose payment failed have their own list: there is nothing to fulfil yet.
+            ->when($request->status, fn ($query, $status) => match ($status) {
+                'failed' => $query->where('status', 'pending')->where('payment_status', 'failed'),
+                'pending' => $query->where('status', 'pending')->where('payment_status', '!=', 'failed'),
+                default => $query->where('status', $status),
             })
             ->latest()
             ->paginate(15);

@@ -16,9 +16,9 @@ class HostAlertService
 {
     public function __construct(protected Messenger $messenger) {}
 
-    public function send(Property $property, string $type, string $title, string $message): void
+    public function send(Property $property, string $type, string $title, string $message, array $data = []): void
     {
-        NotificationService::propertyAlert($property, $type, $title, $message);
+        NotificationService::propertyAlert($property, $type, $title, $message, $data);
 
         $host = $property->host;
 

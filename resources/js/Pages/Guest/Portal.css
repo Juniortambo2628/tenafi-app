@@ -137,7 +137,7 @@
 }
 
 .guest-portal-amenity-order-btn {
-    @apply px-4 py-2 bg-black text-primary text-xs font-bold rounded-xl active:scale-95 transition-all disabled:opacity-50;
+    @apply px-4 py-2 bg-black text-primary text-xs font-bold whitespace-nowrap rounded-xl active:scale-95 transition-all disabled:opacity-50;
 }
 
 .guest-portal-footer {
@@ -197,7 +197,7 @@
 }
 
 .guest-portal-order-status {
-    @apply rounded-full px-3 py-1 text-xs bg-black/5 text-black/60;
+    @apply rounded-full px-3 py-1 text-xs whitespace-nowrap bg-black/5 text-black/60;
 }
 
 .guest-portal-order-status.is-paid {

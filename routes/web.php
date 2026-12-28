@@ -313,6 +313,7 @@ Route::prefix('g')->name('guest.')->group(function () {
     Route::middleware('auth')->group(function () {
         Route::get('/welcome', [GuestPortalController::class, 'index'])->name('portal');
         Route::post('/welcome', [OrderController::class, 'store'])->name('orders.store');
+        Route::post('/orders/{order}/pay', [OrderController::class, 'pay'])->middleware('throttle:10,10')->name('orders.pay');
         Route::post('/logout', [GuestOtpController::class, 'destroy'])->name('logout');
 
         Route::get('/guide', function () {

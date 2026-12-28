@@ -26,7 +26,7 @@ class StaffDashboardController extends Controller
             ->get();
 
         $pendingOrders = Order::whereIn('property_id', $propertyIds)
-            ->where('status', 'pending')
+            ->where('status', 'pending')->where('payment_status', '!=', 'failed')
             ->with(['guest:id,first_name,last_name', 'property:id,name', 'amenity:id,name'])
             ->latest()
             ->take(10)
