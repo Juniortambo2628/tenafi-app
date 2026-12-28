@@ -116,7 +116,7 @@ class PropertyMonitorService
 
             if ($down && ! $ap->outage_alerted_at) {
                 $this->alerts->send($ap->property, 'outage_alert', 'WiFi is down',
-                    "The WiFi at {$place} ({$ap->name}) has been offline since {$ap->last_seen->format('H:i')}. Guests can't connect until it's back.");
+                    "The WiFi at {$place} ({$ap->name}) has been offline since {$ap->last_seen->timezone('Africa/Nairobi')->format('H:i')}. Guests can't connect until it's back.");
                 $ap->update(['outage_alerted_at' => now()]);
                 $outages++;
             } elseif ($ap->status === 'online' && $ap->outage_alerted_at) {

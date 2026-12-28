@@ -11,7 +11,8 @@ use Illuminate\Support\Facades\Mail;
 
 /**
  * Urgent alerts to a property's owner: on the dashboard, and on WhatsApp
- * (SMS fallback), or by email when they have no phone number. And to the
+ * (SMS fallback), or by email when they have no phone number or the
+ * message can't be sent. And to the
  * admins, on the dashboard and by email, when TenaFi itself needs a look.
  */
 class HostAlertService
@@ -24,9 +25,10 @@ class HostAlertService
 
         $host = $property->host;
 
-        if ($host?->phone_number) {
-            $this->messenger->send('whatsapp', $host->phone_number, Brand::name()." alert: {$message}");
-        } elseif ($host?->email) {
+        $sent = $host?->phone_number
+            && $this->messenger->send('whatsapp', $host->phone_number, Brand::name()." alert: {$message}")['success'];
+
+        if (! $sent && $host?->email) {
             $this->email($host->email, $title, $message);
         }
     }
