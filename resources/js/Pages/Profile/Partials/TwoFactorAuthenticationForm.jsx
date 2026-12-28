@@ -11,6 +11,7 @@ import './TwoFactorAuthenticationForm.css';
 export default function TwoFactorAuthenticationForm({
     className = '',
     enabled = false,
+    required = false,
     secret = null,
     qrCodeUrl = null,
     recoveryCodes = null,
@@ -85,12 +86,16 @@ export default function TwoFactorAuthenticationForm({
             </header>
 
             <div className="twofa-content">
-                <SwitchField
-                    label={enabled ? 'On' : 'Off'}
-                    description={enabled ? 'Your account asks for a code when you sign in.' : 'Turn it on to make your account safer.'}
-                    checked={enabled}
-                    onChange={() => { if (!processing) toggle2FA(); }}
-                />
+                {required && enabled ? (
+                    <p className="card-head__text">It’s on. Admins need it, so it can’t be turned off.</p>
+                ) : (
+                    <SwitchField
+                        label={enabled ? 'On' : 'Off'}
+                        description={enabled ? 'Your account asks for a code when you sign in.' : required ? 'Admins need it. Turn it on to carry on.' : 'Turn it on to make your account safer.'}
+                        checked={enabled}
+                        onChange={() => { if (!processing) toggle2FA(); }}
+                    />
+                )}
 
                 {showConfirm && secret && (
                     <motion.div

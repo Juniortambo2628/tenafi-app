@@ -145,6 +145,22 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return $this->role === 'admin';
     }
 
+    /** Two-factor sign-in is set up and a code has proved it. */
+    public function hasTwoFactor(): bool
+    {
+        return $this->two_factor_enabled && $this->two_factor_confirmed_at !== null;
+    }
+
+    public function turnOffTwoFactor(): void
+    {
+        $this->update([
+            'two_factor_enabled' => false,
+            'two_factor_secret' => null,
+            'two_factor_recovery_codes' => null,
+            'two_factor_confirmed_at' => null,
+        ]);
+    }
+
     /** The only admin there is: they can't be removed or given another role. */
     public function isLastAdmin(): bool
     {

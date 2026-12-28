@@ -1,13 +1,13 @@
 import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
-import { useForm, router } from '@inertiajs/react';
+import { Link, useForm, router } from '@inertiajs/react';
 import PageShell from '@/Layouts/PageShell';
-import Facts, { TitledCard } from '@/Components/Dashboard/Facts';
+import Facts, { Rows, TitledCard } from '@/Components/Dashboard/Facts';
 import StatusBadge from '@/Components/Dashboard/StatusBadge';
 import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 const EmailPreview = lazy(() => import('@/Components/Admin/EmailPreview'));
 import GlassModal from '@/Components/GlassModal';
 import { FormField, TextInput, Select, SwitchField } from '@/Components/Forms/FormPrimitives';
-import { Eye, FileText, Globe, Mail, Palette, Save, Send, Settings, Shield, ToggleRight, UserPlus } from 'lucide-react';
+import { Eye, FileText, Globe, Mail, Palette, Save, Send, Settings, Shield, ShieldCheck, ToggleRight, UserPlus } from 'lucide-react';
 import { notify } from '@/Components/Toast';
 import { safeRoute } from '@/lib/route';
 import { useConfirm } from '@/hooks/useConfirm';
@@ -114,6 +114,7 @@ const VIEWS = [
     { id: 'public', label: 'Public pages', icon: <Globe size={16} /> },
     { id: 'features', label: 'Features', icon: <ToggleRight size={16} /> },
     { id: 'billing', label: 'Billing', icon: <Shield size={16} /> },
+    { id: 'admins', label: 'Admin sign-in', icon: <ShieldCheck size={16} /> },
     { id: 'logos', label: 'Logos and colours', icon: <Palette size={16} /> },
     { id: 'templates', label: 'Email templates', icon: <Mail size={16} /> },
     { id: 'test', label: 'Preview and test', icon: <Send size={16} /> },
@@ -149,7 +150,7 @@ const SWITCHES = {
     ],
 };
 
-export default function Index({ settings, logos = [], billing }) {
+export default function Index({ settings, logos = [], billing, adminTwoFactor }) {
     const { confirm, ConfirmDialogEl } = useConfirm();
     const [activeTab, setActiveTab] = useState('general');
     const [autoSaveStatus, setAutoSaveStatus] = useState('idle');
@@ -282,6 +283,14 @@ export default function Index({ settings, logos = [], billing }) {
         if (ok) router.post(route('admin.settings.billing'), { on: !billing.on, without_plan: billing.without_plan }, { preserveScroll: true });
     };
 
+    const without = adminTwoFactor.admins.filter((admin) => !admin.on).length;
+    const switchAdminTwoFactor = async () => {
+        const ok = await confirm(adminTwoFactor.on
+            ? { title: 'Stop Requiring It?', message: 'Admins can turn two-factor sign-in off again. Anyone who has it keeps it.', confirmLabel: 'Stop Requiring It', variant: 'warning' }
+            : { title: 'Require Two-Factor Sign-in?', message: without ? `${without} ${without === 1 ? 'admin hasn’t' : 'admins haven’t'} set it up. They can’t use the dashboard until they do, starting now. Tell them first, and that they need an authenticator app.` : 'Every admin already has it. From now on it can’t be turned off, and a new admin sets it up before anything else.', confirmLabel: 'Require It', variant: 'warning' });
+        if (ok) router.post(route('admin.settings.admin-two-factor'), { on: !adminTwoFactor.on }, { preserveScroll: true });
+    };
+
     const activeTemplateConfig = EMAIL_TEMPLATES.find(t => t.id === selectedTemplate);
 
     return (
@@ -298,6 +307,8 @@ export default function Index({ settings, logos = [], billing }) {
                     ? { label: 'Send test', icon: Send, onClick: sendTestEmail, variant: 'primary' }
                     : activeTab === 'billing'
                     ? { label: billing.on ? 'Turn billing off' : 'Turn billing on', icon: Shield, disabled: !billing.on && Boolean(billing.blocked), onClick: switchBilling, variant: 'primary' }
+                    : activeTab === 'admins'
+                    ? { label: adminTwoFactor.on ? 'Stop requiring it' : 'Require two-factor', icon: ShieldCheck, disabled: !adminTwoFactor.on && !adminTwoFactor.ready, onClick: switchAdminTwoFactor, variant: 'primary' }
                     : { label: processing ? 'Saving...' : 'Save settings', icon: Save, disabled: processing, onClick: handleSave, variant: 'primary' },
             ]}
         >
@@ -374,6 +385,23 @@ export default function Index({ settings, logos = [], billing }) {
                         !billing.on && ['Practice payments, cleared when billing starts', billing.practice],
                     ].filter(Boolean)} />
                     {!billing.on && <p className="settings-page__hint">{billing.blocked || 'Saving payment keys never turns this on. Only “Turn billing on” does.'}</p>}
+                </TitledCard>
+            )}
+
+            {activeTab === 'admins' && (
+                <TitledCard
+                    title="Two-factor sign-in for admins"
+                    text={adminTwoFactor.on ? 'Every admin needs a code from their phone as well as their password.' : 'Each admin chooses whether to use it.'}
+                    end={<StatusBadge status={adminTwoFactor.on ? 'Required' : 'Optional'} tone={adminTwoFactor.on ? 'success' : 'warning'} />}
+                >
+                    <Rows rows={adminTwoFactor.admins.map((admin) => ({ id: admin.id, title: admin.name, sub: admin.email, end: <StatusBadge status={admin.on ? 'Set up' : 'Not set up'} tone={admin.on ? 'success' : 'warning'} /> }))} />
+                    {!adminTwoFactor.on && (
+                        <p className="settings-page__hint">
+                            {adminTwoFactor.ready
+                                ? 'Once required, an admin without it can only open the page that sets it up.'
+                                : <>Set it up on <Link href={route('profile.edit', { view: 'two-factor' })} className="underline">your own account</Link> first, so you can’t shut yourself out.</>}
+                        </p>
+                    )}
                 </TitledCard>
             )}
 

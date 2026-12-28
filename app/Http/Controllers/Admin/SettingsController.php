@@ -13,11 +13,12 @@ use Inertia\Inertia;
 
 class SettingsController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         return Inertia::render('Admin/Settings/Index', [
             'settings' => Setting::all()->groupBy('group'),
             'billing' => app(BillingSwitch::class)->state(),
+            'adminTwoFactor' => AdminTwoFactorController::state($request->user()),
             'logos' => collect(Brand::LOGOS)->map(fn ($logo, $key) => [
                 'key' => $key,
                 'label' => $logo[0],

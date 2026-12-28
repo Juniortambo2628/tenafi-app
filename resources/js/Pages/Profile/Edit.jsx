@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { usePage } from '@inertiajs/react';
 import { Fingerprint, KeyRound, ShieldCheck, Trash2, User } from 'lucide-react';
 import PageShell from '@/Layouts/PageShell';
 import DeleteUserForm from './Partials/DeleteUserForm';
@@ -21,6 +22,7 @@ export default function Edit({
     mustVerifyEmail,
     status,
     twoFactorEnabled,
+    twoFactorRequired,
     twoFactorSecret,
     twoFactorQrCodeUrl,
     twoFactorRecoveryCodes,
@@ -30,7 +32,9 @@ export default function Edit({
     passkeys = [],
     closing,
 }) {
-    const [view, setView] = useState('details');
+    // A link may open one part: /profile?view=two-factor.
+    const asked = new URLSearchParams(usePage().url.split('?')[1]).get('view');
+    const [view, setView] = useState(VIEWS.some(({ id }) => id === asked) ? asked : 'details');
 
     return (
         <PageShell
@@ -51,6 +55,7 @@ export default function Edit({
                 {view === 'two-factor' && (
                     <TwoFactorAuthenticationForm
                         enabled={twoFactorEnabled}
+                        required={twoFactorRequired}
                         secret={twoFactorSecret}
                         qrCodeUrl={twoFactorQrCodeUrl}
                         recoveryCodes={twoFactorRecoveryCodes}

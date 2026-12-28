@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\AccountOwnerOnly;
 use App\Http\Middleware\AdminOnly;
+use App\Http\Middleware\AdminTwoFactor;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\HostOnly;
 use App\Http\Middleware\MaintenanceMode;
@@ -33,6 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             MaintenanceMode::class,
             HandleInertiaRequests::class,
+            AdminTwoFactor::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
 

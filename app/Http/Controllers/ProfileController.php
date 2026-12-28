@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Middleware\AdminTwoFactor;
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Services\Accounts\AccountCloser;
 use App\Support\Brand;
@@ -25,7 +26,7 @@ class ProfileController extends Controller
     {
         $user = $request->user();
 
-        $twoFactorOn = $user->two_factor_enabled && $user->two_factor_confirmed_at;
+        $twoFactorOn = $user->hasTwoFactor();
         $twoFactorSecret = null;
         $twoFactorQrCodeUrl = null;
 
@@ -43,7 +44,8 @@ class ProfileController extends Controller
         return Inertia::render('Profile/Edit', [
             'mustVerifyEmail' => $user instanceof MustVerifyEmail,
             'status' => session('status'),
-            'twoFactorEnabled' => (bool) $twoFactorOn,
+            'twoFactorEnabled' => $twoFactorOn,
+            'twoFactorRequired' => AdminTwoFactor::requiredFor($user),
             'twoFactorConfirmed' => (bool) $user->two_factor_confirmed_at,
             'twoFactorSecret' => $twoFactorSecret,
             'twoFactorQrCodeUrl' => $twoFactorQrCodeUrl,
@@ -102,12 +104,11 @@ class ProfileController extends Controller
     {
         $user = $request->user();
 
-        $user->update([
-            'two_factor_enabled' => false,
-            'two_factor_secret' => null,
-            'two_factor_recovery_codes' => null,
-            'two_factor_confirmed_at' => null,
-        ]);
+        if (AdminTwoFactor::requiredFor($user)) {
+            return back()->withErrors(['two_factor' => 'Admins need two-factor sign-in, so it stays on.']);
+        }
+
+        $user->turnOffTwoFactor();
 
         return redirect()->route('profile.edit')->with('status', 'Two-Factor Authentication has been disabled.');
     }
