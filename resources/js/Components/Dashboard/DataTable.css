@@ -36,6 +36,24 @@
     @apply px-5 py-3;
 }
 
+/* On a phone or a small laptop the other columns sit closer, and a long name takes a second line. */
+@container (max-width: 51.99rem) {
+    .data-table th {
+        --cell-saved: 1.25rem;
+        --select-width: 3.5rem;
+    }
+
+    .data-table th:not(:first-child),
+    .data-table td:not(:first-child) {
+        padding-inline: 0.375rem;
+    }
+
+    .data-table__line:not(.data-table__line--sub) {
+        @apply line-clamp-2 break-words;
+        white-space: normal;
+    }
+}
+
 /* The first column names the row: it gets the room, all of it on a narrow card. */
 @container (min-width: 36rem) {
     .data-table th:first-child {

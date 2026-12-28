@@ -1,9 +1,8 @@
 import React from 'react';
 import { usePage } from '@inertiajs/react';
 import { Check } from 'lucide-react';
-import { getContent, getMedia, extractItems, sanitizeHtml, stripHtml, getText, isTruthy, textLines, getUpload } from '@/lib/cms';
+import { getContent, getMedia, extractItems, sanitizeHtml, stripHtml, getText, textLines, getUpload } from '@/lib/cms';
 import { usePublic } from '@/Components/Public/PublicContext';
-import TrialSlots from '@/Components/Public/TrialSlots';
 import Mockup from '@/Components/Public/Mockup';
 import EditablePicture from '@/Components/Public/EditablePicture';
 import CallbackForm from './CallbackForm';
@@ -97,7 +96,6 @@ export default function Hero({ section }) {
     const priceLine = freeLine || stripHtml(getContent(section, 'price_line', ''));
     const priceLink = stripHtml(getContent(section, 'price_link', ''));
     const ticks = textLines(getContent(section, 'ticks', ''), site);
-    const showSlots = isTruthy(getContent(section, 'show_slots', '0'));
     const drawn = getText(section, 'visual', 'image') === 'splash';
     // "dark": the dark hero card (events page).
     const dark = getText(section, 'style', '') === 'dark';
@@ -143,7 +141,6 @@ export default function Hero({ section }) {
                                     {ticks.map((t, i) => <li key={i}><Check size={16} aria-hidden="true" />{t.text}</li>)}
                                 </ul>
                             )}
-                            {showSlots && <TrialSlots className="hero-slots" />}
                         </div>
                         <div className="hero-image-col">
                             <EditablePicture section={section} slot={drawn ? 'visual_shot' : 'main_image'}>

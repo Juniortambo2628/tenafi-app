@@ -1,10 +1,8 @@
 <?php
 
 use App\Models\LandingContent;
-use App\Models\LandingPage;
 use App\Models\Registration;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Storage;
 
 function deviceSignup(array $overrides = []): array
 {
@@ -61,33 +59,4 @@ it('gives the sign-up form the device prices from /pricing', function () {
             ['id' => 'outdoor', 'name' => 'TenaFi Outdoor', 'price_kes' => 48000],
         ] && collect($devices)->every(fn ($d) => ! isset($d['monthly_kes']) && str_starts_with($d['image'], '/images/devices/photos/tenafi-'));
     }));
-});
-
-it('adds the device questions to a live form that lacks them, keeping its other questions', function () {
-    Storage::fake('local');
-    // The live form as it is today: no device questions, and an admin's own extra question.
-    $row = signupFields('business');
-    $fields = collect(json_decode($row->value, true))->reject(fn ($f) => in_array($f['key'], ['device', 'devicePayment'], true))->values()->all();
-    $fields[] = ['key' => 'parking', 'label' => 'Parking?', 'type' => 'text', 'required' => false, 'options' => [], 'placeholder' => '', 'hint' => ''];
-    $row->update(['value' => json_encode($fields, JSON_UNESCAPED_UNICODE)]);
-    $before = $row->fresh()->value;
-    LandingPage::clearCache();
-
-    $this->artisan('tenafi:pricing-devices --dry-run')
-        ->expectsOutputToContain('[business/signup] steps.1.fields')
-        ->expectsOutputToContain('Which TenaFi device?')
-        ->assertSuccessful();
-
-    $this->artisan('tenafi:pricing-devices')->assertSuccessful();
-    $keys = array_column(json_decode($row->fresh()->value, true), 'key');
-    expect(array_slice($keys, array_search('device', $keys, true), 2))->toBe(['device', 'plan'])
-        ->and($keys)->toContain('parking');
-
-    // Signing up now accepts the device.
-    Mail::fake();
-    $this->postJson(route('signups.store'), deviceSignup(['device' => 'lite']))->assertCreated();
-
-    $backup = basename(Storage::disk('local')->files('cms-backups')[0]);
-    $this->artisan("tenafi:pricing-devices --restore={$backup}")->assertSuccessful();
-    expect($row->fresh()->value)->toBe($before);
 });

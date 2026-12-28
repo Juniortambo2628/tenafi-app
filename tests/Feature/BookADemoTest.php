@@ -2,6 +2,7 @@
 
 use App\Models\LandingContent;
 use App\Models\LandingPage;
+use App\Models\LandingSection;
 use App\Models\Registration;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
@@ -17,7 +18,8 @@ function liveTrialCopy(): void
 {
     $set = fn (string $slug, string $section, string $key, string $value) => demoContent($slug, $section, $key)?->update(['value' => $value]);
     $set('home', 'hero', 'cta_primary', 'Book my free trial');
-    $set('home', 'hero', 'show_slots', '1');
+    // The counter's switch, as the live pages still have it.
+    LandingSection::where('section_key', 'hero')->whereHas('page', fn ($q) => $q->where('slug', 'home'))->first()->contents()->create(['content_key' => 'show_slots', 'value' => '1', 'type' => 'text']);
     $set('home', 'cta_banner__founding', 'title', 'Try TenaFi free for the whole of December.');
     $set('home', 'faq', 'items.4.question', 'What happens after the free trial?');
     $set('hosts', 'pricing', 'footnote', 'Free trial: installs from 16 November, and the rest of November and all of December are free. Then month to month; cancel with 30 days’ notice. Glen’s own sentence.');

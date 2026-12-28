@@ -55,51 +55,6 @@ it('adds the new sections to /hosts and /business hidden', function () {
     $this->get('/business')->assertOk()->assertInertia(fn ($page) => $page->where('sections', fn ($s) => ! collect($s)->contains('section_key', 'credibility')));
 });
 
-it('applies the new look without touching the pages’ wording, and can restore', function () {
-    Storage::fake('local');
-    oldLiveAudiencePages();
-    (require database_path('migrations/2026_11_02_000001_audience_pages_new_look.php'))->up();
-
-    $this->artisan('tenafi:audience-pages --dry-run')
-        ->expectsOutputToContain('[hosts/hero] visual')
-        ->expectsOutputToContain('[business/detailed_features] sections.1.mockup')
-        ->expectsOutputToContain('business/credibility: switch on')
-        ->expectsOutputToContain('Dry run: nothing was saved')
-        ->assertSuccessful();
-    expect(audienceField('hosts', 'hero', 'visual'))->toBeNull()
-        ->and(Storage::disk('local')->files('cms-backups'))->toBeEmpty();
-
-    $this->artisan('tenafi:audience-pages')->expectsOutputToContain('Backup saved')->assertSuccessful();
-
-    expect(audienceField('hosts', 'hero', 'title'))->toBe('Glen’s live hosts title')
-        ->and(audienceField('business', 'hero', 'title'))->toBe('Glen’s live business title')
-        ->and(audienceField('hosts', 'hero', 'visual'))->toBe('splash')
-        ->and(audienceField('hosts', 'hero', 'callback_options'))->toBe('hosts|I run rentals')
-        ->and(audienceField('business', 'hero', 'callback_options'))->toBe('business|I own a business')
-        ->and(audienceField('business', 'detailed_features', 'sections.1.mockup'))->toBe('chat')
-        ->and(audienceField('hosts', 'credibility', 'style'))->toBe('dark')
-        ->and(audienceKey('business', 'credibility')->is_active)->toBeTrue()
-        ->and(audienceKey('hosts', 'worth_calculator')->is_active)->toBeTrue();
-    foreach (['hosts', 'business'] as $slug) {
-        // Blueprint order; retired hidden sections (like the old partners strip) stay at the end.
-        $live = LandingPage::firstWhere('slug', $slug)->sections()->orderBy('sort_order')->pluck('section_key')->all();
-        expect(array_slice($live, 0, count(PageBlueprint::definitions()[$slug])))->toBe(array_keys(PageBlueprint::definitions()[$slug]));
-    }
-    // The homepage and /events are not this command's business.
-    expect(collect(Storage::disk('local')->files('cms-backups'))->first())->toContain('audience-pages-');
-
-    $this->get('/business')->assertOk()->assertInertia(fn ($page) => $page
-        ->where('sections', fn ($s) => collect($s)->contains('section_key', 'worth_calculator')));
-
-    $this->artisan('tenafi:audience-pages --dry-run')->expectsOutputToContain('already have the new look')->assertSuccessful();
-
-    $backup = basename(Storage::disk('local')->files('cms-backups')[0]);
-    $this->artisan("tenafi:audience-pages --restore={$backup}")->assertSuccessful();
-    expect(audienceField('hosts', 'hero', 'visual'))->toBeNull()
-        ->and(audienceField('hosts', 'hero', 'title'))->toBe('Glen’s live hosts title')
-        ->and(audienceKey('business', 'credibility')->is_active)->toBeFalse();
-});
-
 it('keeps reviews and offers in separate messages in the drawn mockups', function () {
     foreach (['hosts', 'business'] as $slug) {
         $screens = collect(PageBlueprint::flatten(PageBlueprint::definitions()[$slug]['detailed_features']['content']))

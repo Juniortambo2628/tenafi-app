@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Support\TrialSlots;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -117,12 +116,5 @@ class Registration extends Model
             $this->status === 'inactive' => 'closed',
             default => 'waiting',
         };
-    }
-
-    protected static function booted(): void
-    {
-        // Every sign-up is a trial booking; the public slot counter must see it straight away.
-        static::saved(fn () => TrialSlots::forget());
-        static::deleted(fn () => TrialSlots::forget());
     }
 }

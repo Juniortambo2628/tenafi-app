@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use App\Services\Billing\BillingSwitch;
 use App\Support\Brand;
-use App\Support\TrialSlots;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\ValidationException;
@@ -52,17 +51,12 @@ class SettingsController extends Controller
             'waitlist_confirmation_subject' => 'sometimes|nullable|string|max:255',
             'waitlist_confirmation_heading' => 'sometimes|nullable|string|max:255',
             'waitlist_confirmation_body' => 'sometimes|nullable|string|max:5000',
-            'waitlist_welcome_subject' => 'sometimes|nullable|string|max:255',
-            'waitlist_welcome_heading' => 'sometimes|nullable|string|max:255',
-            'waitlist_welcome_body' => 'sometimes|nullable|string|max:5000',
             'contact_enquiry_heading' => 'sometimes|nullable|string|max:255',
             'contact_enquiry_body' => 'sometimes|nullable|string|max:5000',
             'signup_alert_emails' => 'sometimes|nullable|string|max:500',
             'signup_alert_webhook_url' => 'sometimes|nullable|url|max:500',
-            'trial_slots_total' => 'sometimes|nullable|integer|min:0|max:10000',
             // KES per US dollar, for every "(about $X)" on the pricing (default 129).
             'kes_per_usd' => 'sometimes|required|numeric|min:1|max:100000',
-            'trial_slots_since' => 'sometimes|nullable|date',
             'callbacks_enabled' => 'sometimes|in:0,1',
             'demo_enabled' => 'sometimes|in:0,1',
             'v2_pages_enabled' => 'sometimes|in:0,1',
@@ -91,7 +85,6 @@ class SettingsController extends Controller
             'receipt_email_heading', 'receipt_email_body',
             'forgot_password_email_heading', 'forgot_password_email_body',
             'waitlist_confirmation_subject', 'waitlist_confirmation_heading', 'waitlist_confirmation_body',
-            'waitlist_welcome_subject', 'waitlist_welcome_heading', 'waitlist_welcome_body',
             'contact_enquiry_heading', 'contact_enquiry_body',
         ];
 
@@ -132,7 +125,6 @@ class SettingsController extends Controller
         }
 
         Cache::forget('app_settings');
-        TrialSlots::forget();
 
         return back()->with('success', 'Settings updated successfully.');
     }

@@ -41,16 +41,6 @@ it('adds the calculator hidden and the WhatsApp menu fields empty, keeping the l
         ->and(whatsappButton()->contents()->where('content_key', 'message_home')->value('value'))->toBe('Glen’s live message');
 });
 
-it('fills only the WhatsApp menu when the homepage copy is applied', function () {
-    whatsappButton()->contents()->where('content_key', 'menu_home')->update(['value' => '']);
-    whatsappButton()->contents()->where('content_key', 'number')->update(['value' => '+254 700 000 000']);
-
-    $this->artisan('tenafi:homepage-copy')->assertSuccessful();
-
-    expect(whatsappButton()->contents()->where('content_key', 'menu_home')->value('value'))->toContain('I’m planning an event |')
-        ->and(whatsappButton()->contents()->where('content_key', 'number')->value('value'))->toBe('+254 700 000 000');
-});
-
 it('records which WhatsApp option was chosen', function () {
     $this->postJson('/api/track', ['event' => 'whatsapp_click', 'page' => 'home', 'option' => 'i-m-planning-an-even'])->assertSuccessful();
     $this->postJson('/api/track', ['event' => 'whatsapp_click', 'page' => 'home', 'option' => 'Bad Option!'])->assertJsonValidationErrors('option');

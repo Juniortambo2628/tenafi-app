@@ -49,7 +49,13 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    {{-- People can pinch to zoom. iPhones and iPads always allow it, and there maximum-scale only stops the page jumping when a field is tapped. --}}
+    <script>
+        if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+            document.querySelector('meta[name=viewport]').content += ', maximum-scale=1';
+        }
+    </script>
     <meta name="robots" content="noindex">
     <meta name="theme-color" content="{{ $design['accent'] }}">
     {{-- Browsers that recolour pages themselves (Safari's Adaptive Dark Mode, Chrome's Auto Dark Mode) show this page's own colours. 'only light' keeps native controls as they have always drawn, which the dark templates rely on (.sp--dark select option). --}}

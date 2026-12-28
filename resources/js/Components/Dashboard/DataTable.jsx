@@ -35,7 +35,7 @@ const cellOf = (column, row) => (column.cell
 /** A status column fits its longest badge: about half a rem a letter, and the badge's own edges. */
 const statusWidth = (column, rows) => {
     const longest = Math.max(0, ...rows.map((row) => String(textOf(cellText(column, row)) ?? '').length));
-    return `${Math.min(10.5, Math.max(8.5, 4 + longest * 0.48))}rem`;
+    return `calc(${Math.min(10.5, Math.max(8.5, 4 + longest * 0.48))}rem - var(--cell-saved, 0rem))`;
 };
 
 /** How a column sorts: words from A, numbers from the highest, dates from the newest. */
@@ -189,7 +189,7 @@ export default function DataTable({
         ...(ticks ? [{
             id: 'select',
             label: 'Select',
-            width: '4.5rem',
+            width: 'var(--select-width, 4.5rem)',
             phone: true,
             detail: () => null,
             render: (row) => (

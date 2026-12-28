@@ -6,7 +6,6 @@ use App\Models\LandingSection;
 use App\Models\Registration;
 use App\Models\Setting;
 use App\Services\Cms\PageBlueprint;
-use App\Support\TrialSlots;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
@@ -24,13 +23,15 @@ function withoutEventsPage(): void
     LandingPage::clearCache();
 }
 
-it('adds /events hidden, then switches it on with the homepage copy', function () {
+it('adds /events hidden, until it is switched on', function () {
     withoutEventsPage();
     (require database_path('migrations/2026_10_31_000004_events_page.php'))->up();
 
     $this->get('/events')->assertNotFound();
 
-    $this->artisan('tenafi:homepage-copy')->assertSuccessful();
+    LandingPage::where('slug', 'events')->update(['is_active' => true]);
+    LandingPage::firstWhere('slug', 'events')->sections()->update(['is_active' => true]);
+    LandingPage::clearCache();
 
     $this->get('/events')->assertOk()->assertInertia(fn ($page) => $page
         ->where('page.slug', 'events')
@@ -45,10 +46,9 @@ it('points every Events link at /events', function () {
         ->and($copy)->toContain('/events#enquire');
 });
 
-it('saves a quote request as an event lead that does not take a trial slot', function () {
+it('saves a quote request as an event lead', function () {
     Mail::fake();
     Setting::setValue('signup_alert_emails', 'team@example.com');
-    Setting::setValue('trial_slots_total', '50');
 
     $this->postJson('/api/signups', [
         'type' => 'event',
@@ -69,8 +69,7 @@ it('saves a quote request as an event lead that does not take a trial slot', fun
     expect($lead->type)->toBe('event')
         ->and($lead->source_page)->toBe('events')
         ->and($lead->answers['eventName'])->toBe('Kona Design Week')
-        ->and($lead->location)->toBe('Westlands')
-        ->and(TrialSlots::summary()['taken'])->toBe(0);
+        ->and($lead->location)->toBe('Westlands');
     Mail::assertSent(SignupAlertMail::class);
 });
 

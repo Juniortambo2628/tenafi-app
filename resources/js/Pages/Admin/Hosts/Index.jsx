@@ -58,7 +58,7 @@ export default function Index({ hosts, stats, filters = {}, typeCounts = {} }) {
         },
         {
             header: 'Joined',
-            meta: { width: '7rem' },
+            meta: { width: '5.75rem' },
             accessorKey: 'created_at',
             cell: info => new Date(info.getValue()).toLocaleDateString()
         }

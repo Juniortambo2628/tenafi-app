@@ -2,10 +2,9 @@ import React from 'react';
 import { usePage } from '@inertiajs/react';
 import { ArrowRight, Check } from 'lucide-react';
 import { SectionWrapper } from './layouts';
-import { getContent, getText, extractItems, stripHtml, isTruthy, textLines } from '@/lib/cms';
+import { getContent, getText, extractItems, stripHtml, textLines } from '@/lib/cms';
 import { usePublic } from '@/Components/Public/PublicContext';
 import CtaLink from '@/Components/Public/CtaLink';
-import TrialSlots from '@/Components/Public/TrialSlots';
 import './CtaBanner.css';
 import { useDeviceLine } from './Hero';
 import { PricingSteps } from '@/Components/Public/PlanOffer';
@@ -80,7 +79,6 @@ export default function CtaBanner({ section }) {
                             {ticks.map((t, i) => <li key={i}><Check size={16} aria-hidden="true" />{t.text}</li>)}
                         </ul>
                     )}
-                    {isTruthy(getContent(section, 'show_slots', '0')) && <TrialSlots className="cta-trial__slots" />}
                     {priced.length > 0 && (
                         <div className="cta-trial__pricing" id={stripHtml(getContent(section, 'pricing_anchor', '')) || undefined}>
                             <b>{stripHtml(getContent(section, 'pricing_title', 'Pricing'))}</b>
