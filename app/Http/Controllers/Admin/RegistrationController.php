@@ -86,6 +86,7 @@ class RegistrationController extends Controller
             'last_name' => 'sometimes|nullable|string|max:50',
             'email' => 'sometimes|nullable|email|max:100',
             'business_name' => 'sometimes|nullable|string|max:150',
+            'location' => 'sometimes|nullable|string|max:100',
         ]);
 
         $registration->update($validated);

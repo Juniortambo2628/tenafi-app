@@ -85,3 +85,14 @@ test('deleting an account closes its sign-up instead of putting it back in the q
 
     expect($signup->fresh())->user_id->toBeNull()->and($signup->fresh()->stage())->toBe('closed');
 });
+
+test('the name and place someone was never asked for can be added, and start their first property', function () {
+    $signup = ($this->signup)(['first_name' => 'Martin', 'business_name' => null, 'location' => null, 'property_type' => 'entire_place']);
+
+    $this->actingAs($this->admin)->put(route('admin.registrations.update', $signup), [
+        'first_name' => 'Martin', 'business_name' => 'Example Cottages', 'location' => 'Malindi',
+    ])->assertSessionHasNoErrors();
+    $user = app(SignupConversionService::class)->convert($signup->fresh(), [])['user'];
+
+    expect($user->properties()->sole())->name->toBe('Example Cottages')->address->toBe('Malindi');
+});
