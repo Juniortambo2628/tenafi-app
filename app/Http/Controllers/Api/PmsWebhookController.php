@@ -18,9 +18,10 @@ class PmsWebhookController extends Controller
 
     public function handle(Request $request, string $provider)
     {
-        $apiKey = config('services.pms.webhook_secret');
+        // PMS_WEBHOOK_SECRET has to be set before any booking is taken.
+        $secret = (string) config('services.pms.webhook_secret');
 
-        if ($apiKey && $request->header('X-PMS-Signature') !== $apiKey) {
+        if ($secret === '' || ! hash_equals($secret, (string) $request->header('X-PMS-Signature'))) {
             return response()->json(['message' => 'Unauthorized.'], 401);
         }
 
@@ -47,7 +48,7 @@ class PmsWebhookController extends Controller
         } catch (\Throwable $e) {
             Log::error("PMS sync failed for property {$property->id}", ['error' => $e->getMessage()]);
 
-            return response()->json(['message' => 'Sync failed.', 'error' => $e->getMessage()], 500);
+            return response()->json(['message' => 'Sync failed.'], 500);
         }
     }
 }

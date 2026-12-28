@@ -27,11 +27,12 @@ class MessagingWebhookController extends Controller
 
     public function whatsApp(Request $request, OptOutService $optOut)
     {
-        // Meta signs each delivery with the app secret.
-        if ($secret = config('services.whatsapp.app_secret')) {
-            $expected = 'sha256='.hash_hmac('sha256', $request->getContent(), $secret);
-            abort_unless(hash_equals($expected, (string) $request->header('X-Hub-Signature-256')), 403);
-        }
+        // Meta signs each delivery with the app secret (WHATSAPP_APP_SECRET).
+        $secret = (string) config('services.whatsapp.app_secret');
+        abort_unless($secret !== '' && hash_equals(
+            'sha256='.hash_hmac('sha256', $request->getContent(), $secret),
+            (string) $request->header('X-Hub-Signature-256'),
+        ), 403);
 
         foreach ($request->input('entry', []) as $entry) {
             foreach ($entry['changes'] ?? [] as $change) {
@@ -55,10 +56,15 @@ class MessagingWebhookController extends Controller
     }
 
     /**
-     * Africa's Talking incoming SMS (form post: from, text).
+     * Africa's Talking incoming SMS (form post: from, text). They don't sign
+     * their posts, so the address given to them ends with our own token
+     * (AFRICASTALKING_INBOUND_TOKEN).
      */
-    public function sms(Request $request, OptOutService $optOut)
+    public function sms(Request $request, OptOutService $optOut, ?string $token = null)
     {
+        $expected = (string) config('services.africastalking.inbound_token');
+        abort_unless($expected !== '' && hash_equals($expected, (string) $token), 403);
+
         $optOut->handle('sms', (string) $request->input('from'), (string) $request->input('text'));
 
         return response('OK');

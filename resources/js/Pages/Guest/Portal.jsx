@@ -81,11 +81,11 @@ export default function GuestPortal({ property, amenities, guidebook_link, order
                         </div>
                         <div className="guest-portal-wifi-info">
                             <p className="guest-portal-wifi-label">WiFi Access</p>
-                            <p className="guest-portal-wifi-name">{property.access_points?.[0]?.ssid || property.wifi_ssid || 'Guest WiFi'}</p>
+                            <p className="guest-portal-wifi-name">{property.wifi_name || 'Guest WiFi'}</p>
                         </div>
                         <button
                             onClick={() => {
-                                navigator.clipboard.writeText(property.access_points?.[0]?.ssid || property.wifi_ssid || 'Guest WiFi');
+                                navigator.clipboard.writeText(property.wifi_name || 'Guest WiFi');
                                 notify.success('WiFi network name copied to clipboard!');
                             }}
                             className="guest-portal-wifi-connect"
@@ -107,21 +107,20 @@ export default function GuestPortal({ property, amenities, guidebook_link, order
                         <p className="guest-portal-info-title">House Rules & Local Tips</p>
                     </a>
 
-                    <div
-                        onClick={() => {
-                            const phone = property.host?.phone_number || property.host?.email;
-                            if (phone) {
-                                window.open(`https://wa.me/${phone.replace(/[^0-9]/g, '')}`, '_blank');
-                            }
-                        }}
-                        className="guest-portal-info-card guest-portal-info-card-clickable"
-                    >
-                        <div className="guest-portal-info-icon">
-                            <Smartphone size={20} className="text-black/40" />
-                        </div>
-                        <p className="guest-portal-info-label">Support</p>
-                        <p className="guest-portal-info-title">Text Your Host Directly</p>
-                    </div>
+                    {property.host_whatsapp && (
+                        <a
+                            href={`https://wa.me/${property.host_whatsapp}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="guest-portal-info-card guest-portal-info-card-clickable"
+                        >
+                            <div className="guest-portal-info-icon">
+                                <Smartphone size={20} className="text-black/40" />
+                            </div>
+                            <p className="guest-portal-info-label">Support</p>
+                            <p className="guest-portal-info-title">Text Your Host Directly</p>
+                        </a>
+                    )}
                 </div>
 
                 <div className="guest-portal-amenities">

@@ -144,6 +144,12 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return $this->role === 'admin';
     }
 
+    /** The only admin there is: they can't be removed or given another role. */
+    public function isLastAdmin(): bool
+    {
+        return $this->isAdmin() && ! static::where('role', 'admin')->whereKeyNot($this->getKey())->exists();
+    }
+
     /**
      * Check if the user is a host.
      */
@@ -189,6 +195,15 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function mpesaTransactions(): HasMany
     {
         return $this->hasMany(MpesaTransaction::class);
+    }
+
+    /**
+     * Goes in this person's invitation link. It changes with their password, so
+     * a link stops working once it, or a newer one, has been used.
+     */
+    public function invitationKey(): string
+    {
+        return substr(hash_hmac('sha256', $this->getKey().'|'.$this->password, (string) config('app.key')), 0, 24);
     }
 
     /**

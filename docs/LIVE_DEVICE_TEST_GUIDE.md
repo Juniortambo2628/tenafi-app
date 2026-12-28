@@ -93,7 +93,7 @@ When messaging credentials are available (Africa's Talking, WhatsApp Cloud API),
 the STOP and reply webhooks are already routed:
 
 - WhatsApp inbound: `https://tena-fi.com/api/whatsapp/webhook`
-- SMS inbound: `https://tena-fi.com/api/sms/inbound`
+- SMS inbound: `https://tena-fi.com/api/sms/inbound/<AFRICASTALKING_INBOUND_TOKEN>`
 - Both are CSRF-exempt; M-Pesa callbacks (`/api/mpesa/*`) are exempt too.
 
 Set the callbacks in the Meta app and the Africa's Talking dashboard once the

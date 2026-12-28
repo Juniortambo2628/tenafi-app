@@ -3,12 +3,14 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Rules\NotACommonPassword;
 use App\Services\MpesaService;
 use App\Services\Unifi\UnifiService;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -29,6 +31,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Schema::defaultStringLength(191);
+
+        // Every place a password is chosen (registering, invitations, resets, the profile page).
+        Password::defaults(fn () => Password::min(10)->rules([new NotACommonPassword]));
 
         // Every way in fires Login. With two-step sign-in the password step
         // fires it too, before the code, so that one doesn't count.

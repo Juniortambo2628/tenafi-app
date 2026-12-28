@@ -2,6 +2,11 @@
 
 use App\Models\Property;
 
+beforeEach(function () {
+    config(['services.pms.webhook_secret' => 'secret-key']);
+    $this->withHeader('X-PMS-Signature', 'secret-key');
+});
+
 it('syncs beds24 webhook reservations into guests', function () {
     $property = Property::factory()->create([
         'pms_integration_type' => 'Beds24',
@@ -91,9 +96,7 @@ it('rejects webhooks with mismatched provider', function () {
         ->assertJsonPath('message', 'Provider mismatch.');
 });
 
-it('rejects webhooks with invalid signature when secret is configured', function () {
-    config(['services.pms.webhook_secret' => 'secret-key']);
-
+it('rejects webhooks with an invalid signature', function () {
     $property = Property::factory()->create([
         'pms_integration_type' => 'Beds24',
         'pms_connection_status' => 'connected',
@@ -106,9 +109,7 @@ it('rejects webhooks with invalid signature when secret is configured', function
     $response->assertUnauthorized();
 });
 
-it('accepts webhooks with valid signature when secret is configured', function () {
-    config(['services.pms.webhook_secret' => 'secret-key']);
-
+it('accepts webhooks with a valid signature', function () {
     $property = Property::factory()->create([
         'pms_integration_type' => 'Beds24',
         'pms_connection_status' => 'connected',
@@ -134,4 +135,18 @@ it('accepts webhooks with valid signature when secret is configured', function (
         'property_id' => $property->id,
         'external_id' => 'BEDS-002',
     ]);
+});
+
+it('takes no bookings until a secret is set', function () {
+    config(['services.pms.webhook_secret' => null]);
+    $property = Property::factory()->create(['pms_integration_type' => 'Beds24']);
+
+    foreach (['', 'secret-key'] as $signature) {
+        $this->postJson(route('api.pms.webhook', ['provider' => 'beds24']), [
+            'property_id' => $property->id,
+            'bookings' => [['bookingId' => 'BEDS-003', 'guest' => ['firstName' => 'No', 'lastName' => 'Secret']]],
+        ], ['X-PMS-Signature' => $signature])->assertUnauthorized();
+    }
+
+    expect($property->guests()->count())->toBe(0);
 });

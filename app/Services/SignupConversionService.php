@@ -77,7 +77,10 @@ class SignupConversionService
      */
     public function invite(User $user, array $channels): array
     {
-        $link = URL::temporarySignedRoute('invitation.show', now()->addDays(self::INVITE_DAYS), ['user' => $user->id]);
+        $link = URL::temporarySignedRoute('invitation.show', now()->addDays(self::INVITE_DAYS), [
+            'user' => $user->id,
+            'key' => $user->invitationKey(),
+        ]);
         $sent = [];
 
         if (in_array('email', $channels, true) && $user->email) {

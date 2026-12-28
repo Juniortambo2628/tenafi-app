@@ -86,9 +86,31 @@ class OptOutTest extends TestCase
 
     public function test_sms_stop_reply(): void
     {
-        $this->post(route('sms.inbound'), ['from' => '+254712345678', 'text' => 'STOP'])->assertOk();
+        config(['services.africastalking.inbound_token' => 'our-token']);
+
+        $this->post(route('sms.inbound', 'our-token'), ['from' => '+254712345678', 'text' => 'STOP'])->assertOk();
 
         $this->assertNotNull($this->guest->fresh()->opted_out_at);
+    }
+
+    public function test_sms_replies_need_our_token(): void
+    {
+        $stop = ['from' => '+254712345678', 'text' => 'STOP'];
+
+        $this->post(route('sms.inbound'), $stop)->assertForbidden();
+        config(['services.africastalking.inbound_token' => 'our-token']);
+        $this->post(route('sms.inbound'), $stop)->assertForbidden();
+        $this->post(route('sms.inbound', 'another'), $stop)->assertForbidden();
+
+        $this->assertNull($this->guest->fresh()->opted_out_at);
+    }
+
+    public function test_whatsapp_posts_are_refused_until_the_app_secret_is_set(): void
+    {
+        config(['services.whatsapp.app_secret' => null]);
+
+        $this->postJson(route('whatsapp.webhook'), $this->reply('STOP'))->assertForbidden();
+        $this->assertNull($this->guest->fresh()->opted_out_at);
     }
 
     public function test_campaigns_carry_the_footer_and_read_receipts_count_as_opens(): void

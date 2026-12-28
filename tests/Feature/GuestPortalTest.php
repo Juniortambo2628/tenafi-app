@@ -111,3 +111,23 @@ it('allows a guest to place an order for an amenity', function () {
 
     expect(Order::where('guest_id', $guest->id)->where('amenity_id', $amenity->id)->exists())->toBeTrue();
 });
+
+it('gives the guest pages only what they show', function () {
+    $host = User::factory()->create(['role' => 'host', 'phone_number' => '0712 345 678']);
+    $property = Property::factory()->create(['user_id' => $host->id, 'staff_ssid' => 'Staff only']);
+    Amenity::factory()->create(['property_id' => $property->id]);
+    $user = User::factory()->guest()->create();
+    Guest::factory()->create(['property_id' => $property->id, 'user_id' => $user->id]);
+
+    $this->actingAs($user)->get(route('guest.portal'))->assertOk()->assertInertia(function ($page) {
+        expect(array_keys($page->toArray()['props']['property']))
+            ->toEqualCanonicalizing(['id', 'name', 'address', 'splash_image_path', 'wifi_name', 'host_whatsapp']);
+        $page->where('property.host_whatsapp', '254712345678');
+    });
+
+    $this->actingAs($user)->get(route('guest.guidebook'))->assertOk()->assertInertia(function ($page) {
+        $props = $page->toArray()['props'];
+        expect(array_keys($props['property']))->toEqualCanonicalizing(['id', 'name', 'address', 'splash_image_path'])
+            ->and(array_keys($props['amenities'][0]))->toEqualCanonicalizing(['id', 'name']);
+    });
+});
