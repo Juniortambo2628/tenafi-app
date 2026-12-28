@@ -89,3 +89,32 @@ it('takes the trial dates out of the rentals pricing subtitle, keeping the rest'
     expect(demoContent('v2-hosts', 'pricing', 'subtitle')->value)
         ->toBe('Your guests already log in to your WiFi. With TenaFi, they log in through your own branded page.');
 });
+
+it('finds the wording as it was edited on the live pages, and keeps the offer that still runs', function () {
+    Storage::fake('local');
+    $set = fn (string $slug, string $section, string $key, string $value) => demoContent($slug, $section, $key)->update(['value' => $value]);
+    // Pasted into the editor, so its spaces are non-breaking.
+    $set('v2-hosts', 'pricing', 'subtitle', '<p>'.str_replace(' ', '&nbsp;', 'Glen’s own sentence. ').'<strong>'.str_replace(' ', '&nbsp;', 'Free trial from 1st December until 4 January 2027').'</strong>, with first installations from Monday 16 November, in time for the December high season.</p>');
+    $set('v2-hosts', 'pricing', 'footnote', 'Your first 3 months of Basic are free. Installations from Monday 16 November, in time for the December high season. Support, every month. Installed in November? The rest of November is free too.');
+    $set('v2-hosts', 'hero', 'note', 'Free trial until from 1st December to 4 January 2027. Then from KES 3,000 per unit a month. Glen’s own line.');
+    $set('v2-hosts', 'cta_banner__founding', 'badge', '<p>Free&nbsp;one-month&nbsp;trial</p>');
+    $set('v2-hosts', 'cta_banner__founding', 'note', 'Trial slots are limited. Book by 30 November to lock your price for 12 months.');
+    $set('hosts', 'signup', 'title', 'Book your free trial');
+    $set('hosts', 'signup', 'submit_label', 'Book my installation');
+    $fields = array_map(fn ($f) => $f['key'] === 'plan' ? [...$f, 'label' => 'Which plan would you like for your free trial? '] : $f, json_decode(demoContent('hosts', 'signup', 'steps.1.fields')->value, true));
+    $set('hosts', 'signup', 'steps.1.fields', json_encode($fields));
+    LandingPage::clearCache();
+
+    $this->artisan('tenafi:book-a-demo')->doesntExpectOutputToContain('still mentions the trial')->assertSuccessful();
+
+    expect(demoContent('v2-hosts', 'pricing', 'subtitle')->value)->toBe('<p>Glen’s own sentence.</p>')
+        ->and(demoContent('v2-hosts', 'pricing', 'footnote')->value)->toBe('Your first 3 months of Basic are free. Support, every month.')
+        ->and(demoContent('v2-hosts', 'hero', 'note')->value)->toBe('TenaFi free for 3 months, and the device is yours. Glen’s own line.')
+        ->and(demoContent('v2-hosts', 'cta_banner__founding', 'badge')->value)->toBe('Book a demo')
+        ->and((string) demoContent('v2-hosts', 'cta_banner__founding', 'note')->value)->toBe('')
+        ->and(demoContent('hosts', 'signup', 'title')->value)->toBe('Book your demo')
+        ->and(demoContent('hosts', 'signup', 'submit_label')->value)->toBe('Book my demo')
+        ->and(collect(json_decode(demoContent('hosts', 'signup', 'steps.1.fields')->value, true))->firstWhere('key', 'plan')['label'])->toContain('Pick a starting plan');
+
+    $this->artisan('tenafi:book-a-demo')->expectsOutputToContain('Nothing to change')->assertSuccessful();
+});

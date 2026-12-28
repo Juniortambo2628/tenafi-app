@@ -1029,7 +1029,7 @@ return [
                 'menu_label' => 'Pricing',
                 'title' => 'One price per unit. Everything included.',
                 // TODO(Glen): "Installations from Monday 16 November" dates this line; update it once that has passed.
-                'subtitle' => 'Your WiFi page, guest list and support, month to month. Get your TenaFi device and your first 3 months of Basic are free. Installations from Monday 16 November, in time for the December high season.',
+                'subtitle' => 'Your WiFi page, guest list and support, month to month. Get your TenaFi device and your first 3 months of Basic are free.',
                 // TODO(Glen): multi-unit discount from 5 or 10 units?
                 'footnote' => "Month to month after your free months; cancel with 30 days\u{2019} notice. Pay yearly and get 2 months free, from month 4. Multi-unit operators: 20% off from 10 units, 30% off from 50. Your TenaFi device is yours. WhatsApp and SMS allowances included; heavy use billed at cost.",
                 'show_contact_form' => '0',
