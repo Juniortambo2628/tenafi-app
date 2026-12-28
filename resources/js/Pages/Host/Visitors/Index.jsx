@@ -10,8 +10,8 @@ import GlassModal from '@/Components/GlassModal';
 import { FormField, TextInput, Select, FormActions } from '@/Components/Forms/FormPrimitives';
 import { notify } from '@/Components/Toast';
 import './Index.css';
+import { formatTime as time } from '@/lib/dates';
 
-const time = (iso) => (iso ? new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—');
 
 /** Reception's visitor log: a day's visits at the sites that keep one, walk-ins and sign-outs. */
 export default function VisitorsIndex({ visits, sites, filters, isToday }) {

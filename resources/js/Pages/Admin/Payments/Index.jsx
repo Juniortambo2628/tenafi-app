@@ -6,6 +6,7 @@ import DataTable, { Stack } from '@/Components/Dashboard/DataTable';
 import StatusBadge from '@/Components/Dashboard/StatusBadge';
 import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import { CheckCircle2, CircleX, CreditCard, Hourglass, List, Users } from 'lucide-react';
+import { formatDay } from '@/lib/dates';
 
 const STATUSES = ['all', 'completed', 'pending', 'failed'];
 
@@ -34,7 +35,7 @@ export default function PaymentIndex({ transactions, stats, filters }) {
         { id: 'amount', accessorFn: (item) => Number(item.Amount), header: 'Amount', cell: ({ getValue }) => `KES ${getValue().toLocaleString()}`, meta: { align: 'right' } },
         { id: 'phone', accessorFn: (item) => item.PhoneNumber, header: 'Phone', meta: { detailOnly: true } },
         { id: 'status', accessorFn: (item) => item.Status, header: 'Status', cell: ({ getValue }) => <StatusBadge status={getValue()} /> },
-        { id: 'date', accessorFn: (item) => item.created_at, header: 'Date', cell: ({ getValue }) => new Date(getValue()).toLocaleDateString() },
+        { id: 'date', accessorFn: (item) => item.created_at, header: 'Date', cell: ({ getValue }) => formatDay(getValue()) },
     ];
 
     const tableActions = [

@@ -12,6 +12,7 @@ import { FormField, TextInput, FormActions, Select } from '@/Components/Forms/Fo
 import { useConfirm } from '@/hooks/useConfirm';
 import { Archive, Hourglass, List, PencilLine, RotateCcw, Trash2, UserCheck, UserPlus, UserRound } from 'lucide-react';
 import './Index.css';
+import { formatDay, formatDayTime } from '@/lib/dates';
 
 // Where a sign-up stands (the server works it out from the account itself).
 const STAGES = {
@@ -182,7 +183,7 @@ export default function RegistrationIndex({ registrations, filters = {}, counts 
             accessorFn: (item) => item.created_at,
             header: 'Signed up',
             meta: { detailOnly: true },
-            cell: ({ row: { original: item } }) => `${new Date(item.created_at).toLocaleDateString()}, ${cameFrom(item)}`,
+            cell: ({ row: { original: item } }) => `${formatDay(item.created_at)}, ${cameFrom(item)}`,
         },
         {
             id: 'units',
@@ -233,7 +234,7 @@ export default function RegistrationIndex({ registrations, filters = {}, counts 
             header: 'Consent',
             meta: { detailOnly: true },
             cell: ({ row: { original: item } }) => item.consented_at
-                ? <span className="registrations-page__consent">{new Date(item.consented_at).toLocaleString()} via /{item.source_page}: “{item.consent_text}”</span>
+                ? <span className="registrations-page__consent">{formatDayTime(item.consented_at)} via /{item.source_page}: “{item.consent_text}”</span>
                 : '-',
         },
         {

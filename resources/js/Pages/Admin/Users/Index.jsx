@@ -10,6 +10,7 @@ import BulkActions from '@/Components/Dashboard/BulkActions';
 import { ContactRound, Eye, House, Inbox, Plus, ShieldCheck, Trash2, UserRound, Users } from 'lucide-react';
 import StatusBadge from '@/Components/Dashboard/StatusBadge';
 import './Index.css';
+import { formatDay } from '@/lib/dates';
 
 export default function Index({ users, stats, filters }) {
     const data = useMemo(() => users.data || users, [users]);
@@ -44,7 +45,7 @@ export default function Index({ users, stats, filters }) {
         {
             header: 'Joined',
             accessorKey: 'created_at',
-            cell: info => new Date(info.getValue()).toLocaleDateString()
+            cell: info => formatDay(info.getValue())
         }
     ], []);
 

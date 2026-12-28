@@ -5,6 +5,7 @@ import StatusBadge from '@/Components/Dashboard/StatusBadge';
 import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import DataTable, { Stack } from '@/Components/Dashboard/DataTable';
 import { BadgeCheck, Building2, CircleOff, Users } from 'lucide-react';
+import { formatDay } from '@/lib/dates';
 
 // Where a host's plan stands; just active or not while billing is off.
 const STATES = { waiting: 'Not started', free_months: 'Free months', grace: 'Just ended', free: 'Free' };
@@ -23,7 +24,7 @@ export default function PaymentHosts({ hosts }) {
         { id: 'status', accessorFn: standing, header: 'Subscription', cell: ({ getValue }) => <StatusBadge status={getValue()} colors={{ inactive: 'neutral', free: 'neutral', 'not started': 'neutral', 'free months': 'success', 'just ended': 'warning' }} /> },
         { id: 'total_paid', accessorFn: (item) => item.total_paid, header: 'Total paid', cell: ({ getValue }) => `KES ${getValue().toLocaleString()}`, meta: { align: 'right' } },
         { id: 'transactions', accessorFn: (item) => item.transaction_count, header: 'Transactions', meta: { align: 'right' } },
-        { id: 'last_payment', accessorFn: (item) => item.last_payment, header: 'Last payment', cell: ({ getValue }) => (getValue() ? new Date(getValue()).toLocaleDateString() : 'Never') },
+        { id: 'last_payment', accessorFn: (item) => item.last_payment, header: 'Last payment', cell: ({ getValue }) => formatDay(getValue(), 'Never') },
     ];
 
     const tableActions = [

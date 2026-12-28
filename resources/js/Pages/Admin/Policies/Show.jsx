@@ -5,6 +5,7 @@ import Facts, { TitledCard } from '@/Components/Dashboard/Facts';
 import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import StatusBadge from '@/Components/Dashboard/StatusBadge';
 import { safeRoute } from '@/lib/route';
+import { formatDay as day } from '@/lib/dates';
 
 const typeLabels = {
     privacy_policy: 'Privacy Policy',
@@ -16,7 +17,6 @@ const typeLabels = {
     other: 'Other',
 };
 
-const day = (value, none) => (value ? new Date(value).toLocaleDateString() : none);
 
 export default function PolicyShow({ policy }) {
     const [view, setView] = useState('content');

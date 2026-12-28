@@ -7,6 +7,7 @@ import '@/Components/Dashboard/Facts.css';
 import PillButton from '@/Components/Dashboard/PillButton';
 import { csrfHeaders } from '@/Support/csrf';
 import { useConfirm } from '@/hooks/useConfirm';
+import { formatDay } from '@/lib/dates';
 
 export default function PasskeyManagementForm({ className = '', passkeys = [] }) {
     const { confirm, ConfirmDialogEl } = useConfirm();
@@ -77,7 +78,7 @@ export default function PasskeyManagementForm({ className = '', passkeys = [] })
                         <li key={pk.id} className="rows__row">
                             <span className="rows__text">
                                 <b>{pk.name || 'Passkey'}</b>
-                                <small>Added {new Date(pk.created_at).toLocaleDateString()}</small>
+                                <small>Added {formatDay(pk.created_at)}</small>
                             </span>
                             <PillButton variant="danger" icon={<Trash2 size={14} />} onClick={() => deletePasskey(pk.id)} aria-label={`Delete ${pk.name || 'passkey'}`}>Delete</PillButton>
                         </li>

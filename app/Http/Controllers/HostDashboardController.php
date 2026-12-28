@@ -83,7 +83,7 @@ class HostDashboardController extends Controller
         for ($i = 29; $i >= 0; $i--) {
             $date = Carbon::now()->subDays($i);
             $guestGrowth[] = [
-                'name' => $date->format('M d'),
+                'name' => $date->format('j M'),
                 'guests' => Guest::forHost($user)
                     ->whereDate('created_at', $date)
                     ->count(),
@@ -122,7 +122,7 @@ class HostDashboardController extends Controller
         for ($i = 29; $i >= 0; $i--) {
             $date = Carbon::now()->subDays($i);
             $orderRevenue[] = [
-                'name' => $date->format('M d'),
+                'name' => $date->format('j M'),
                 'revenue' => (float) Order::forHost($user)
                     ->whereDate('created_at', $date)
                     ->earned()

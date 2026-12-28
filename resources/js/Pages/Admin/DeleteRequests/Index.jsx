@@ -10,8 +10,8 @@ import GlassModal from '@/Components/GlassModal';
 import { FormField, TextArea, FormActions, CheckboxField } from '@/Components/Forms/FormPrimitives';
 import { notify } from '@/Components/Toast';
 import './Index.css';
+import { formatDay as day } from '@/lib/dates';
 
-const day = (iso) => (iso ? new Date(iso).toLocaleDateString('en-KE', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
 const contact = (r) => [r.email, r.phone].filter(Boolean).join(' · ');
 const standing = (r) => {
     if (r.status === 'done') return ['Deleted', 'success'];

@@ -12,6 +12,7 @@ import {
     Text,
 } from '@react-email/components';
 import * as React from 'react';
+import { formatDay } from '@/lib/dates';
 
 export const PaymentReceipt = ({
     customerName = "Valued Host",
@@ -74,7 +75,7 @@ export const PaymentReceipt = ({
                             </Section>
                             <Section style={receiptLine}>
                                 <Text style={receiptLabel}>Date</Text>
-                                <Text style={receiptValueStyle}>{new Date().toLocaleDateString()}</Text>
+                                <Text style={receiptValueStyle}>{formatDay(new Date())}</Text>
                             </Section>
                         </Section>
                         <Text style={text}>

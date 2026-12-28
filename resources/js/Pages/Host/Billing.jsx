@@ -11,10 +11,10 @@ import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import InputError from '@/Components/InputError';
 import { useConfirm } from '@/hooks/useConfirm';
 import { FormField, TextInput } from '@/Components/Forms/FormPrimitives';
+import { formatDay as formatDate } from '@/lib/dates';
 
 const kes = (n) => `KES ${Number(n || 0).toLocaleString('en-KE')}`;
 
-const formatDate = (value) => new Date(value).toLocaleDateString('en-KE', { day: 'numeric', month: 'short', year: 'numeric' });
 
 // What the date beside the plan is.
 const ENDS = { paid: 'Paid until', grace: 'Works until', free_months: 'Free until' };

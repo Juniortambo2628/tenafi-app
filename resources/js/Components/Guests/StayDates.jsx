@@ -1,7 +1,8 @@
 import React from 'react';
+import { formatDay } from '@/lib/dates';
 import { FormField, TextInput } from '@/Components/Forms/FormPrimitives';
 
-const day = (value) => new Date(`${value.slice(0, 10)}T00:00`).toLocaleDateString('en-KE', { day: 'numeric', month: 'short', year: 'numeric' });
+const day = (value) => formatDay(`${value.slice(0, 10)}T00:00`);
 
 /** "3 Jan 2027 to 6 Jan 2027", or null without dates. */
 export const stayText = ({ check_in: from, check_out: to }) => (from ? [day(from), to && day(to)].filter(Boolean).join(' to ') : null);

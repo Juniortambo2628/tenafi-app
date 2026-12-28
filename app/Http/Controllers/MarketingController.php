@@ -16,6 +16,7 @@ use App\Services\Messaging\Messenger;
 use App\Support\LocalTime;
 use App\Support\SplashDesign;
 use Carbon\Carbon;
+use DateTimeInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -32,19 +33,19 @@ class MarketingController extends Controller
 
         $campaigns = Campaign::whereIn('user_id', [Auth::id()])
             ->orWhereIn('property_id', $propertyIds)
+            ->withMax('recipients', 'created_at')
             ->latest()
             ->get()
             ->map(fn ($c) => [
                 'id' => $c->id,
                 'name' => $c->name,
-                'type' => ucfirst($c->type),
+                'type' => ['whatsapp' => 'WhatsApp', 'sms' => 'SMS'][$c->type] ?? ucfirst($c->type),
                 'status' => ucfirst($c->status),
                 'performance' => $c->total_sent > 0
                     ? $c->open_rate.'% Open rate'
                     : '-',
-                'last_sent' => LocalTime::of($c->updated_at)->isToday()
-                    ? $c->updated_at->diffForHumans()
-                    : (LocalTime::of($c->updated_at)->isYesterday() ? 'Yesterday' : LocalTime::show($c->updated_at, 'M j')),
+                'sent' => $c->total_sent > 0,
+                'last_sent' => $c->total_sent > 0 ? $this->ago($c->recipients_max_created_at ?? $c->sent_at) : null,
             ]);
 
         $reachable = app(CampaignDispatcher::class)
@@ -376,5 +377,21 @@ class MarketingController extends Controller
     protected function eventIds(): array
     {
         return Event::forHost(Auth::user())->pluck('id')->all();
+    }
+
+    /** "2 hours ago", "yesterday" or "5 Jan 2027", by Kenyan days; null when it isn't known. */
+    private function ago(DateTimeInterface|string|null $moment): ?string
+    {
+        if (! $moment) {
+            return null;
+        }
+
+        $local = LocalTime::of(Carbon::parse($moment));
+
+        return match (true) {
+            $local->isToday() => $local->diffForHumans(),
+            $local->isYesterday() => 'yesterday',
+            default => $local->format('j M Y'),
+        };
     }
 }

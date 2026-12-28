@@ -11,6 +11,7 @@ import { FormActions, FormField, Select } from '@/Components/Forms/FormPrimitive
 import { ArrowLeft, Send, Shield, ShieldCheck, Trash2, User } from 'lucide-react';
 import PlaceSelect from '@/Components/Forms/PlaceSelect';
 import { useConfirm } from '@/hooks/useConfirm';
+import { formatDay, formatDayTime } from '@/lib/dates';
 
 const ROLES = [
     { value: 'admin', label: 'Admin' },
@@ -91,7 +92,7 @@ export default function UserShow({ user, worksAt, places }) {
                 value={view}
                 onChange={setView}
             />
-            <TitledCard title={view === 'profile' ? 'Profile' : 'Role and access'} text={`Joined ${new Date(user.created_at).toLocaleDateString()}`}>
+            <TitledCard title={view === 'profile' ? 'Profile' : 'Role and access'} text={`Joined ${formatDay(user.created_at)}`}>
                 <Facts items={view === 'profile' ? [
                     ['Name', `${user.first_name} ${user.last_name ?? ''}`.trim()],
                     ['Email', user.email],
@@ -100,7 +101,7 @@ export default function UserShow({ user, worksAt, places }) {
                     ['Role', <StatusBadge status={user.role} colors={roleTones} />],
                     user.role === 'staff' && ['Works at', worksAt.join(', ') || 'No property yet: they see nothing'],
                     ['Email check', user.email_verified_at ? 'Verified' : 'Not verified'],
-                    ['Last signed in', user.last_login ? new Date(user.last_login).toLocaleString() : 'Not recorded'],
+                    ['Last signed in', formatDayTime(user.last_login, 'Not recorded')],
                 ]} />
             </TitledCard>
 

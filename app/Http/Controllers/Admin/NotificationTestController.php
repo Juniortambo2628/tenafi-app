@@ -50,7 +50,7 @@ class NotificationTestController extends Controller
             case 'password_changed':
                 Mail::to($email)->send(new PasswordChangedMail(
                     name: 'Test User',
-                    changedAt: now()->format('M d, Y \a\t g:i A'),
+                    changedAt: now()->format('j M Y \a\t H:i'),
                     ipAddress: '127.0.0.1',
                     device: 'Test Browser',
                 ));

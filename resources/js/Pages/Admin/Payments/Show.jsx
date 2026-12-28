@@ -4,6 +4,7 @@ import PageShell from '@/Layouts/PageShell';
 import Facts, { TitledCard } from '@/Components/Dashboard/Facts';
 import StatusBadge from '@/Components/Dashboard/StatusBadge';
 import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
+import { formatDayTime } from '@/lib/dates';
 
 export default function PaymentShow({ transaction }) {
     const [view, setView] = useState('payment');
@@ -37,7 +38,7 @@ export default function PaymentShow({ transaction }) {
                         ['Receipt number', transaction.MpesaReceiptNumber || 'N/A'],
                         ['Status', <StatusBadge status={transaction.Status} />],
                         ['Amount', `KES ${Number(transaction.Amount).toLocaleString()}`],
-                        ['Date and time', new Date(transaction.created_at).toLocaleString()],
+                        ['Date and time', formatDayTime(transaction.created_at)],
                     ]} />
                 </TitledCard>
             )}

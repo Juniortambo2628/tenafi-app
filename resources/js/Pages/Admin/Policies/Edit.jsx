@@ -3,6 +3,7 @@ import { useForm } from '@inertiajs/react';
 import PageShell from '@/Layouts/PageShell';
 import { safeRoute } from '@/lib/route';
 import PolicyForm from './PolicyForm';
+import { formatDay } from '@/lib/dates';
 
 export default function PolicyEdit({ policy }) {
     const form = useForm({
@@ -21,7 +22,7 @@ export default function PolicyEdit({ policy }) {
         <PageShell
             title={policy.title}
             headTitle={`Edit ${policy.title}`}
-            subtitle={`Last reviewed: ${policy.last_reviewed_at ? new Date(policy.last_reviewed_at).toLocaleDateString() : 'never'}${policy.last_reviewed_by ? ` by ${policy.last_reviewed_by}` : ''}`}
+            subtitle={`Last reviewed: ${formatDay(policy.last_reviewed_at, 'never')}${policy.last_reviewed_by ? ` by ${policy.last_reviewed_by}` : ''}`}
             breadcrumbs={[
                 { label: 'Policies', href: safeRoute('admin.policies.index') },
                 { label: policy.title },

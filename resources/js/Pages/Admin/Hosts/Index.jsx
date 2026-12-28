@@ -11,6 +11,7 @@ import { CalendarDays, Eye, House, List, Store, Trash2 } from 'lucide-react';
 import StatusBadge from '@/Components/Dashboard/StatusBadge';
 import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import './Index.css';
+import { formatDay } from '@/lib/dates';
 
 // Account types (App\Support\AccountType): rentals, businesses and events.
 const TYPE_LABELS = { host: 'Rentals', business: 'Business', event: 'Events' };
@@ -60,7 +61,7 @@ export default function Index({ hosts, stats, filters = {}, typeCounts = {} }) {
             header: 'Joined',
             meta: { width: '5.75rem' },
             accessorKey: 'created_at',
-            cell: info => new Date(info.getValue()).toLocaleDateString()
+            cell: info => formatDay(info.getValue())
         }
     ], []);
 

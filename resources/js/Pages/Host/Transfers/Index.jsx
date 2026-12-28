@@ -13,6 +13,7 @@ import { T, useTerms } from '@/Components/Dashboard/Terms';
 import { useConfirm } from '@/hooks/useConfirm';
 import { notify } from '@/Components/Toast';
 import './Index.css';
+import { formatDay as day } from '@/lib/dates';
 
 const STATUS = { pending: 'Waiting', accepted: 'Cooling off', completed: 'Completed', declined: 'Declined', cancelled: 'Cancelled', expired: 'Expired', reversed: 'Reversed' };
 const COLORS = {
@@ -24,9 +25,8 @@ const COLORS = {
     expired: 'neutral',
     reversed: 'neutral',
 };
-const day = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
 const kes = (n) => `KES ${Number(n || 0).toLocaleString()}`;
-const when = (iso) => (iso ? new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—');
+const when = (iso) => (iso ? new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) : '—');
 
 /**
  * Properties -> Transfers (docs/plans/property-transfer.md, step 1): hand one

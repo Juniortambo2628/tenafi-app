@@ -41,7 +41,7 @@ class PaymentReceiptMail extends Mailable
                 'amount' => $this->transaction->Amount,
                 'receipt_number' => $this->transaction->MpesaReceiptNumber,
                 'transaction_id' => $this->transaction->id,
-                'date' => LocalTime::show($this->transaction->created_at, 'M d, Y H:i'),
+                'date' => LocalTime::show($this->transaction->created_at, 'j M Y, H:i'),
                 'custom_heading' => Setting::getValue('receipt_email_heading', 'Payment Received!'),
                 'custom_body' => Setting::getValue('receipt_email_body', ''),
             ],

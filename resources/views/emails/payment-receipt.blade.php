@@ -55,7 +55,7 @@
                     '{{First Name}}' => $user_name ?? 'Valued Customer',
                     '{{Amount}}' => number_format($amount, 2),
                     '{{Transaction ID}}' => $transaction_id ?? '',
-                    '{{Date}}' => $date ?? now()->format('M d, Y H:i'),
+                    '{{Date}}' => $date ?? now()->format('j M Y, H:i'),
                     '{{Plan Name}}' => 'Host Plan',
                     '{{Business Name}}' => $businessName,
                 ];
@@ -91,7 +91,7 @@
                 @endif
                 <div class="receipt-row">
                     <span class="receipt-label">Date</span>
-                    <span class="receipt-value">{{ $date ?? now()->format('M d, Y H:i') }}</span>
+                    <span class="receipt-value">{{ $date ?? now()->format('j M Y, H:i') }}</span>
                 </div>
                 <div class="receipt-row">
                     <span class="receipt-label">Status</span>

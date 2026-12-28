@@ -6,6 +6,7 @@ import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import Facts, { TitledCard } from '@/Components/Dashboard/Facts';
 import { ArrowLeft, Check, MapPin, ShoppingBag, User, X } from 'lucide-react';
 import { PAYMENT } from './payment';
+import { formatDayTime } from '@/lib/dates';
 
 export default function OrderShow({ order }) {
     const [view, setView] = useState('order');
@@ -39,13 +40,13 @@ export default function OrderShow({ order }) {
                 value={view}
                 onChange={setView}
             />
-            <TitledCard title={{ order: order.amenity?.name || 'Order', guest: 'Who ordered', place: 'Where' }[view]} text={`Ordered ${new Date(order.created_at).toLocaleString()}`} end={<StatusBadge status={order.status} colors={{ pending: 'brand', fulfilled: 'success', cancelled: 'danger' }} />}>
+            <TitledCard title={{ order: order.amenity?.name || 'Order', guest: 'Who ordered', place: 'Where' }[view]} text={`Ordered ${formatDayTime(order.created_at)}`} end={<StatusBadge status={order.status} colors={{ pending: 'brand', fulfilled: 'success', cancelled: 'danger' }} />}>
                 <Facts items={{
                     order: [
                         ['Total', `KES ${Number(order.total || 0).toLocaleString('en-KE')}`],
                         ['Payment', PAYMENT[order.payment_status] || order.payment_status],
                         ...(order.mpesa_receipt ? [['M-Pesa receipt', order.mpesa_receipt]] : []),
-                        ['Updated', new Date(order.updated_at).toLocaleString()],
+                        ['Updated', formatDayTime(order.updated_at)],
                     ],
                     guest: [['Name', guest], ['Email', order.guest?.email]],
                     place: [['Property', order.property?.name || 'Unknown'], ['Address', order.property?.address || 'No address']],

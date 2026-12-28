@@ -14,6 +14,7 @@ import StatusBadge from '@/Components/Dashboard/StatusBadge';
 import { FormField, TextInput, Select, CheckboxField, FormActions } from '@/Components/Forms/FormPrimitives';
 import { notify } from '@/Components/Toast';
 import './Unifi.css';
+import { formatDayTime } from '@/lib/dates';
 
 const ago = (iso) => {
     if (!iso) return 'never';
@@ -21,7 +22,7 @@ const ago = (iso) => {
     if (s < 60) return 'just now';
     if (s < 3600) return `${Math.round(s / 60)} min ago`;
     if (s < 86400) return `${Math.round(s / 3600)} h ago`;
-    return new Date(iso).toLocaleString();
+    return formatDayTime(iso);
 };
 
 const AP_LABEL = { online: 'Online', offline: 'Offline', never_seen: 'Not seen yet', unknown: 'Unknown' };
@@ -382,13 +383,13 @@ function Logs({ events, eventTypes }) {
     const [filter, setFilter] = useState('all');
     const shown = useMemo(() => (filter === 'all' ? events : filter === 'problems' ? events.filter((e) => e.level !== 'info') : events.filter((e) => e.type === filter)), [events, filter]);
     const columns = [
-        { id: 'at', header: 'When', accessorFn: (e) => e.at, cell: ({ row: { original: e } }) => <span title={new Date(e.at).toLocaleString()}>{ago(e.at)}</span> },
+        { id: 'at', header: 'When', accessorFn: (e) => e.at, cell: ({ row: { original: e } }) => <span title={formatDayTime(e.at)}>{ago(e.at)}</span> },
         { id: 'level', header: 'Level', accessorFn: (e) => e.level, cell: ({ row: { original: e } }) => <StatusBadge status={e.level} colors={LEVEL_COLORS} /> },
         { id: 'label', header: 'What', accessorFn: (e) => e.label },
         { id: 'message', header: 'Details', accessorFn: (e) => e.message, cell: ({ row: { original: e } }) => <span className="wifi-admin__msg">{e.message}</span> },
         { id: 'property', header: 'Site', accessorFn: (e) => e.property || '—' },
         { id: 'device', header: 'Device', accessorFn: (e) => e.device || '—', meta: { detailOnly: true } },
-        { id: 'time', header: 'Exact time', accessorFn: (e) => new Date(e.at).toLocaleString(), meta: { detailOnly: true } },
+        { id: 'time', header: 'Exact time', accessorFn: (e) => formatDayTime(e.at), meta: { detailOnly: true } },
     ];
 
     useOnPageBar('form', { actions: [{ id: 'refresh', label: 'Refresh', icon: RefreshCw, variant: 'secondary', onClick: () => router.reload({ only: ['events', 'status'], preserveScroll: true }) }] }, 'refresh');
