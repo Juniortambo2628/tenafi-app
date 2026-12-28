@@ -14,7 +14,7 @@ const VIEWS = [
     { id: 'password', label: 'Password', icon: <KeyRound size={14} /> },
     { id: 'two-factor', label: 'Two-factor sign-in', icon: <ShieldCheck size={14} /> },
     { id: 'passkeys', label: 'Passkeys', icon: <Fingerprint size={14} /> },
-    { id: 'delete', label: 'Delete account', icon: <Trash2 size={14} /> },
+    { id: 'delete', label: 'Close account', icon: <Trash2 size={14} /> },
 ];
 
 export default function Edit({
@@ -28,6 +28,7 @@ export default function Edit({
     avatarUrl,
     phoneNumber,
     passkeys = [],
+    closing,
 }) {
     const [view, setView] = useState('details');
 
@@ -57,7 +58,7 @@ export default function Edit({
                     />
                 )}
                 {view === 'passkeys' && <PasskeyManagementForm passkeys={passkeys} />}
-                {view === 'delete' && <DeleteUserForm />}
+                {view === 'delete' && <DeleteUserForm closing={closing} />}
             </GlassCard>
         </PageShell>
     );

@@ -42,7 +42,7 @@ class Order extends Model
     /** Who is owed for it: the owner when it was paid. */
     public function payee(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'payee_id');
+        return $this->belongsTo(User::class, 'payee_id')->withTrashed(); // a closed account's too
     }
 
     /** What the host is owed for this order once it's paid. */

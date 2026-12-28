@@ -111,7 +111,7 @@ class TeamController extends Controller
         abort_unless($member->team_owner_id === $request->user()->id, 404);
 
         $name = $member->first_name;
-        $member->delete();
+        $member->forceDelete();
 
         return back()->with('success', "{$name} is no longer on your team.");
     }

@@ -417,6 +417,7 @@ export const HELP_ARTICLES = [
             'Settings: change your name, email, phone and password.',
             'Turn on two-factor sign-in with an authenticator app, or add a passkey to sign in with your fingerprint or face.',
             'Notifications: choose which kinds of notification reach you in the dashboard and by email.',
+            'Settings → Close Account deletes your places, guests, campaigns and team for good. Download your guest list first. It waits until nothing is owed, and records of what was paid stay.',
         ],
         links: [{ label: 'Settings', route: 'profile.edit' }, { label: 'Notifications', route: 'profile.notifications' }],
         related: ['teams'],

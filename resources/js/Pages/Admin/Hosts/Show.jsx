@@ -1,3 +1,4 @@
+import { whatGoes } from '@/lib/closing';
 import React, { useState } from 'react';
 import { useForm } from '@inertiajs/react';
 import PillButton from '@/Components/Dashboard/PillButton';
@@ -13,7 +14,7 @@ import { FormActions, FormField, Select } from '@/Components/Forms/FormPrimitive
 const TYPES = [['host', 'Rentals'], ['business', 'Business'], ['event', 'Events']];
 const PROFILES = [['venue', 'Venue'], ['organiser', 'Organiser'], ['both', 'Venue and organiser']];
 
-export default function HostShow({ host }) {
+export default function HostShow({ host, closing }) {
     const { confirm, ConfirmDialogEl } = useConfirm();
     const [view, setView] = useState('profile');
     const { delete: destroy, processing } = useForm();
@@ -30,10 +31,12 @@ export default function HostShow({ host }) {
     ];
 
     const handleDelete = async () => {
+        if (closing.blockers.length) return notify.error(`It can’t be closed yet. ${closing.blockers.join(' ')}`);
+        const goes = whatGoes(closing);
         const ok = await confirm({
-            title: 'Delete account',
-            message: `Delete the account "${host.first_name} ${host.last_name}"? All their places will be orphaned.`,
-            confirmLabel: 'Delete',
+            title: 'Close this account?',
+            message: `${goes ? `This deletes ${goes} of ${host.first_name} ${host.last_name ?? ''} for good.` : `This deletes ${host.first_name} ${host.last_name ?? ''}’s account for good.`}${closing.keeps ? ' Records of what was paid stay, with their name.' : ''}`,
+            confirmLabel: 'Close Account',
             variant: 'danger',
         });
         if (ok) destroy(route('admin.hosts.destroy', host.id));
@@ -46,7 +49,7 @@ export default function HostShow({ host }) {
                 rootRoute="admin.dashboard"
                 actions={[
                     { label: 'Back', icon: <ArrowLeft size={16} />, href: route('admin.hosts.index') },
-                    { label: 'Delete account', variant: 'danger', icon: <Trash2 size={16} />, disabled: processing, onClick: handleDelete },
+                    { label: 'Close account', variant: 'danger', icon: <Trash2 size={16} />, disabled: processing, onClick: handleDelete },
                 ]}
         >
             <ViewSwitcher
