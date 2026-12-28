@@ -1,0 +1,17 @@
+@reference "../../../../css/theme.css";
+
+.delete-requests__form {
+    @apply flex flex-col gap-4 text-sm text-dark;
+}
+
+.delete-requests__found {
+    @apply flex flex-col gap-2;
+}
+
+.delete-requests__found ul {
+    @apply mb-2 list-disc space-y-1 pl-5;
+}
+
+.delete-requests__error {
+    @apply text-sm font-medium text-red-700;
+}

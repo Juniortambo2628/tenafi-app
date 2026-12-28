@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { usePage } from '@inertiajs/react';
 import {
     Activity, AlignLeft, ArrowLeftRight, Bell, Building2, CalendarDays, CreditCard, DoorOpen, FileText, Globe,
-    LayoutDashboard, Megaphone, Router, Settings, Smartphone, UserCog, Users, Wifi,
+    LayoutDashboard, Megaphone, Router, Settings, Smartphone, UserCog, Users, UserX, Wifi,
 } from 'lucide-react';
 import { InertiaRouter } from '@okjt/inertia';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -35,6 +35,7 @@ function groupsFor({ auth }) {
                     { name: 'Accounts', icon: Building2, route: 'admin.hosts.index' },
                     { name: 'Users', icon: Users, route: 'admin.users.index' },
                     { name: 'Sign-ups', icon: AlignLeft, route: 'admin.registrations.index' },
+                    { name: 'Delete Requests', icon: UserX, route: 'admin.delete-requests.index' },
                     auth.adminTransfers && { name: 'Transfers', icon: ArrowLeftRight, route: 'admin.transfers.index' },
                 ],
             },

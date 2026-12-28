@@ -7,3 +7,11 @@
 .policy-page__content {
     @apply text-gray-700 leading-relaxed text-base;
 }
+
+.policy-page__ask {
+    @apply mt-10 border-t border-line pt-6 text-base text-gray-700;
+}
+
+.policy-page__ask a {
+    @apply font-semibold underline;
+}

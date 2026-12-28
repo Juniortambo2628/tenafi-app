@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class Guest extends Model
@@ -52,6 +53,23 @@ class Guest extends Model
         // Set when the property changes owner: no campaigns until then (PropertyTransferService).
         'campaign_hold_until' => 'datetime',
     ];
+
+    /**
+     * Take everything about these guests off their records, which stay only
+     * because an extra was ordered on them. Straight to the database.
+     *
+     * @param  iterable<int>  $ids
+     */
+    public static function forget(iterable $ids): void
+    {
+        $ids = collect($ids)->all();
+        DB::table('event_guest')->whereIn('guest_id', $ids)->update(['answer' => null]);
+        DB::table('guests')->whereIn('id', $ids)->update([
+            'first_name' => 'Former guest', 'last_name' => null, 'email' => null, 'phone' => null, 'user_id' => null,
+            'external_id' => null, 'device_mac' => null, 'birthday' => null, 'notes' => null, 'review_token' => null,
+            'consent_text' => null, 'marketing_opt_in' => false, 'deleted_at' => now(),
+        ]);
+    }
 
     /** The token behind this guest's review and unsubscribe links, made when first needed. */
     public function messageToken(): string

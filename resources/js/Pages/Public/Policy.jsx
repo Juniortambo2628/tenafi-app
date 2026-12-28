@@ -21,6 +21,9 @@ export default function Policy({ page, document, site = {}, seo = {} }) {
                     className="policy-page__content rich-text"
                     dangerouslySetInnerHTML={{ __html: sanitizeHtml(document.content) }}
                 />
+                {page.slug === 'privacy-policy' && (
+                    <p className="policy-page__ask">Want us to delete your details? <a href="/delete-my-details">Ask here</a>. You don’t need an account.</p>
+                )}
             </SectionWrapper>
         </PublicLayout>
     );
