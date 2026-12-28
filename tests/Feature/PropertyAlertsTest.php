@@ -9,6 +9,8 @@ use App\Models\Notification;
 use App\Models\Property;
 use App\Models\User;
 use App\Services\Cms\PageBlueprint;
+use App\Services\HostAlertService;
+use App\Services\Messaging\Messenger;
 use App\Services\Unifi\UnifiService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
@@ -109,12 +111,21 @@ class PropertyAlertsTest extends TestCase
         $this->artisan('alerts:check');
 
         $this->assertSame(1, Notification::where('type', 'outage_alert')->count());
-        Http::assertSent(fn (Request $r) => $r['to'] === '254700000001' && str_contains($r['text']['body'], 'The WiFi at Sunset Villa (Lobby) has been offline'));
+        $since = $ap->fresh()->last_seen->timezone('Africa/Nairobi')->format('H:i'); // as the host's clock reads
+        Http::assertSent(fn (Request $r) => $r['to'] === '254700000001' && str_contains($r['text']['body'], "The WiFi at Sunset Villa (Lobby) has been offline since {$since}"));
 
         $this->artisan('alerts:check');
 
         $this->assertSame(1, Notification::where('type', 'outage_resolved')->count());
         $this->assertNull($ap->fresh()->outage_alerted_at);
+    }
+
+    public function test_a_host_whose_message_cannot_be_sent_hears_by_email(): void
+    {
+        $this->mock(Messenger::class, fn ($mock) => $mock->shouldReceive('send')->once()->andReturn(['success' => false, 'channel' => 'sms']));
+        Mail::shouldReceive('raw')->once()->withArgs(fn ($text) => str_contains($text, 'The WiFi is down'));
+
+        app(HostAlertService::class)->send($this->ap()->property, 'outage_alert', 'WiFi is down', 'The WiFi is down.');
     }
 
     public function test_healthy_and_never_seen_aps_raise_nothing(): void
