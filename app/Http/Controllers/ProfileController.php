@@ -129,12 +129,18 @@ class ProfileController extends Controller
         $request->user()->fill(collect($validated)->only([
             'first_name', 'last_name', 'email', 'phone_number', 'avatar_path',
         ])->toArray());
+        $request->user()->last_name ??= '';
 
-        if ($request->user()->isDirty('email')) {
+        // A new address is checked; without one there is nothing to check.
+        $check = $request->user()->isDirty('email') && $request->user()->email;
+        if ($check) {
             $request->user()->email_verified_at = null;
         }
 
         $request->user()->save();
+        if ($check) {
+            rescue(fn () => $request->user()->sendEmailVerificationNotification());
+        }
 
         return Redirect::route('profile.edit');
     }

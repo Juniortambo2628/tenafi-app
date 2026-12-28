@@ -17,11 +17,11 @@ import AuthHero from '@/Components/Auth/AuthHero';
 import './Register.css';
 import BrandLogo from '@/Components/BrandLogo';
 
-export default function Register() {
+/** Making a login from the link in a property transfer email. */
+export default function Register({ action, email, property }) {
     const { data, setData, post, processing, errors, reset } = useForm({
         first_name: '',
         last_name: '',
-        email: '',
         password: '',
         password_confirmation: '',
     });
@@ -31,7 +31,7 @@ export default function Register() {
 
     const submit = (e) => {
         e.preventDefault();
-        post(route('register'), {
+        post(action, {
             onFinish: () => reset('password', 'password_confirmation'),
         });
     };
@@ -58,8 +58,8 @@ export default function Register() {
                     <div className="register-logo-section">
                         <BrandLogo className="register-logo-img" />
                         <div className="register-title-area">
-                            <h1 className="register-title">Join the empire</h1>
-                            <p className="register-subtitle">Create your account to start managing your property with ease.</p>
+                            <h1 className="register-title">Set up your account</h1>
+                            <p className="register-subtitle">{property} is being handed to you. Choose a password, then accept or decline it.</p>
                         </div>
                     </div>
 
@@ -92,14 +92,13 @@ export default function Register() {
                                     onChange={(e) => setData('last_name', e.target.value)}
                                     className="register-input-no-icon"
                                     placeholder="e.g. Doe"
-                                    required
                                 />
                                 {errors.last_name && <p className="register-error">{errors.last_name}</p>}
                             </div>
                         </div>
 
                         <div className="register-field-group">
-                            <label htmlFor="register-email" className="register-label">Email Address</label>
+                            <label htmlFor="register-email" className="register-label">You Sign In With</label>
                             <div className="register-input-group">
                                 <div className="register-input-icon">
                                     <Mail size={16} />
@@ -107,14 +106,11 @@ export default function Register() {
                                 <input
                                     id="register-email"
                                     type="email"
-                                    value={data.email}
-                                    onChange={(e) => setData('email', e.target.value)}
+                                    value={email}
+                                    readOnly
                                     className="register-input"
-                                    placeholder="e.g. jane@example.com"
-                                    required
                                 />
                             </div>
-                            {errors.email && <p className="register-error">{errors.email}</p>}
                         </div>
 
                         <div className="register-field-group">
@@ -171,6 +167,7 @@ export default function Register() {
                                 Already a member? <Link href={route('login')} className="register-bottom-link">Sign in</Link>
                             </p>
                             <button
+                                type="button"
                                 onClick={toggleTerms}
                                 className="register-terms-btn"
                             >

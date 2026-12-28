@@ -96,7 +96,9 @@ export default function RegistrationIndex({ registrations, filters = {}, counts 
             title: item.user_id ? 'Re-send invite' : 'Create account',
             message: item.user_id
                 ? `Send ${item.first_name} a new sign-in link by ${via}?`
-                : `${item.has_login ? `${item.first_name} already has a login. Set it up as` : `Create a TenaFi account for ${item.first_name}`} with their plan and a first property, and invite them by ${via}?`,
+                : item.has_login
+                    ? `${item.first_name} already has a login, so this place goes on it. If they’ve never signed in, they also get an invitation by ${via}.`
+                    : `Create a TenaFi account for ${item.first_name} with their plan and a first property, and invite them by ${via}?`,
             confirmLabel: item.user_id ? 'Re-send' : 'Create & invite',
         });
         if (ok) await convertOne(item).catch(() => {});

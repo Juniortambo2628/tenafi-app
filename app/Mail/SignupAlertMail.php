@@ -15,7 +15,7 @@ class SignupAlertMail extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public function __construct(public Registration $registration) {}
+    public function __construct(public Registration $registration, public bool $again = false) {}
 
     public static function summaryLine(Registration $registration): string
     {
@@ -31,7 +31,7 @@ class SignupAlertMail extends Mailable
         $r = $this->registration;
 
         return new Envelope(
-            subject: static::summaryLine($r),
+            subject: ($this->again ? 'Signed up again: ' : '').static::summaryLine($r),
             replyTo: $r->email ? [new Address($r->email, trim("{$r->first_name} {$r->last_name}"))] : [],
             tags: ['signup', $this->registration->type],
         );

@@ -13,7 +13,7 @@ const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const SIZES = { phone: { width: 390, height: 844 }, laptop: { width: 1280, height: 844 } };
 // Invented accounts, from TenaDatabaseSeeder.
 const PEOPLE = {
-    'a visitor': { pages: ['/', '/hosts.html', '/business.html', '/help', '/privacy', '/terms', '/waitlist', '/login', '/register', '/forgot-password'] },
+    'a visitor': { pages: ['/', '/hosts.html', '/business.html', '/help', '/privacy', '/terms', '/waitlist', '/login', '/forgot-password'] },
     'an admin': {
         email: 'admin@tena.com',
         pages: ['dashboard', 'devices', 'event-quotes', 'hosts', 'landing', 'mpesa', 'payments', 'policies', 'policies/create', 'registrations', 'settings', 'transfers', 'users', 'wifi'].map((page) => `/admin/${page}`),

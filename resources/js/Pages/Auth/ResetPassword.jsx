@@ -18,6 +18,7 @@ export default function ResetPassword({ token, email, invitation = null }) {
         password_confirmation: '',
     });
 
+    const welcome = invitation && !invitation.returning;
     const [showPassword, setShowPassword] = React.useState(false);
 
     const submit = (e) => {
@@ -29,7 +30,7 @@ export default function ResetPassword({ token, email, invitation = null }) {
 
     return (
         <main className="reset-root">
-            <Head title={invitation ? 'Welcome to TenaFi' : 'Reset Password'} />
+            <Head title={welcome ? 'Welcome to TenaFi' : 'Reset Password'} />
 
             {/* Return to Login */}
             <Link
@@ -47,11 +48,11 @@ export default function ResetPassword({ token, email, invitation = null }) {
                     <div className="reset-logo-section">
                         <BrandLogo className="reset-logo-img" />
                         <div className="reset-title-area">
-                            <h1 className="reset-title">{invitation ? `Welcome, ${invitation.name}` : 'New Password'}</h1>
+                            <h1 className="reset-title">{welcome ? `Welcome, ${invitation.name}` : 'New Password'}</h1>
                             <p className="reset-subtitle">
-                                {invitation
+                                {welcome
                                     ? 'Your TenaFi account is ready. Choose a password to sign in.'
-                                    : 'Create a strong, unique password to secure your account and manage your empire.'}
+                                    : 'Choose a new password. One you don’t use anywhere else.'}
                             </p>
                         </div>
                     </div>

@@ -7,6 +7,7 @@ use App\Models\Registration;
 use App\Services\Cms\SignupFormSchema;
 use App\Services\SignupAlertService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
@@ -70,22 +71,24 @@ class SignupController extends Controller
             'source_page' => $schema->pageSlug,
         ];
 
-        // The WhatsApp number is the one required contact, so a repeat
-        // application from the same number updates the earlier one.
-        $registration = Registration::firstOrNew(['phone' => $attributes['phone'], 'type' => $schema->type]);
+        // The WhatsApp number is the one required contact, so applying again
+        // for the same place updates the earlier one.
+        $registration = Registration::applying($attributes['phone'], $schema->type, $attributes['business_name'] ?? $attributes['answers']['eventName'] ?? null);
         $isNew = ! $registration->exists;
         // A blank the second time never wipes what they, or the team, already told us.
         $registration->fill($isNew ? $attributes : array_filter($attributes, fn ($value) => $value !== null));
         if ($isNew) {
             $registration->status = 'active';
         }
+        $registration->reopen();
         $registration->save();
 
         RateLimiter::hit($key, 600);
 
-        if ($isNew) {
+        // Someone applying again is news too, at most once a day.
+        if (Cache::add("signup-told:{$registration->id}", true, now()->addDay()) || $isNew) {
             // Request-scoped: runs once after the response is sent.
-            defer(fn () => $alerts->notify($registration));
+            defer(fn () => $alerts->notify($registration, again: ! $isNew));
         }
 
         return response()->json([

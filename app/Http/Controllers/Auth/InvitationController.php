@@ -30,6 +30,8 @@ class InvitationController extends Controller
             'invitation' => [
                 'action' => $request->fullUrl(),
                 'name' => $user->first_name,
+                // They've been in before: this is a new password, not a welcome.
+                'returning' => $user->last_login !== null,
             ],
         ]);
     }

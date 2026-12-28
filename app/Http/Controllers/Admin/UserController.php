@@ -3,15 +3,16 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Mail\UserInvitationMail;
 use App\Models\Registration;
 use App\Models\User;
 use App\Services\Accounts\AccountCloser;
 use App\Services\NotificationService;
+use App\Services\SignupConversionService;
 use App\Support\LocalTime;
+use App\Support\Phone;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
@@ -51,14 +52,19 @@ class UserController extends Controller
         return Inertia::render('Admin/Users/Create');
     }
 
-    public function store(Request $request)
+    public function store(Request $request, SignupConversionService $invites)
     {
+        $request->merge(['phone' => Phone::toE164($request->input('phone'))]);
         $validated = $request->validate([
             'first_name' => 'required|string|max:255',
-            'last_name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email',
+            'last_name' => 'nullable|string|max:255',
+            'email' => 'nullable|required_without:phone|email|unique:users,email',
+            'phone' => ['nullable', 'unique:users,phone_number', fn ($attribute, $value, $fail) => Phone::isValid($value) ?: $fail('Enter a phone number such as 0712 345 678.')],
             // "business" and "event" are host accounts with their own wording and pages (App\Support\AccountType).
             'role' => 'required|in:admin,host,business,event,staff,guest',
+        ], [
+            'email.required_without' => 'Add an email or a phone number to send the invitation to.',
+            'phone.unique' => 'Another login already uses this number.',
         ]);
         $accountType = match ($validated['role']) {
             'business' => User::ACCOUNT_BUSINESS,
@@ -69,29 +75,45 @@ class UserController extends Controller
 
         $user = User::create([
             'first_name' => $validated['first_name'],
-            'last_name' => $validated['last_name'],
-            'email' => $validated['email'],
+            'last_name' => $validated['last_name'] ?? '',
+            'email' => isset($validated['email']) ? strtolower($validated['email']) : null,
+            'phone_number' => $validated['phone'] ?? null,
             'role' => $validated['role'],
             'account_type' => $accountType,
-            'username' => strtolower($validated['first_name'].'.'.$validated['last_name']),
-            'password' => Hash::make(uniqid('tena_', true)),
+            'username' => Str::slug($validated['first_name']).'-'.Str::lower(Str::random(6)),
+            'password' => Hash::make(Str::random(40)),
             'email_verified_at' => null,
         ]);
 
-        // Send password setup email via Laravel's password reset system
-        $token = Password::createToken($user);
-
-        \Mail::to($user->email)->send(new UserInvitationMail(
-            name: $user->first_name,
-            role: $user->role,
-            actionUrl: route('password.reset', ['token' => $token, 'email' => $user->email]),
-            invitedBy: auth()->user()->name ?? auth()->user()->email,
-        ));
+        $sent = $invites->invite($user, ['email', 'whatsapp'], $this->sender());
 
         NotificationService::userCreated($user, auth()->user());
 
-        return redirect()->route('admin.users.show', $user->id)
-            ->with('success', "User created. Invitation email sent to {$user->email}.");
+        return redirect()->route('admin.users.show', $user->id)->with(...$this->said($user, $sent));
+    }
+
+    /** A new link to choose a password, for someone whose link ran out or who can't get in. */
+    public function invite(User $user, SignupConversionService $invites)
+    {
+        abort_if($user->isGuest(), 404); // guests sign in with a code
+
+        return back()->with(...$this->said($user, $invites->invite($user, ['email', 'whatsapp'], $this->sender())));
+    }
+
+    private function sender(): string
+    {
+        return trim(auth()->user()->first_name.' '.auth()->user()->last_name) ?: 'The TenaFi team';
+    }
+
+    /**
+     * @param  list<string>  $sent
+     * @return array{string, string}
+     */
+    private function said(User $user, array $sent): array
+    {
+        return $sent
+            ? ['success', "Invitation sent to {$user->first_name} by ".implode(' and ', array_unique($sent)).'. It works for '.SignupConversionService::INVITE_DAYS.' days.']
+            : ['error', "The invitation to {$user->first_name} couldn’t be sent. Check their email or number, and the messaging settings."];
     }
 
     public function show(User $user)

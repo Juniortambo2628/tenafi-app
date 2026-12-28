@@ -8,7 +8,7 @@ import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import Facts, { TitledCard } from '@/Components/Dashboard/Facts';
 import GlassModal from '@/Components/GlassModal';
 import { FormActions, FormField, Select } from '@/Components/Forms/FormPrimitives';
-import { ArrowLeft, Shield, ShieldCheck, Trash2, User } from 'lucide-react';
+import { ArrowLeft, Send, Shield, ShieldCheck, Trash2, User } from 'lucide-react';
 import { useConfirm } from '@/hooks/useConfirm';
 
 const ROLES = [
@@ -27,7 +27,7 @@ export default function UserShow({ user }) {
 
     const breadcrumbs = [
         { label: 'Users', href: route('admin.users.index') },
-        { label: `${user.first_name} ${user.last_name}` },
+        { label: `${user.first_name} ${user.last_name ?? ''}`.trim() },
     ];
 
     const handleDelete = async () => {
@@ -38,6 +38,16 @@ export default function UserShow({ user }) {
             variant: 'danger',
         });
         if (ok) destroy(route('admin.users.destroy', user.id));
+    };
+
+    const sendLink = async () => {
+        const ok = await confirm({
+            title: 'Send a new link?',
+            message: `${user.first_name} gets a link to choose a password, by ${[user.email && 'email', user.phone_number && 'WhatsApp or SMS'].filter(Boolean).join(' and ')}. It works for 7 days. Their password now keeps working until they choose a new one.`,
+            confirmLabel: 'Send Link',
+            variant: 'primary',
+        });
+        if (ok) router.post(route('admin.users.invite', user.id), {}, { preserveScroll: true });
     };
 
     const handleRoleChange = () => {
@@ -61,14 +71,15 @@ export default function UserShow({ user }) {
 
     return (
         <PageShell
-                title={`${user.first_name} ${user.last_name}`}
+                title={`${user.first_name} ${user.last_name ?? ''}`.trim()}
                 breadcrumbs={breadcrumbs}
                 rootRoute="admin.dashboard"
                 actions={[
                     { label: 'Back', icon: <ArrowLeft size={16} />, href: route('admin.users.index') },
                     { label: 'Change role', variant: 'primary', icon: <Shield size={16} />, onClick: () => setEditingRole(true) },
+                    user.role !== 'guest' && { label: 'Send a new link', icon: <Send size={16} />, onClick: sendLink },
                     { label: 'Delete User', variant: 'danger', icon: <Trash2 size={16} />, disabled: processing, onClick: handleDelete },
-                ]}
+                ].filter(Boolean)}
         >
             <ViewSwitcher
                 label="User"

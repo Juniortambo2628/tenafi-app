@@ -76,9 +76,8 @@ it('always keeps an admin', function () {
 });
 
 it('turns down short and well-known passwords', function (string $password) {
-    $this->post('/register', [
-        'first_name' => 'Amina', 'last_name' => 'Otieno', 'email' => 'amina@example.com',
-        'password' => $password, 'password_confirmation' => $password,
+    $this->actingAs(User::factory()->host()->create())->put(route('password.update'), [
+        'current_password' => 'password', 'password' => $password, 'password_confirmation' => $password,
     ])->assertSessionHasErrors('password');
 })->with(['password', 'Password123!', 'P@ssw0rd2026', 'aaaaaaaaaaaa', '1234567890', 'Welcome2026!', 'TenaFi-2026', 'Short-7']);
 

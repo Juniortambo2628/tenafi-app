@@ -24,15 +24,15 @@ export default function CreateUser() {
         first_name: '',
         last_name: '',
         email: '',
+        phone: '',
         role: 'host',
     });
 
-    const { part, setPart, wrong } = useParts({ person: ['first_name', 'last_name', 'email'], role: ['role'] }, errors);
+    const { part, setPart, wrong } = useParts({ person: ['first_name', 'last_name', 'email', 'phone'], role: ['role'] }, errors);
 
     const submit = (e) => {
         e.preventDefault();
         post(route('admin.users.store'), {
-            onSuccess: () => notify.success('User created. Invitation email sent.'),
             onError: (errs) => {
                 const first = Object.values(errs)[0];
                 notify.error(Array.isArray(first) ? first[0] : 'Failed to create user.');
@@ -49,7 +49,7 @@ export default function CreateUser() {
         <PageShell
             headTitle="Create User"
                 title="Create New User"
-                subtitle="They get an email with a link to set their password."
+                subtitle="They get a link to set their password, by email, WhatsApp or SMS. It works for 7 days."
                 breadcrumbs={breadcrumbs}
                 rootRoute="admin.dashboard"
                 actions={[
@@ -81,7 +81,7 @@ export default function CreateUser() {
                                     />
                                 </FormField>
 
-                                <FormField label="Last Name" error={errors.last_name} required>
+                                <FormField label="Last Name" error={errors.last_name}>
                                     <TextInput
                                         value={data.last_name}
                                         onChange={(e) => setData('last_name', e.target.value)}
@@ -90,12 +90,21 @@ export default function CreateUser() {
                                 </FormField>
                             </div>
 
-                            <FormField label="Email Address" error={errors.email} required>
+                            <FormField label="Email Address" error={errors.email} required={!data.phone}>
                                 <TextInput
                                     type="email"
                                     value={data.email}
                                     onChange={(e) => setData('email', e.target.value)}
                                     placeholder="john@example.com"
+                                />
+                            </FormField>
+
+                            <FormField label="Phone Number" error={errors.phone} hint="For someone without an email. They sign in with the number.">
+                                <TextInput
+                                    type="tel"
+                                    value={data.phone}
+                                    onChange={(e) => setData('phone', e.target.value)}
+                                    placeholder="0712 345 678"
                                 />
                             </FormField>
                         </div>

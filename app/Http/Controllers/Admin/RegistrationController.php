@@ -110,7 +110,11 @@ class RegistrationController extends Controller
             return redirect()->back()->with('error', 'Call them first: add their name with "Edit details", then create the account.');
         }
 
-        ['user' => $user, 'sent' => $sent] = $conversion->convert($registration, $validated['channels']);
+        ['user' => $user, 'sent' => $sent, 'added' => $added] = $conversion->convert($registration, $validated['channels']);
+
+        if ($added) {
+            return redirect()->back()->with('success', "{$user->first_name} already uses TenaFi, so this place is on their account now. They’ll see it when they sign in.");
+        }
 
         $byPhone = in_array('whatsapp', $validated['channels'], true) && ! array_intersect($sent, ['whatsapp', 'sms']);
 

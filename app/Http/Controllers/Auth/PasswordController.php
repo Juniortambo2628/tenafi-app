@@ -26,6 +26,10 @@ class PasswordController extends Controller
 
         $user = $request->user();
 
+        if (! $user->email) {
+            return back();
+        }
+
         Mail::to($user->email)->send(new PasswordChangedMail(
             name: $user->first_name ?: $user->email,
             changedAt: LocalTime::now()->format('M d, Y \a\t g:i A'),

@@ -88,66 +88,11 @@ it('allows a user to logout', function () {
 |--------------------------------------------------------------------------
 */
 
-it('renders the registration page successfully', function () {
-    $response = $this->get(route('register'));
-
-    $response->assertOk();
-    $response->assertInertia(fn ($page) => $page->component('Auth/Register'));
-});
-
-it('allows a user to register with valid data', function () {
-    $response = $this->post(route('register'), [
-        'first_name' => 'John',
-        'last_name' => 'Doe',
-        'email' => 'john@example.com',
-        'password' => 'Mango-Ladder-47',
-        'password_confirmation' => 'Mango-Ladder-47',
-    ]);
-
-    $response->assertRedirect(route('dashboard'));
-    $this->assertDatabaseHas('users', [
-        'email' => 'john@example.com',
-        'first_name' => 'John',
-        'last_name' => 'Doe',
-    ]);
-    $this->assertAuthenticated();
-});
-
-it('validates required fields on registration', function () {
-    $response = $this->post(route('register'), [
-        'first_name' => '',
-        'last_name' => '',
-        'email' => '',
-        'password' => '',
-    ]);
-
-    $response->assertSessionHasErrors(['first_name', 'last_name', 'email', 'password']);
-});
-
-it('validates email uniqueness on registration', function () {
-    User::factory()->create(['email' => 'existing@example.com']);
-
-    $response = $this->post(route('register'), [
-        'first_name' => 'John',
-        'last_name' => 'Doe',
-        'email' => 'existing@example.com',
-        'password' => 'Mango-Ladder-47',
-        'password_confirmation' => 'Mango-Ladder-47',
-    ]);
-
-    $response->assertSessionHasErrors('email');
-});
-
-it('validates password confirmation on registration', function () {
-    $response = $this->post(route('register'), [
-        'first_name' => 'John',
-        'last_name' => 'Doe',
-        'email' => 'john@example.com',
-        'password' => 'Mango-Ladder-47',
-        'password_confirmation' => 'different-password',
-    ]);
-
-    $response->assertSessionHasErrors('password');
+it('sends anyone who wants to register to the sign-up form', function () {
+    $this->get(route('register'))->assertRedirect('/hosts#join');
+    $this->post('/register', ['first_name' => 'John', 'email' => 'john@example.com', 'password' => 'Mango-Ladder-47', 'password_confirmation' => 'Mango-Ladder-47']);
+    $this->assertDatabaseMissing('users', ['email' => 'john@example.com']);
+    $this->assertGuest();
 });
 
 /*
@@ -287,7 +232,7 @@ it('validates required fields on profile update', function () {
         'email' => '',
     ]);
 
-    $response->assertSessionHasErrors(['first_name', 'last_name', 'email']);
+    $response->assertSessionHasErrors(['first_name', 'email']);
 });
 
 it('validates email format on profile update', function () {

@@ -18,12 +18,15 @@ use Illuminate\Support\Facades\Mail;
  */
 class SignupAlertService
 {
-    public function notify(Registration $registration): void
+    /** @param  bool  $again  they applied before: the team hears, and they aren't welcomed twice */
+    public function notify(Registration $registration, bool $again = false): void
     {
-        $this->emailTeam($registration);
+        $this->emailTeam($registration, $again);
         $this->postWebhook($registration);
         $this->notifyAdmins($registration);
-        $this->confirmApplicant($registration);
+        if (! $again) {
+            $this->confirmApplicant($registration);
+        }
     }
 
     /**
@@ -41,11 +44,11 @@ class SignupAlertService
             ->all();
     }
 
-    private function emailTeam(Registration $registration): void
+    private function emailTeam(Registration $registration, bool $again): void
     {
-        $this->attempt('team email', function () use ($registration) {
+        $this->attempt('team email', function () use ($registration, $again) {
             if ($recipients = static::recipients()) {
-                Mail::to($recipients)->send(new SignupAlertMail($registration));
+                Mail::to($recipients)->send(new SignupAlertMail($registration, $again));
             }
         });
     }
