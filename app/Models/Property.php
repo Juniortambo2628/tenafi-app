@@ -75,6 +75,9 @@ class Property extends Model
         static::saved($forget);
         static::deleted($forget);
         static::restored($forget);
+
+        // A device is registered to one place: without it, it can be registered at another.
+        static::deleted(fn (Property $property) => $property->accessPoints()->delete());
     }
 
     /**

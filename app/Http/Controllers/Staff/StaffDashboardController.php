@@ -25,11 +25,12 @@ class StaffDashboardController extends Controller
             ->with('property:id,name')
             ->get();
 
-        $pendingOrders = Order::whereIn('property_id', $propertyIds)
-            ->where('status', 'pending')->where('payment_status', '!=', 'failed')
+        $waiting = Order::whereIn('property_id', $propertyIds)
+            ->where('status', 'pending')->where('payment_status', '!=', 'failed');
+        $pendingOrders = (clone $waiting)
             ->with(['guest:id,first_name,last_name', 'property:id,name', 'amenity:id,name'])
-            ->latest()
-            ->take(10)
+            ->oldest()
+            ->take(50)
             ->get();
 
         return Inertia::render('Staff/Dashboard', [
@@ -39,8 +40,19 @@ class StaffDashboardController extends Controller
             'stats' => [
                 'assignedProperties' => $properties->count(),
                 'totalGuests' => Guest::whereIn('property_id', $propertyIds)->count(),
-                'pendingOrders' => $pendingOrders->count(),
+                'pendingOrders' => $waiting->count(),
             ],
         ]);
+    }
+
+    /** An order at one of their properties is done. Cancelling and payments stay with the host. */
+    public function fulfil(Request $request, Order $order)
+    {
+        abort_unless($request->user()->staffProperties()->whereKey($order->property_id)->exists(), 404);
+
+        // Only one still waiting: the host may have cancelled it a moment ago.
+        $done = Order::whereKey($order->id)->where('status', 'pending')->where('payment_status', '!=', 'failed')->update(['status' => 'fulfilled']);
+
+        return back()->with($done ? 'success' : 'error', $done ? 'Order marked as done.' : 'That order isn’t waiting any more.');
     }
 }

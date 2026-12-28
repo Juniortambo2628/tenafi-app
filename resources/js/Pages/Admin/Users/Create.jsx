@@ -8,6 +8,7 @@ import PageShell from '@/Layouts/PageShell';
 import PillButton from '@/Components/Dashboard/PillButton';
 import { ChevronLeft, Shield, User } from 'lucide-react';
 import { FormField, TextInput, FormActions } from '@/Components/Forms/FormPrimitives';
+import PlaceSelect from '@/Components/Forms/PlaceSelect';
 import './Create.css';
 
 const ROLES = [
@@ -15,20 +16,21 @@ const ROLES = [
     { value: 'business', label: 'Business owner', description: 'A café, salon, shop or company with several sites: customers, reviews and marketing' },
     { value: 'event', label: 'Events', description: 'A venue or event organiser: attendees, venues and follow-ups' },
     { value: 'admin', label: 'Admin', description: 'Full platform access and management' },
-    { value: 'staff', label: 'Staff', description: 'Limited access to assigned properties' },
+    { value: 'staff', label: 'Staff', description: 'Sees guests and orders at the property they work at, and marks orders done' },
     { value: 'guest', label: 'Guest', description: 'Basic guest portal access' },
 ];
 
-export default function CreateUser() {
+export default function CreateUser({ places }) {
     const { data, setData, post, processing, errors } = useForm({
         first_name: '',
         last_name: '',
         email: '',
         phone: '',
         role: 'host',
+        property_id: '',
     });
 
-    const { part, setPart, wrong } = useParts({ person: ['first_name', 'last_name', 'email', 'phone'], role: ['role'] }, errors);
+    const { part, setPart, wrong } = useParts({ person: ['first_name', 'last_name', 'email', 'phone'], role: ['role', 'property_id'] }, errors);
 
     const submit = (e) => {
         e.preventDefault();
@@ -133,6 +135,11 @@ export default function CreateUser() {
                                 </label>
                             ))}
                         </div>
+                        {data.role === 'staff' && (
+                            <div className="mt-6">
+                                <PlaceSelect places={places} value={data.property_id} onChange={(id) => setData('property_id', id)} error={errors.property_id} />
+                            </div>
+                        )}
                         {errors.role && <p className="input-error mt-1.5">{errors.role}</p>}
                     </TitledCard>
                 )}

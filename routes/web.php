@@ -306,6 +306,7 @@ Route::middleware(['auth', 'verified', 'host'])->prefix('host')->name('host.')->
 // Staff Routes
 Route::middleware(['auth', 'verified', 'staff'])->prefix('staff')->name('staff.')->group(function () {
     Route::get('/dashboard', [StaffDashboardController::class, 'index'])->name('dashboard');
+    Route::patch('/orders/{order}', [StaffDashboardController::class, 'fulfil'])->name('orders.fulfil');
 });
 Route::prefix('g')->name('guest.')->group(function () {
     Route::get('/login', [GuestOtpController::class, 'create'])->name('login');

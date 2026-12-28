@@ -4,6 +4,7 @@ import { notify } from '@/Components/Toast';
 import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import DataTable, { Stack } from '@/Components/Dashboard/DataTable';
 import PageShell from '@/Layouts/PageShell';
+import { deletePropertyQuestion } from '@/lib/deleteProperty';
 import StatusBadge from '@/Components/Dashboard/StatusBadge';
 import TabbedModal from '@/Components/Dashboard/TabbedModal';
 import { ArrowLeftRight, Download, Eye, Home, Info, Palette, PencilLine, Plus, Trash2, Wifi, WifiOff } from 'lucide-react';
@@ -180,12 +181,7 @@ export default function PropertyIndex({ properties, stats: live = {}, addressMap
     ].filter(Boolean);
 
     const remove = async (property) => {
-        const ok = await confirm({
-            title: 'Delete Property',
-            message: `Delete "${property.name}"? This cannot be undone.`,
-            confirmLabel: 'Delete',
-            variant: 'danger',
-        });
+        const ok = await confirm(deletePropertyQuestion(property));
         if (!ok) return;
         router.delete(route('host.properties.destroy', property.id), {
             onSuccess: () => notify.success('Property deleted'),
