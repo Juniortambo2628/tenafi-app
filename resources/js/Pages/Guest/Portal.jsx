@@ -23,7 +23,7 @@ const PAYMENT_LABELS = {
     not_required: 'Ordered',
 };
 
-export default function GuestPortal({ property, amenities, guidebook_link, orders = [], guestPhone = '', mpesaEnabled = false }) {
+export default function GuestPortal({ property, amenities, guidebook_link, orders = [], stays = [], guestPhone = '', mpesaEnabled = false }) {
     const { data, setData, post, processing, errors, transform } = useForm({ amenity_id: null, phone: guestPhone || '' });
     const [payingFor, setPayingFor] = useState(null);
 
@@ -38,6 +38,15 @@ export default function GuestPortal({ property, amenities, guidebook_link, order
             preserveScroll: true,
             onSuccess: () => setPayingFor(null),
         });
+    };
+
+    // A payment that failed: ask for the number again, then send a new prompt for the same order.
+    const tryAgain = (o) => {
+        if (payingFor?.orderId !== o.id) {
+            setPayingFor({ orderId: o.id, name: o.amenity?.name, price: o.total });
+            return;
+        }
+        post(route('guest.orders.pay', o.id), { preserveScroll: true, onSuccess: () => setPayingFor(null) });
     };
 
     // While a payment is waiting on the guest's PIN, refresh the order list.
@@ -169,7 +178,7 @@ export default function GuestPortal({ property, amenities, guidebook_link, order
                                 onChange={(e) => setData('phone', e.target.value)}
                             />
                             {errors.phone && <p className="guest-portal-pay-error">{errors.phone}</p>}
-                            <p className="guest-portal-pay-hint">Tap “Pay {kes(payingFor.price)}” above, then enter your M-Pesa PIN on your phone.</p>
+                            <p className="guest-portal-pay-hint">Tap “Pay {kes(payingFor.price)}”, then enter your M-Pesa PIN on your phone.</p>
                         </div>
                     )}
 
@@ -179,12 +188,33 @@ export default function GuestPortal({ property, amenities, guidebook_link, order
                             {orders.map((o) => (
                                 <div key={o.id} className="guest-portal-order">
                                     <span>{o.amenity?.name} · {kes(o.total)}</span>
-                                    <span className={`guest-portal-order-status is-${o.payment_status}`}>{PAYMENT_LABELS[o.payment_status] || o.payment_status}</span>
+                                    <span className="flex items-center gap-2">
+                                        {payingFor?.orderId !== o.id && (
+                                            <span className={`guest-portal-order-status is-${o.payment_status}`}>{PAYMENT_LABELS[o.payment_status] || o.payment_status}</span>
+                                        )}
+                                        {o.can_retry && (
+                                            <button type="button" onClick={() => tryAgain(o)} disabled={processing} className="guest-portal-amenity-order-btn">
+                                                {payingFor?.orderId === o.id ? `Pay ${kes(o.total)}` : 'Try again'}
+                                            </button>
+                                        )}
+                                    </span>
                                 </div>
                             ))}
                         </div>
                     )}
                 </div>
+
+                {stays.length > 0 && (
+                    <div className="guest-portal-orders">
+                        <h4>Your other stays</h4>
+                        {stays.map((stay) => (
+                            <Link key={stay.id} href={route('guest.portal', { p: stay.id })} className="guest-portal-order">
+                                <span>{stay.name}</span>
+                                <ArrowRight size={16} />
+                            </Link>
+                        ))}
+                    </div>
+                )}
 
                 <div className="guest-portal-footer">
                     <div className="guest-portal-footer-badge">

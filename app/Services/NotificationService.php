@@ -6,7 +6,6 @@ use App\Models\Campaign;
 use App\Models\Event;
 use App\Models\Notification;
 use App\Models\NotificationPreference;
-use App\Models\Order;
 use App\Models\Property;
 use App\Models\Registration;
 use App\Models\User;
@@ -62,24 +61,8 @@ class NotificationService
         );
     }
 
-    public static function orderPlaced(int $orderId): void
-    {
-        $order = Order::with('guest.property')->find($orderId);
-        if (! $order || ! $order->guest?->property) {
-            return;
-        }
-
-        self::create(
-            $order->guest->property->user_id,
-            'order_placed',
-            'New Order Received',
-            "A new order has been placed by {$order->guest->first_name} {$order->guest->last_name}.",
-            ['order_id' => $orderId, 'property_id' => $order->guest->property->id]
-        );
-    }
-
     /**
-     * An alert about one of the host's properties (outage, occupancy).
+     * An alert about one of the host's properties (outage, occupancy, orders).
      */
     public static function propertyAlert(Property $property, string $type, string $title, string $message, array $data = []): ?Notification
     {
@@ -171,6 +154,7 @@ class NotificationService
             'guest_connected' => 'user',
             'campaign_completed' => 'user',
             'order_placed' => 'user',
+            'order_payment_failed' => 'user',
             'event_quote_requested' => 'user',
             'event_quoted' => 'user',
             'system_alert' => 'system',

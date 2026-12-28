@@ -4,9 +4,8 @@ import { router } from '@inertiajs/react';
 import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import PageShell from '@/Layouts/PageShell';
 import DataTable, { Stack } from '@/Components/Dashboard/DataTable';
-import { Check, CheckCircle2, CircleX, Eye, Hourglass, List, X } from 'lucide-react';
-
-const PAYMENT = { paid: 'Paid (M-Pesa)', pending: 'Awaiting M-Pesa', failed: 'Payment failed', unpaid: 'Collect at property', not_required: 'Free' };
+import { Check, CheckCircle2, CircleAlert, CircleX, Eye, Hourglass, List, X } from 'lucide-react';
+import { PAYMENT } from './payment';
 
 export default function OrderIndex({ orders, filters }) {
 
@@ -55,7 +54,7 @@ export default function OrderIndex({ orders, filters }) {
 
             <ViewSwitcher
                 label="Orders"
-                views={['all', 'pending', 'fulfilled', 'cancelled'].map((status) => ({ id: status, label: status, icon: { pending: Hourglass, fulfilled: CheckCircle2, cancelled: CircleX }[status] ?? List }))}
+                views={['all', 'pending', 'failed', 'fulfilled', 'cancelled'].map((status) => ({ id: status, label: status === 'failed' ? 'payment failed' : status, icon: { pending: Hourglass, failed: CircleAlert, fulfilled: CheckCircle2, cancelled: CircleX }[status] ?? List }))}
                 value={filters.status || 'all'}
                 onChange={(status) => handleStatusFilter(status === 'all' ? '' : status)}
             />

@@ -2,10 +2,10 @@
 
 namespace App\Services;
 
+use App\Models\Amenity;
 use App\Models\Order;
 use App\Models\Setting;
-use App\Services\Messaging\Messenger;
-use App\Support\Brand;
+use App\Models\User;
 use App\Support\Phone;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -14,15 +14,19 @@ use Illuminate\Support\Facades\Log;
  * Guest extras paid by M-Pesa on TenaFi's paybill (Admin → M-Pesa).
  *
  * A priced order sends the guest an STK prompt; Safaricom's callback marks
- * it paid, TenaFi's fee is recorded, and the host is told. Until M-Pesa is
- * set up (or extras payments are switched off), orders still go through and
- * are paid at the property.
+ * it paid and TenaFi's fee is recorded. Until M-Pesa is set up (or extras
+ * payments are switched off), orders still go through and are paid at the
+ * property.
+ *
+ * The host sees every order on the dashboard as it comes in, and gets a
+ * message (WhatsApp, SMS or email) once there is something to do: it is paid,
+ * free, or to be paid at the property. A payment that fails is told apart.
  */
 class ExtrasPaymentService
 {
     public function __construct(
         protected MpesaService $mpesa,
-        protected Messenger $messenger,
+        protected HostAlertService $alerts,
     ) {}
 
     public function enabled(): bool
@@ -36,7 +40,52 @@ class ExtrasPaymentService
     }
 
     /**
-     * Start payment for a new order.
+     * An order from a guest, kept with their own record at that property.
+     *
+     * @return array{order: Order, status: string, message: string}
+     */
+    public function place(User $user, Amenity $amenity, ?string $phone = null): array
+    {
+        $guest = $user->guestRecords()->where('property_id', $amenity->property_id)->latest()->first();
+        abort_unless($guest && $amenity->is_active, 403, 'This extra is not available at your property.');
+
+        $order = Order::create([
+            'guest_id' => $guest->id,
+            'property_id' => $amenity->property_id,
+            'amenity_id' => $amenity->id,
+            'status' => 'pending',
+            'total' => $amenity->price,
+        ]);
+        $result = $this->checkout($order, $phone ?: $guest->phone);
+        $this->tellHost($order->refresh());
+
+        return ['order' => $order] + $result;
+    }
+
+    /**
+     * Try a failed payment again: the same order, a new prompt.
+     *
+     * @return array{status: string, message: string}
+     */
+    public function retry(Order $order, ?string $phone): array
+    {
+        // Only the request that takes it from "failed" goes on, so two taps are one prompt.
+        $taken = Order::whereKey($order->id)->retryable()->update(['payment_status' => 'pending', 'mpesa_callback_token' => null]);
+        if (! $taken) {
+            return ['status' => 'failed', 'message' => 'This order can’t be paid again. Ask your host if something looks wrong.'];
+        }
+
+        $result = $this->checkout($order->refresh(), $phone ?: $order->payer_phone ?: $order->guest?->phone);
+        // The host has heard about the order; a payment at the property is news.
+        if ($result['status'] === 'unpaid') {
+            $this->tellHost($order->refresh());
+        }
+
+        return $result;
+    }
+
+    /**
+     * Start payment for an order.
      *
      * @return array{status: string, message: string}
      */
@@ -135,8 +184,8 @@ class ExtrasPaymentService
         Log::info('M-Pesa extras callback', ['result_code' => $resultCode, 'order' => $order->id, 'outcome' => $outcome]);
 
         $order->refresh();
-        if ($outcome === 'paid') {
-            $this->notifyHost($order);
+        if (in_array($outcome, ['paid', 'failed', 'amount_mismatch'], true)) {
+            $this->tellHost($order);
         }
 
         return $order;
@@ -162,21 +211,25 @@ class ExtrasPaymentService
             ? $order : null;
     }
 
-    protected function notifyHost(Order $order): void
+    /** Tell the host how this order stands: placed, paid, or its payment failed. */
+    protected function tellHost(Order $order): void
     {
-        NotificationService::orderPlaced($order->id);
+        $property = $order->property;
+        $who = $order->guest?->first_name ?: 'A guest';
+        $what = ($order->amenity?->name ?? 'an extra')." at {$property->name}";
+        $kes = 'KES '.number_format((float) $order->total);
+        $data = ['order_id' => $order->id];
 
-        $host = $order->property?->host;
-        if ($host?->phone_number) {
-            $this->messenger->send('whatsapp', $host->phone_number, sprintf(
-                '%s: %s paid KES %s for %s at %s (M-Pesa %s).',
-                Brand::name(),
-                $order->guest?->first_name ?? 'A guest',
-                number_format((float) $order->total),
-                $order->amenity?->name ?? 'an extra',
-                $order->property->name,
-                $order->mpesa_receipt,
-            ));
-        }
+        match ($order->payment_status) {
+            'paid' => $this->alerts->send($property, 'order_placed', 'Order paid',
+                "{$who} paid {$kes} for {$what} (M-Pesa {$order->mpesa_receipt}).", $data),
+            'failed' => NotificationService::propertyAlert($property, 'order_payment_failed', 'Payment failed',
+                "{$who}'s {$kes} payment for {$what} didn't go through.".($order->mpesa_receipt ? " The amount was wrong: look for M-Pesa receipt {$order->mpesa_receipt}." : ' They can try again.'), $data),
+            'pending' => NotificationService::propertyAlert($property, 'order_placed', 'New order',
+                "{$who} ordered {$what} ({$kes}). Waiting for their M-Pesa payment.", $data),
+            'unpaid' => $this->alerts->send($property, 'order_placed', 'New order',
+                "{$who} ordered {$what}. Collect {$kes} from them.", $data),
+            default => $this->alerts->send($property, 'order_placed', 'New order', "{$who} ordered {$what}. It's free.", $data),
+        };
     }
 }

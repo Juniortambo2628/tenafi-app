@@ -8,6 +8,7 @@ use App\Models\Guest;
 use App\Models\User;
 use App\Services\OtpService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
@@ -140,10 +141,8 @@ class GuestOtpController extends Controller
             ));
         }
 
-        // Link guest CRM record to user if not already linked.
-        if (! $guest->user_id) {
-            $guest->update(['user_id' => $user->id]);
-        }
+        // Every stay under this address is theirs, at every property.
+        $this->guestsWith($email)->whereNull('user_id')->each->update(['user_id' => $user->id]);
 
         if ($user->two_factor_enabled) {
             $request->session()->put('url.intended', route('guest.portal'));
@@ -169,7 +168,13 @@ class GuestOtpController extends Controller
     /** The guest with this exact address, not an accented look-alike. */
     private function guestWith(string $email): ?Guest
     {
-        return Guest::where('email', $email)->get()->first(fn (Guest $guest) => Str::lower($guest->email) === $email);
+        return $this->guestsWith($email)->first();
+    }
+
+    /** @return Collection<int, Guest> their record at each property, the exact address only */
+    private function guestsWith(string $email): Collection
+    {
+        return Guest::where('email', $email)->latest('id')->get()->filter(fn (Guest $guest) => Str::lower($guest->email) === $email);
     }
 
     /**

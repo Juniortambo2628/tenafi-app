@@ -147,7 +147,8 @@ class MpesaExtrasTest extends TestCase
         $this->order();
 
         $this->assertSame('not_required', Order::sole()->payment_status);
-        Http::assertNothingSent();
+        Http::assertNotSent(fn (Request $r) => str_contains($r->url(), 'stkpush'));
+        Http::assertSent(fn (Request $r) => str_contains((string) ($r['text']['body'] ?? ''), "Wanjiru ordered Late checkout at Sunset Villa. It's free.")); // the host hears
     }
 
     public function test_admin_configures_the_paybill_and_secrets_stay_encrypted(): void
