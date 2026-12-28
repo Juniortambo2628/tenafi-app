@@ -213,7 +213,7 @@ class PublicPageController extends Controller
         ]], '/'.request()->path());
     }
 
-    private function render(string $component, array $props, ?array $pageSeo, string $path, bool $index = true): Response
+    protected function render(string $component, array $props, ?array $pageSeo, string $path, bool $index = true): Response
     {
         $site = LandingPage::siteSections();
 

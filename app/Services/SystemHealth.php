@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\ErasureRequest;
 use App\Support\LocalTime;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -18,6 +19,7 @@ class SystemHealth
     {
         Health::check('queue', $this->queue(...), 'Background jobs');
         Health::check('backups', $this->backups(...), 'Backups');
+        Health::check('delete-requests', $this->deleteRequests(...), 'Requests to delete details');
 
         return collect(Health::run()['checks'])
             ->map(fn ($check, $name) => ['name' => $name] + array_intersect_key($check, array_flip(['label', 'status', 'message'])))
@@ -46,6 +48,18 @@ class SystemHealth
             $last === null => Check::warning('No nightly backup yet. The first is made at 2:30 in the morning.'),
             $last->lt(now()->subHours(26)) => Check::error('The last nightly backup was made '.$last->diffForHumans().'.'),
             default => Check::ok('Last made '.LocalTime::of($last)->format('j M, H:i').', kept for 14 nights'),
+        };
+    }
+
+    /** Each has a date it must be dealt with by. */
+    private function deleteRequests(): Check
+    {
+        $due = ErasureRequest::where('status', ErasureRequest::RECEIVED)->where('due_at', '<', now()->addDays(3))->min('due_at');
+
+        return match (true) {
+            $due === null => Check::ok('None due in the next 3 days'),
+            Carbon::parse($due)->isPast() => Check::error('One is past its date. Open Admin → Delete Requests.'),
+            default => Check::warning('One is due by '.LocalTime::of(Carbon::parse($due))->format('j F').'. Open Admin → Delete Requests.'),
         };
     }
 }

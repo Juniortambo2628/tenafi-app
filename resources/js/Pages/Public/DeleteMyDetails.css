@@ -1,0 +1,36 @@
+@reference "../../../css/theme.css";
+
+.delete-details {
+    @apply mx-auto mt-10 grid max-w-5xl items-start gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-14;
+}
+
+/* Clear of the fixed top bar when it scrolls into view. */
+.delete-details__form {
+    @apply scroll-mt-32;
+}
+
+.delete-details__lists h2 {
+    @apply mb-3 mt-8 text-lg font-semibold text-ink first:mt-0;
+}
+
+.delete-details__lists ul {
+    @apply list-disc space-y-2 pl-5;
+}
+
+.delete-details__lists li,
+.delete-details__lists p {
+    @apply text-sm leading-relaxed text-body;
+}
+
+.delete-details__lists p {
+    @apply mt-8;
+}
+
+.delete-details__confirm {
+    @apply flex flex-col items-center;
+}
+
+/* As the form's own button (the kit's ErasureRequestForm). */
+.delete-details__button {
+    @apply inline-flex items-center justify-center rounded-full bg-fill px-6 py-3 text-sm font-semibold text-on-ink transition-colors hover:bg-fill-hover disabled:opacity-60;
+}

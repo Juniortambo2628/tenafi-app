@@ -1,11 +1,13 @@
 <?php
 
+use App\Privacy\PersonEraser;
 use App\Services\Backups;
 use Okjt\Kit\Backups\BackupCreated;
 
 /*
  * The OKJT kit's settings (okjt/laravel-kit). Only its security headers,
- * backups and health checks are used here, so the package isn't auto-discovered (composer.json) and its
+ * backups, health checks and requests to delete someone's details are used
+ * here, so the package isn't auto-discovered (composer.json) and its
  * routes, schedule and commands stay out.
  */
 return [
@@ -26,6 +28,10 @@ return [
 
     // Admin → System and the morning notice (App\Services\SystemHealth adds background jobs and backups).
     'health' => ['defaults' => ['database', 'cache', 'mail', 'storage', 'app'], 'checks' => [], 'scheduler' => false],
+
+    // /delete-my-details and Admin → Delete Requests. Nothing is deleted by age:
+    // TODO(legal review): how long guests, visitors, staff sign-ins and payments are kept (retention).
+    'privacy' => ['erasure_days' => 14, 'erasers' => [PersonEraser::class], 'retention' => [], 'per_workspace' => false],
 
     'security_headers' => [
         'enabled' => true,

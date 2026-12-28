@@ -168,6 +168,7 @@ export default function PublicLayout({ site = {}, page, seo = {}, joinHref = '#p
                             <div className="welcome-footer-bottom-links">
                                 <a href="/privacy" className="welcome-footer-bottom-link">Privacy</a>
                                 <a href="/terms" className="welcome-footer-bottom-link">Terms</a>
+                                <a href="/delete-my-details" className="welcome-footer-bottom-link">Delete My Details</a>
                                 <button onClick={() => setShowCookieDetails(true)} className="welcome-footer-bottom-link">Cookies</button>
                             </div>
                         </div>

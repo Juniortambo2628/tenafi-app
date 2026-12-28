@@ -133,11 +133,7 @@ class AccountCloser
         DB::table('wifi_events')->whereIn('property_id', $places)->delete();
         DB::table('staff_connections')->whereIn('property_id', $places)->delete();
         $guests()->whereNotIn('id', $paying)->forceDelete();
-        $guests()->update([
-            'first_name' => 'Former guest', 'last_name' => null, 'email' => null, 'phone' => null, 'user_id' => null,
-            'external_id' => null, 'device_mac' => null, 'birthday' => null, 'notes' => null, 'review_token' => null,
-            'consent_text' => null, 'marketing_opt_in' => false, 'deleted_at' => now(),
-        ]);
+        Guest::forget($guests()->pluck('id'));
 
         DB::table('access_points')->whereIn('property_id', $places)->delete();
         DB::table('staff_property')->whereIn('property_id', $places)->delete();

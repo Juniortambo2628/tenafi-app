@@ -12,7 +12,7 @@ import { quiet, signIn } from './sign-in.js';
 const PEOPLE = {
     admin: {
         email: 'admin@tena.com',
-        pages: ['dashboard', 'devices', 'event-quotes', 'hosts', 'hosts/2', 'landing', 'mpesa', 'payments', 'payments/hosts', 'policies', 'policies/create', 'policies/privacy-policy', 'policies/privacy-policy/edit', 'registrations', 'settings', 'system', 'transfers', 'users', 'users/2', 'users/create', 'wifi'].map((page) => `/admin/${page}`),
+        pages: ['dashboard', 'delete-requests', 'devices', 'event-quotes', 'hosts', 'hosts/2', 'landing', 'mpesa', 'payments', 'payments/hosts', 'policies', 'policies/create', 'policies/privacy-policy', 'policies/privacy-policy/edit', 'registrations', 'settings', 'system', 'transfers', 'users', 'users/2', 'users/create', 'wifi'].map((page) => `/admin/${page}`),
     },
     host: {
         email: 'host@tena.com',

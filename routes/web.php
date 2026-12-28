@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\AdminPaymentController;
 use App\Http\Controllers\Admin\AdminTransferController;
 use App\Http\Controllers\Admin\BillingSwitchController;
 use App\Http\Controllers\Admin\BrandingController;
+use App\Http\Controllers\Admin\DeleteRequestController;
 use App\Http\Controllers\Admin\DeviceAgreementController;
 use App\Http\Controllers\Admin\EmailImageController;
 use App\Http\Controllers\Admin\EventQuoteController;
@@ -26,6 +27,7 @@ use App\Http\Controllers\CallbackController;
 use App\Http\Controllers\CampaignTrackingController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DeleteDetailsController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventPaymentController;
@@ -77,7 +79,8 @@ Route::get('/sitemap.xml', function () {
     $paths = LandingPage::where('is_routable', true)->where('is_active', true)->orderBy('sort_order')->get()
         ->reject(fn (LandingPage $page) => $page->slug === 'pricing' && ! PublicPageController::pricingPageEnabled())
         ->map->path()
-        ->merge(array_map(fn ($path) => "/{$path}", array_keys(config('public_pages.policies'))));
+        ->merge(array_map(fn ($path) => "/{$path}", array_keys(config('public_pages.policies'))))
+        ->push('/delete-my-details');
 
     $xml = '<?xml version="1.0" encoding="UTF-8"?>';
     $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
@@ -98,6 +101,11 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
 Route::post('/api/signups', [SignupController::class, 'store'])->name('signups.store');
 Route::post('/api/callbacks', [CallbackController::class, 'store'])->middleware('throttle:10,10')->name('callbacks.store');
 Route::post('/api/track', [TrackController::class, 'store'])->name('track');
+// "Delete my details": the email's link opens a question (GET); its button confirms (POST), so link scanners can't.
+Route::get('/delete-my-details', [DeleteDetailsController::class, 'page'])->name('delete-details');
+Route::post('/api/delete-my-details', [DeleteDetailsController::class, 'store'])->name('delete-details.store');
+Route::get('/delete-my-details/{erasure}', [DeleteDetailsController::class, 'confirmPage'])->whereNumber('erasure')->middleware('signed')->name('delete-details.confirm');
+Route::post('/delete-my-details/{erasure}', [DeleteDetailsController::class, 'confirm'])->whereNumber('erasure')->middleware('signed');
 Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
 
 // Admin Routes
@@ -120,6 +128,10 @@ Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.'
     Route::post('/users/{user}/invite', [UserController::class, 'invite'])->middleware('throttle:10,1')->name('users.invite');
     Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
     Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+    Route::get('/delete-requests', [DeleteRequestController::class, 'index'])->name('delete-requests.index');
+    Route::get('/delete-requests/{erasure}', [DeleteRequestController::class, 'preview'])->name('delete-requests.preview');
+    Route::post('/delete-requests/{erasure}/erase', [DeleteRequestController::class, 'erase'])->name('delete-requests.erase');
+    Route::post('/delete-requests/{erasure}/decline', [DeleteRequestController::class, 'decline'])->name('delete-requests.decline');
     Route::get('/system', [SystemController::class, 'index'])->name('system.index');
 
     // Pay per event: organisers' quote requests and the prices set for them
