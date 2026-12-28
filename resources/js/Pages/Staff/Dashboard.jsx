@@ -6,6 +6,7 @@ import { PAYMENT } from '@/Pages/Host/Orders/payment';
 import PageShell from '@/Layouts/PageShell';
 import { Rows, TitledCard } from '@/Components/Dashboard/Facts';
 import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
+import { formatDay } from '@/lib/dates';
 
 const nameOf = (person) => [person?.first_name, person?.last_name].filter(Boolean).join(' ') || 'Guest';
 
@@ -77,7 +78,7 @@ export default function StaffDashboard({ properties, recentGuests, pendingOrders
                             id: guest.id,
                             title: nameOf(guest),
                             sub: guest.property?.name,
-                            end: new Date(guest.created_at).toLocaleDateString(),
+                            end: formatDay(guest.created_at),
                         }))}
                     />
                 </TitledCard>

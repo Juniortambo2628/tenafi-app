@@ -10,6 +10,7 @@ import { T, useTerms } from '@/Components/Dashboard/Terms';
 import { csrfHeaders } from '@/Support/csrf';
 import '../Properties/Splash.css';
 import './Builder.css';
+import { formatDayTime } from '@/lib/dates';
 
 // WhatsApp falls back to SMS when it can't be delivered (see Messenger).
 const CHANNELS = [
@@ -211,7 +212,7 @@ export default function MarketingBuilder({ campaign, properties = [], splashOffe
     const sms = smsSegments(`${data.content}\n${STOP_FOOTER}`);
     const isBroadcast = data.trigger_event === 'Custom Date';
     const timing = isBroadcast
-        ? (data.scheduled_at ? `Sends once on ${new Date(data.scheduled_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}` : 'Sends once, as soon as you launch')
+        ? (data.scheduled_at ? `Sends once on ${formatDayTime(data.scheduled_at)}` : 'Sends once, as soon as you launch')
         : (() => {
             const trigger = TRIGGERS.find(x => x.value === data.trigger_event);
             return data.trigger_delay === 'Instant'
@@ -221,7 +222,7 @@ export default function MarketingBuilder({ campaign, properties = [], splashOffe
     const checks = [
         [!!data.name.trim(), 'Campaign has a name'],
         [!!data.content.trim(), 'Message written'],
-        [data.type !== 'email' || !!(data.subject || data.name).trim(), 'Email has a subject'],
+        ...(data.type === 'email' ? [[!!(data.subject || data.name).trim(), 'Email has a subject']] : []),
         [channels[data.type] !== false, channels[data.type] === false ? `${data.type === 'sms' ? 'SMS' : 'WhatsApp'} isn't set up yet: it can't be launched. Email works.` : 'Channel is connected'],
         [(reach ?? 0) > 0 || !isBroadcast, isBroadcast ? `${reach ?? '…'} guests will receive it` : 'Reaches guests as they qualify'],
     ];

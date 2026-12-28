@@ -42,7 +42,7 @@ export default function MarketingIndex({ campaigns, stats, messagesLeft = null, 
         {
             header: 'Campaign',
             accessorKey: 'name',
-            cell: ({ row: { original: campaign } }) => <Stack title={campaign.name} sub={`Last sent ${campaign.last_sent}`} />,
+            cell: ({ row: { original: campaign } }) => <Stack title={campaign.name} sub={campaign.last_sent ? `Last sent ${campaign.last_sent}` : campaign.sent ? 'Sent' : 'Not sent yet'} />,
         },
         {
             header: 'Type',

@@ -32,7 +32,7 @@ class PasswordController extends Controller
 
         Mail::to($user->email)->send(new PasswordChangedMail(
             name: $user->first_name ?: $user->email,
-            changedAt: LocalTime::now()->format('M d, Y \a\t g:i A'),
+            changedAt: LocalTime::now()->format('j M Y \a\t H:i'),
             ipAddress: $request->ip(),
             device: $request->userAgent(),
         ));

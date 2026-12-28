@@ -11,6 +11,7 @@ import DataTable, { Stack } from '@/Components/Dashboard/DataTable';
 import { BellOff, Download, Edit2, Eye, Megaphone, Plus, Trash2, Users } from 'lucide-react';
 import StayDates, { stayText } from '@/Components/Guests/StayDates';
 import { T, useTerms } from '@/Components/Dashboard/Terms';
+import { formatDay } from '@/lib/dates';
 
 // Inline: the legacy Bootstrap sheet's label rule outranks Tailwind's layered `flex`.
 const consentRow = { display: 'flex', alignItems: 'flex-start', gap: 12 };
@@ -114,7 +115,7 @@ export default function GuestIndex({ guests, counts, filters, properties }) {
             id: 'seen',
             header: 'Last seen',
             accessorFn: (guest) => guest.last_connected,
-            cell: ({ getValue }) => (getValue() ? new Date(getValue()).toLocaleDateString() : 'Never'),
+            cell: ({ getValue }) => formatDay(getValue(), 'Never'),
         },
         isRentals && { id: 'stay', header: 'Stay', accessorFn: (guest) => stayText(guest) || 'No dates', enableSorting: false, meta: { detailOnly: true } },
         { id: 'number', header: 'ID', accessorFn: (guest) => guest.id, meta: { detailOnly: true } },

@@ -105,7 +105,7 @@ class AdminDashboardController extends Controller
         for ($i = 13; $i >= 0; $i--) {
             $date = Carbon::now()->subDays($i);
             $dailyGuests[] = [
-                'name' => $date->format('M d'),
+                'name' => $date->format('j M'),
                 'guests' => Guest::whereDate('created_at', $date)->count(),
             ];
         }

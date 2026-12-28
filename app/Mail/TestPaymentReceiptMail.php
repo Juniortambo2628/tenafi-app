@@ -40,7 +40,7 @@ class TestPaymentReceiptMail extends Mailable
                 'amount' => $this->amount,
                 'receipt_number' => 'TEST_'.strtoupper(uniqid()),
                 'transaction_id' => 'TXN_TEST_'.time(),
-                'date' => now()->format('M d, Y H:i'),
+                'date' => now()->format('j M Y, H:i'),
                 'custom_heading' => Setting::getValue('receipt_email_heading', 'Payment Received!'),
                 'custom_body' => Setting::getValue('receipt_email_body', ''),
             ],

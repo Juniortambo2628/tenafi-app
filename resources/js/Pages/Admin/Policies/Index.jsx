@@ -9,6 +9,7 @@ import { FileText, Globe, PencilLine, Plus, Eye, Edit3, Trash2, ToggleRight } fr
 import { notify } from '@/Components/Toast';
 import { useConfirm } from '@/hooks/useConfirm';
 import { safeRoute } from '@/lib/route';
+import { formatDay } from '@/lib/dates';
 
 const typeLabels = {
     privacy_policy: 'Privacy Policy',
@@ -62,7 +63,7 @@ export default function PolicyIndex({ policies }) {
             header: 'Status',
             cell: ({ getValue }) => <StatusBadge status={getValue()} colors={{ published: 'success' }} />,
         },
-        { id: 'effective_date', accessorFn: (item) => item.effective_date, header: 'Effective date', cell: ({ getValue }) => (getValue() ? new Date(getValue()).toLocaleDateString() : '-') },
+        { id: 'effective_date', accessorFn: (item) => item.effective_date, header: 'Effective date', cell: ({ getValue }) => formatDay(getValue(), '-') },
     ];
 
     const tableActions = [

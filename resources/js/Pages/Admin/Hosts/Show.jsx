@@ -9,6 +9,7 @@ import { ArrowLeft, Building2, Save, Trash2, User } from 'lucide-react';
 import { useConfirm } from '@/hooks/useConfirm';
 import { notify } from '@/Components/Toast';
 import { FormActions, FormField, Select } from '@/Components/Forms/FormPrimitives';
+import { formatDay } from '@/lib/dates';
 
 // App\Support\AccountType: what the account is called and which pages it gets.
 const TYPES = [['host', 'Rentals'], ['business', 'Business'], ['event', 'Events']];
@@ -63,7 +64,7 @@ export default function HostShow({ host, closing }) {
             />
 
             {view === 'profile' && (
-                <TitledCard title="Profile" text={`Joined ${new Date(host.created_at).toLocaleDateString()}`}>
+                <TitledCard title="Profile" text={`Joined ${formatDay(host.created_at)}`}>
                     <Facts items={[
                         ['Email', host.email],
                         ['Phone', host.phone_number],

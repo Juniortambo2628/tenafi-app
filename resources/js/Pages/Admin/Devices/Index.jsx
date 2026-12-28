@@ -10,6 +10,7 @@ import GlassModal from '@/Components/GlassModal';
 import { FormField, TextInput, TextArea, Select, FormActions } from '@/Components/Forms/FormPrimitives';
 import { notify } from '@/Components/Toast';
 import './Index.css';
+import { formatDay, formatDayTime } from '@/lib/dates';
 
 const kes = (n) => `KES ${Number(n || 0).toLocaleString()}`;
 const COLORS = {
@@ -60,7 +61,7 @@ export default function Devices({ agreements, clients, sites, devices, statuses,
             accessorFn: (a) => `${a.device_type} ${a.serial_number || ''}`,
             cell: ({ row: { original: a } }) => <Stack title={deviceName(devices, a.device_type)} sub={a.serial_number || 'No serial'} />,
         },
-        { id: 'next', header: 'Next due', accessorFn: (a) => a.next_due_on || '', meta: { width: '7.5rem' }, cell: ({ row: { original: a } }) => (a.next_due_on ? new Date(a.next_due_on).toLocaleDateString() : '—') },
+        { id: 'next', header: 'Next due', accessorFn: (a) => a.next_due_on || '', meta: { width: '7.5rem' }, cell: ({ row: { original: a } }) => formatDay(a.next_due_on) },
         { id: 'balance', header: 'Balance', meta: { width: '7.5rem' }, accessorFn: (a) => a.balance_kes, cell: ({ row: { original: a } }) => kes(a.balance_kes) },
         {
             id: 'late',
@@ -301,7 +302,7 @@ function AgreementDetails({ agreement: a, onClose, devices, statuses }) {
                                 {e.type === 'status' && e.meta && <> · {statuses[e.meta.from] || e.meta.from} → {statuses[e.meta.to] || e.meta.to}</>}
                                 {e.type === 'payment' && e.meta && <> · {kes(e.meta.amount_kes)} for #{e.meta.instalment}</>}
                                 {e.note && <> · {e.note}</>}
-                                <small>{new Date(e.at).toLocaleString()}{e.by && ` · ${e.by}`}</small>
+                                <small>{formatDayTime(e.at)}{e.by && ` · ${e.by}`}</small>
                             </li>
                         ))}
                     </ul>

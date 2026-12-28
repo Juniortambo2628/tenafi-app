@@ -6,6 +6,7 @@ import Facts, { TitledCard } from '@/Components/Dashboard/Facts';
 import StatusBadge from '@/Components/Dashboard/StatusBadge';
 import { ArrowLeft, MapPin, Power, Router, Trash2 } from 'lucide-react';
 import { useConfirm } from '@/hooks/useConfirm';
+import { formatDay, formatDayTime } from '@/lib/dates';
 
 export default function AccessPointShow({ accessPoint }) {
     const [view, setView] = useState('device');
@@ -60,8 +61,8 @@ export default function AccessPointShow({ accessPoint }) {
                     ['Status', <StatusBadge status={accessPoint.status} />],
                     ['MAC address', accessPoint.mac_address],
                     ['Connected clients', accessPoint.connected_clients_count],
-                    ['Last seen', accessPoint.last_seen ? new Date(accessPoint.last_seen).toLocaleString() : 'Never'],
-                    ['Added', new Date(accessPoint.created_at).toLocaleDateString()],
+                    ['Last seen', formatDayTime(accessPoint.last_seen, 'Never')],
+                    ['Added', formatDay(accessPoint.created_at)],
                 ] : [
                     ['Property', accessPoint.property?.name || 'Unknown'],
                     ['Address', accessPoint.property?.address || 'No address'],

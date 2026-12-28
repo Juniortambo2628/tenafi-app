@@ -69,3 +69,17 @@ it('allows pausing an active campaign', function () {
     $response->assertSessionHas('success');
     expect($campaign->fresh()->status)->toBe('paused');
 });
+
+it('says when a campaign was last sent, not when it was last changed', function () {
+    $this->travelTo('2027-01-20 09:00:00');
+    $host = User::factory()->host()->create();
+    $guest = Guest::factory()->create(['property_id' => Property::factory()->create(['user_id' => $host->id])->id]);
+    Campaign::factory()->create(['user_id' => $host->id, 'name' => 'Draft', 'status' => 'draft', 'total_sent' => 0]);
+    $sent = Campaign::factory()->create(['user_id' => $host->id, 'name' => 'Sent', 'total_sent' => 1]);
+    $sent->recipients()->create(['guest_id' => $guest->id])->forceFill(['created_at' => '2027-01-05 08:00:00'])->save();
+
+    $campaigns = collect($this->actingAs($host)->get(route('host.marketing.index'))->viewData('page')['props']['campaigns'])->keyBy('name');
+
+    expect($campaigns['Draft'])->sent->toBeFalse()->last_sent->toBeNull()
+        ->and($campaigns['Sent'])->sent->toBeTrue()->last_sent->toBe('5 Jan 2027');
+});

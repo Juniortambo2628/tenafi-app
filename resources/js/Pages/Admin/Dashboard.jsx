@@ -10,6 +10,7 @@ import { motion } from 'framer-motion';
 import './Dashboard.css';
 import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import { BRAND_COLORS } from '@/constants';
+import { formatDay } from '@/lib/dates';
 
 const VIEWS = [
     { id: 'overview', label: 'Overview', icon: <Activity size={14} /> },
@@ -105,7 +106,7 @@ export default function AdminDashboard({ stats, hosts, recentRegistrations, anal
                                     id: reg.id,
                                     title: [reg.first_name, reg.last_name].filter(Boolean).join(' ') || 'Call-back request',
                                     sub: [reg.property_count && `${reg.property_count} ${reg.property_count === 1 ? 'property' : 'properties'}`, sentence(reg.property_type)].filter(Boolean).join(' · '),
-                                    end: new Date(reg.created_at).toLocaleDateString(),
+                                    end: formatDay(reg.created_at),
                                 }))}
                             />
                         </TitledCard>

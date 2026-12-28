@@ -11,8 +11,8 @@ import { ArrowLeft, BadgeCheck, MapPin, Palette, PencilLine, QrCode, Radio, Tras
 import { useTerms } from '@/Components/Dashboard/Terms';
 import { useConfirm } from '@/hooks/useConfirm';
 import WifiQrCard from '@/Components/Properties/WifiQrCard';
+import { formatDayTime as when } from '@/lib/dates';
 
-const when = (iso) => (iso ? new Date(iso).toLocaleString() : '—');
 
 export default function PropertyShow({ property, wifi = {}, staffWifi = null, wifiQrEnabled = false }) {
     const { confirm, ConfirmDialogEl } = useConfirm();
