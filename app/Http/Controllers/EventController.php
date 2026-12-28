@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Event;
 use App\Models\User;
 use App\Services\Billing\PlanPricing;
+use App\Support\LocalTime;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -50,7 +51,7 @@ class EventController extends Controller
                 'answer' => $g->pivot->answer,
                 'first_seen_at' => $g->pivot->first_seen_at,
                 // Joined the venue's list before this event started: a returning attendee.
-                'returning' => $g->created_at && $g->created_at->lt($event->starts_on),
+                'returning' => $g->created_at && $g->created_at->lt(LocalTime::startOfDay($event->starts_on)),
                 'opted_in' => (bool) $g->marketing_opt_in,
             ]);
 
@@ -61,7 +62,7 @@ class EventController extends Controller
             'attendees' => $attendees,
             'stats' => [
                 'attendees' => $event->attendees_count,
-                'returning' => (clone $all)->where('guests.created_at', '<', $event->starts_on)->count(),
+                'returning' => (clone $all)->where('guests.created_at', '<', LocalTime::startOfDay($event->starts_on))->count(),
                 'optedIn' => (clone $all)->where('guests.marketing_opt_in', true)->count(),
                 'answered' => (clone $all)->whereNotNull('event_guest.answer')->count(),
             ],

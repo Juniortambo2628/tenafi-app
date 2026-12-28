@@ -11,6 +11,7 @@ use App\Services\CampaignAutomation;
 use App\Services\CampaignDispatcher;
 use App\Services\MarketingInsights;
 use App\Services\Messaging\Messenger;
+use App\Support\LocalTime;
 use App\Support\SplashDesign;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -39,9 +40,9 @@ class MarketingController extends Controller
                 'performance' => $c->total_sent > 0
                     ? $c->open_rate.'% Open rate'
                     : '-',
-                'last_sent' => $c->updated_at->isToday()
+                'last_sent' => LocalTime::of($c->updated_at)->isToday()
                     ? $c->updated_at->diffForHumans()
-                    : ($c->updated_at->isYesterday() ? 'Yesterday' : $c->updated_at->format('M j')),
+                    : (LocalTime::of($c->updated_at)->isYesterday() ? 'Yesterday' : LocalTime::show($c->updated_at, 'M j')),
             ]);
 
         $reachable = app(CampaignDispatcher::class)
@@ -103,7 +104,7 @@ class MarketingController extends Controller
         $validated = $request->validate($this->rules(required: true));
 
         $campaign = Campaign::create([
-            ...collect($validated)->except('launch')->all(),
+            ...$this->toSave($validated),
             'user_id' => Auth::id(),
             'status' => 'draft',
         ]);
@@ -138,13 +139,28 @@ class MarketingController extends Controller
             'status' => 'sometimes|in:draft,paused,archived',
         ]);
 
-        $campaign->update(collect($validated)->except('launch')->all());
+        $campaign->update($this->toSave($validated));
 
         if ($request->boolean('launch') && $campaign->status !== 'active') {
             return $this->launch($campaign, $automation);
         }
 
         return redirect()->back()->with('success', 'Campaign saved.');
+    }
+
+    /**
+     * The send time is picked in Kenyan time and stored in UTC.
+     *
+     * @param  array<string, mixed>  $validated
+     * @return array<string, mixed>
+     */
+    protected function toSave(array $validated): array
+    {
+        if (array_key_exists('scheduled_at', $validated)) {
+            $validated['scheduled_at'] = LocalTime::read($validated['scheduled_at']);
+        }
+
+        return collect($validated)->except('launch')->all();
     }
 
     /**
@@ -159,7 +175,10 @@ class MarketingController extends Controller
         $messenger = app(Messenger::class);
 
         return [
-            'campaign' => $campaign,
+            'campaign' => $campaign ? [
+                ...$campaign->toArray(),
+                'scheduled_at' => $campaign->scheduled_at ? LocalTime::show($campaign->scheduled_at, 'Y-m-d\TH:i') : null,
+            ] : null,
             'properties' => $properties->map->only(['id', 'name']),
             // Event accounts can aim a campaign at one event's attendees; ?event= preselects it.
             'events' => Event::forHost(Auth::user())->orderByDesc('starts_on')->get(['id', 'name', 'starts_on'])->map->only(['id', 'name']),
@@ -168,7 +187,7 @@ class MarketingController extends Controller
                 ->map(fn ($o) => ['property_id' => $p->id, 'property' => $p->name] + $o))->values(),
             'channels' => [
                 'email' => true,
-                'whatsapp' => $messenger->configured('whatsapp'),
+                'whatsapp' => $messenger->canSend('whatsapp'),
                 'sms' => $messenger->configured('sms'),
             ],
         ];
@@ -230,16 +249,30 @@ class MarketingController extends Controller
                 ->with('error', 'Saved as a draft: write the message before launching.');
         }
 
+        if ($reason = $this->cannotSend($campaign)) {
+            return redirect()->route('host.marketing.edit', $campaign->id)->with('error', "Saved as a draft: {$reason}");
+        }
+
         $queued = $automation->activate($campaign);
 
         return redirect()->route('host.marketing.index')->with('success', $this->launchedMessage($campaign, $queued));
+    }
+
+    /** Why this campaign can't go out, or null. */
+    protected function cannotSend(Campaign $campaign): ?string
+    {
+        if (app(CampaignDispatcher::class)->canSend($campaign)) {
+            return null;
+        }
+
+        return ($campaign->type === 'sms' ? 'SMS isn’t set up yet' : 'WhatsApp and SMS aren’t set up yet').', so nothing would be sent. You can send it by email.';
     }
 
     protected function launchedMessage(Campaign $campaign, int $queued): string
     {
         return match (true) {
             ! CampaignAutomation::isBroadcast($campaign) => 'Campaign is live. Each guest gets it after "'.$campaign->trigger_event.'".',
-            $queued === 0 && $campaign->scheduled_at?->isFuture() => 'Campaign scheduled for '.$campaign->scheduled_at->format('j M Y, H:i').'.',
+            $queued === 0 && $campaign->scheduled_at?->isFuture() => 'Campaign scheduled for '.LocalTime::show($campaign->scheduled_at).'.',
             default => "Campaign activated. {$queued} guests queued for delivery.",
         };
     }
@@ -254,6 +287,10 @@ class MarketingController extends Controller
 
         if ($campaign->status === 'active') {
             return redirect()->back()->with('info', 'Campaign is already active.');
+        }
+
+        if ($reason = $this->cannotSend($campaign)) {
+            return redirect()->back()->with('error', "Not launched: {$reason}");
         }
 
         $queued = app(CampaignAutomation::class)->activate($campaign);
@@ -324,7 +361,7 @@ class MarketingController extends Controller
                 'totalDelivered' => $campaign->total_sent,
                 'openRate' => $campaign->open_rate.'%',
                 'clickRate' => $campaign->click_rate.'%',
-                'unsubscribes' => '0%',
+                'unsubscribes' => $campaign->unsubscribe_rate.'%',
             ],
         ]);
     }

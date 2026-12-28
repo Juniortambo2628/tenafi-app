@@ -5,6 +5,7 @@ namespace App\Mail;
 use App\Models\MpesaTransaction;
 use App\Models\Setting;
 use App\Support\Brand;
+use App\Support\LocalTime;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -40,7 +41,7 @@ class PaymentReceiptMail extends Mailable
                 'amount' => $this->transaction->Amount,
                 'receipt_number' => $this->transaction->MpesaReceiptNumber,
                 'transaction_id' => $this->transaction->id,
-                'date' => $this->transaction->created_at->format('M d, Y H:i'),
+                'date' => LocalTime::show($this->transaction->created_at, 'M d, Y H:i'),
                 'custom_heading' => Setting::getValue('receipt_email_heading', 'Payment Received!'),
                 'custom_body' => Setting::getValue('receipt_email_body', ''),
             ],

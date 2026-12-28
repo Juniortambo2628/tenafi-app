@@ -21,7 +21,7 @@ const PARTS = {
     staff_ssid: 'staff', staff_email_domain: 'staff', visitor_log: 'visitors',
 };
 
-export default function PropertyEdit({ property, reviewDefaults = {}, reviewStats = {}, reviewEmails = null, venueUrl = null, staffWifiEnabled = false, visitorLogEnabled = false }) {
+export default function PropertyEdit({ property, reviewDefaults = {}, reviewStats = {}, reviewEmails = null, reviewChannelNow = 'whatsapp', venueUrl = null, staffWifiEnabled = false, visitorLogEnabled = false }) {
     const { confirm, ConfirmDialogEl } = useConfirm();
     const t = useTerms();
     // Occupancy alerts are for rentals only.
@@ -173,6 +173,14 @@ export default function PropertyEdit({ property, reviewDefaults = {}, reviewStat
                                 : "After check-out (or a guest's last WiFi visit), TenaFi thanks them on WhatsApp, or by SMS if WhatsApp can't reach them, and links to your review page."}{' '}
                             Each guest is asked once.
                             {reviewStats.requested > 0 && ` So far: ${reviewStats.requested} asked, ${reviewStats.clicked} opened the link.`}</p>
+                                {reviewChannelNow !== 'whatsapp' && property.review_request_channel !== 'email' && !(reviewChannelNow === 'both') && (
+                                    <p className="card-head__text mt-2" role="status">
+                                        <strong>WhatsApp and SMS aren’t set up yet.</strong>{' '}
+                                        {reviewChannelNow === 'email'
+                                            ? 'Until they are, guests with an email address are asked by email, and nobody else is.'
+                                            : 'Until they are, no guest is asked.'}
+                                    </p>
+                                )}
                             </div>
                             <label className="host-properties-edit-toggle">
                                 <input

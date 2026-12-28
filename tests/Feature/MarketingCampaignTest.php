@@ -37,6 +37,7 @@ it('activates a draft campaign', function () {
     $host = User::factory()->host()->create();
     $campaign = Campaign::factory()->create([
         'user_id' => $host->id,
+        'type' => 'email',
         'status' => 'draft',
         'target_audience' => 'all_guests',
     ]);

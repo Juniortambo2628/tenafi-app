@@ -182,7 +182,7 @@ export const HELP_ARTICLES = [
         steps: [
             'In the Splash Studio, turn on the Birthday field so customers can add theirs.',
             'Open the location’s Edit page and write a Birthday treat, e.g. “Happy birthday {guest_name}! Show this for a free slice of cake at {property_name} this week.”',
-            'Each morning TenaFi sends it on WhatsApp to customers whose birthday it is and who opted in to offers. Leave the treat empty to turn it off.',
+            'Each morning TenaFi sends it on WhatsApp to customers whose birthday it is and who opted in to offers, or by email if WhatsApp and SMS can’t reach them. Leave the treat empty to turn it off.',
         ],
         links: [{ label: 'Open WiFi Access', route: 'host.properties.index' }],
         related: ['guest-list', 'business-dashboard'],
@@ -220,7 +220,7 @@ export const HELP_ARTICLES = [
             'Activate. Results (sent, opened, clicked) appear on the campaign.',
         ],
         tips: [
-            'Every WhatsApp and SMS ends with “Reply STOP to opt out.” Replies of STOP, UNSUBSCRIBE or ACHA opt the number out of all campaigns.',
+            'Every WhatsApp and SMS ends with “Reply STOP to opt out.” Replies of STOP, UNSUBSCRIBE or ACHA opt the number out of campaigns, review requests and birthday treats, until the person ticks the offers box at WiFi sign-in again.',
             'Automations only reach people after you switch them on, so turning one on never messages your whole list.',
             'Templates you’ve used before are one tap away in the builder.',
         ],
@@ -443,7 +443,7 @@ export const HELP_ARTICLES = [
         summary: 'Why a person may not get a message.',
         body: [
             'Campaigns only go to people who opted in to offers and haven’t replied STOP. Check the person’s page in your guest list.',
-            'WhatsApp needs a number on WhatsApp; otherwise TenaFi falls back to SMS where it can. Email campaigns need an email address.',
+            'WhatsApp needs a number on WhatsApp; otherwise TenaFi falls back to SMS where it can. Email campaigns need an email address. While WhatsApp and SMS aren’t set up, those campaigns can’t be launched.',
             'Automations only reach people whose trigger (connecting, arrival, check-out) happened after the automation was switched on.',
             'If the campaign builder shows a channel as “Not connected”, it isn’t set up for your account yet: contact support.',
         ],

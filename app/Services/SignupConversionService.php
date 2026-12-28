@@ -72,6 +72,8 @@ class SignupConversionService
     }
 
     /**
+     * An invite that can't go by WhatsApp or SMS goes by email when there is one.
+     *
      * @param  list<string>  $channels
      * @return list<string> the channels the invite went out on
      */
@@ -83,7 +85,16 @@ class SignupConversionService
         ]);
         $sent = [];
 
-        if (in_array('email', $channels, true) && $user->email) {
+        if (in_array('whatsapp', $channels, true) && $user->phone_number) {
+            $result = $this->messenger->send('whatsapp', $user->phone_number,
+                "Hi {$user->first_name}, your TenaFi account is ready. Set your password to sign in (link valid for ".self::INVITE_DAYS." days): {$link}");
+
+            if ($result['success']) {
+                $sent[] = $result['channel'];
+            }
+        }
+
+        if ((in_array('email', $channels, true) || ! $sent) && $user->email) {
             try {
                 Mail::to($user->email)->send(new UserInvitationMail(
                     name: $user->first_name,
@@ -94,15 +105,6 @@ class SignupConversionService
                 $sent[] = 'email';
             } catch (\Throwable $e) {
                 Log::error('Invite email failed: '.$e->getMessage(), ['user' => $user->id]);
-            }
-        }
-
-        if (in_array('whatsapp', $channels, true) && $user->phone_number) {
-            $result = $this->messenger->send('whatsapp', $user->phone_number,
-                "Hi {$user->first_name}, your TenaFi account is ready. Set your password to sign in (link valid for ".self::INVITE_DAYS." days): {$link}");
-
-            if ($result['success']) {
-                $sent[] = $result['channel'];
             }
         }
 

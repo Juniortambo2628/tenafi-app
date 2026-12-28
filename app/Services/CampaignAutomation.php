@@ -6,6 +6,7 @@ use App\Jobs\SendCampaignJob;
 use App\Models\Campaign;
 use App\Models\CampaignRecipient;
 use App\Models\Guest;
+use App\Support\LocalTime;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 
@@ -29,7 +30,7 @@ class CampaignAutomation
 
     public const CUSTOM_DATE = 'Custom Date';
 
-    /** Check-in and check-out dates are taken to happen at these hours. */
+    /** Check-in and check-out dates are taken to happen at these hours, Kenyan time. */
     private const CHECK_IN_HOUR = 14;
 
     private const CHECKOUT_MESSAGE_HOUR = 9;
@@ -61,6 +62,11 @@ class CampaignAutomation
         $queued = 0;
 
         Campaign::where('status', 'active')->each(function (Campaign $campaign) use (&$queued) {
+            // Its channel isn't set up: it waits, and nobody is marked as sent to.
+            if (! $this->dispatcher->canSend($campaign)) {
+                return;
+            }
+
             if (static::isBroadcast($campaign)) {
                 if (! $campaign->sent_at && $campaign->scheduled_at?->isPast()) {
                     $queued += $this->sendBroadcast($campaign);
@@ -103,7 +109,7 @@ class CampaignAutomation
                 ->whereDate('check_in', '>=', $this->dateOf($since->copy()->addDay(), self::CHECK_IN_HOUR)),
             self::CHECKOUT_DAY => $query->whereNotNull('check_out')
                 ->whereDate('check_out', '<=', $this->dateOf($eventBefore, self::CHECKOUT_MESSAGE_HOUR))
-                ->whereDate('check_out', '>=', $since->toDateString()),
+                ->whereDate('check_out', '>=', LocalTime::today($since)),
             default => $query->whereRaw('1 = 0'),
         };
     }
@@ -121,11 +127,11 @@ class CampaignAutomation
     }
 
     /**
-     * The latest date whose event (at $hour that day) is at or before $moment.
+     * The latest date whose event (at $hour that day, Kenyan time) is at or before $moment.
      */
     private function dateOf(Carbon $moment, int $hour): string
     {
-        return $moment->copy()->subHours($hour)->toDateString();
+        return $moment->copy()->setTimezone(LocalTime::ZONE)->subHours($hour)->toDateString();
     }
 
     /**

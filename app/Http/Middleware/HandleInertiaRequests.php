@@ -14,6 +14,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Vite;
+use Illuminate\Support\Str;
 use Inertia\Middleware;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -87,6 +88,8 @@ class HandleInertiaRequests extends Middleware
             // Routes reach the client once, through @routes in app.blade.php; sharing them
             // here too would resend the whole route list on every visit.
             'flash' => [
+                // Tells a new message from one still in the page's props after a partial reload.
+                'key' => fn () => $request->session()->hasAny(['success', 'error', 'info']) ? (string) Str::uuid() : null,
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
                 'info' => fn () => $request->session()->get('info'),

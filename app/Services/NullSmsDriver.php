@@ -8,14 +8,12 @@ class NullSmsDriver implements SmsDriverInterface
 {
     public function send(string $to, string $message): array
     {
-        Log::info('SMS dispatch skipped (null driver)', [
-            'to' => $to,
-            'message' => $message,
-        ]);
+        // Not the message itself: it can hold a sign-in code or a private link.
+        Log::info('Message not sent: no SMS or WhatsApp service is set up', ['to' => $to]);
 
         return [
-            'success' => true,
-            'message' => 'SMS dispatch skipped: no SMS driver configured.',
+            'success' => false,
+            'message' => 'No SMS or WhatsApp service is set up.',
         ];
     }
 }

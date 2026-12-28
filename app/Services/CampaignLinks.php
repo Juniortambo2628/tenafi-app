@@ -40,25 +40,43 @@ class CampaignLinks
     }
 
     /**
-     * Swap every link for the recipient's tracked link.
+     * Swap every link for the recipient's tracked link, and keep where each went.
      */
     public static function track(string $content, CampaignRecipient $recipient, bool $html = false): string
     {
         $n = 0;
+        $recipient->update(['links' => static::links($content, $html)]);
 
         return preg_replace_callback($html ? self::HREF_URL : self::TEXT_URL, function () use (&$n, $recipient) {
             return route('campaigns.click', ['token' => $recipient->token, 'n' => $n++]);
         }, $content);
     }
 
+    /** Where link number $n in this guest's message goes: as sent, whatever the campaign says now. */
+    public static function target(CampaignRecipient $recipient, int $n): ?string
+    {
+        $links = $recipient->links ?? static::all($recipient->campaign->content, $recipient->campaign->type === 'email');
+
+        return ($links[$n] ?? null) ?: null;
+    }
+
     /**
-     * The original link number $n in the campaign's content.
+     * The links in a campaign's message, in order. Emails are tracked on their
+     * rendered HTML, so theirs are found there too.
+     *
+     * @return list<string>
      */
-    public static function target(string $content, int $n, bool $html = false): ?string
+    public static function all(?string $content, bool $email): array
+    {
+        return static::links($email ? static::emailHtml($content ?? '') : ($content ?? ''), $email);
+    }
+
+    /** @return list<string> */
+    private static function links(string $content, bool $html): array
     {
         preg_match_all($html ? self::HREF_URL : self::TEXT_URL, $content, $matches);
 
-        return html_entity_decode($matches[0][$n] ?? '') ?: null;
+        return array_map('html_entity_decode', $matches[0]);
     }
 
     public static function pixel(CampaignRecipient $recipient): string

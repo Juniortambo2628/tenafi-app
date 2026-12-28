@@ -37,6 +37,8 @@ class GuestCaptureService
             'email' => $email ?? $guest->email,
             // Opting in sticks; leaving the box unticked later doesn't withdraw it.
             'marketing_opt_in' => $guest->marketing_opt_in || ! empty($data['marketing_opt_in']),
+            // Ticking the box again lifts an earlier STOP; signing in without it doesn't.
+            'opted_out_at' => empty($data['marketing_opt_in']) ? $guest->opted_out_at : null,
             'consent_text' => $consentText,
             'consented_at' => now(),
             'birthday' => filled($data['birthday_month'] ?? null)

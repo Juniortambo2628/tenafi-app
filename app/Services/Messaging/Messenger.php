@@ -81,6 +81,12 @@ class Messenger
         return $this->driverName($channel) !== 'null';
     }
 
+    /** Whether a message on this channel can go out at all (WhatsApp may go by SMS). */
+    public function canSend(string $channel): bool
+    {
+        return $this->configured($channel) || ($channel === 'whatsapp' && $this->configured('sms'));
+    }
+
     public function driver(string $channel): SmsDriverInterface
     {
         $name = $this->driverName($channel);

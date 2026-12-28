@@ -65,7 +65,7 @@
         </div>
     @endif
 
-    <footer>Counted by {{ \App\Support\Brand::name() }} from the event's WiFi sign-in. Updated {{ now()->format('j M Y, H:i') }}.</footer>
+    <footer>Counted by {{ \App\Support\Brand::name() }} from the event's WiFi sign-in. Updated {{ \App\Support\LocalTime::now()->format('j M Y, H:i') }}.</footer>
 </main>
 </body>
 </html>

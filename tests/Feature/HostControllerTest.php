@@ -463,6 +463,7 @@ it('allows host to view campaign analytics', function () {
 
 it('allows host to activate a campaign', function () {
     $campaign = Campaign::factory()->create([
+        'type' => 'email',
         'user_id' => $this->host->id,
         'status' => 'draft',
         'target_audience' => 'all_guests',

@@ -6,6 +6,7 @@ use App\Models\AccessPoint;
 use App\Models\Guest;
 use App\Models\Property;
 use App\Models\User;
+use App\Support\LocalTime;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -26,7 +27,7 @@ class BusinessInsights
     public function for(User $user, ?Carbon $now = null): array
     {
         $now ??= now();
-        $monthStart = $now->copy()->startOfMonth();
+        $monthStart = LocalTime::startOfMonth(LocalTime::of($now));
         $ids = $user->propertyIds();
         $guests = fn () => Guest::whereIn('property_id', $ids);
 

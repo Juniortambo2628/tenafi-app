@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 class Guest extends Model
 {
@@ -51,6 +52,20 @@ class Guest extends Model
         // Set when the property changes owner: no campaigns until then (PropertyTransferService).
         'campaign_hold_until' => 'datetime',
     ];
+
+    /** The token behind this guest's review and unsubscribe links, made when first needed. */
+    public function messageToken(): string
+    {
+        if (! $this->review_token) {
+            do {
+                $token = Str::random(8);
+            } while (static::where('review_token', $token)->exists());
+
+            $this->forceFill(['review_token' => $token])->save();
+        }
+
+        return $this->review_token;
+    }
 
     /**
      * Get the property the guest is associated with.

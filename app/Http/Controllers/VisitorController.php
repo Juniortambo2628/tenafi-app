@@ -4,9 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Property;
 use App\Models\VisitorVisit;
+use App\Support\LocalTime;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -26,12 +26,13 @@ class VisitorController extends Controller
         $sites = $user->sites()->where('visitor_log', true)->orderBy('name')->get(['id', 'name']);
 
         $request->validate(['date' => 'nullable|date_format:Y-m-d', 'site' => 'nullable|integer']);
-        $day = $request->filled('date') ? Carbon::parse($request->input('date')) : today();
+        $day = $request->input('date') ?: LocalTime::today();
         $site = $sites->firstWhere('id', (int) $request->input('site'));
 
         $visits = VisitorVisit::forHost($user)->with('property:id,name')
             ->whereIn('property_id', $site ? [$site->id] : $sites->pluck('id'))
-            ->whereBetween('arrived_at', [$day->copy()->startOfDay(), $day->copy()->endOfDay()])
+            ->where('arrived_at', '>=', LocalTime::startOfDay($day))
+            ->where('arrived_at', '<', LocalTime::startOfDay($day)->addDay())
             ->latest('arrived_at')->limit(500)->get()
             ->map(fn (VisitorVisit $v) => [
                 'id' => $v->id,
@@ -47,8 +48,8 @@ class VisitorController extends Controller
         return Inertia::render('Host/Visitors/Index', [
             'visits' => $visits,
             'sites' => $sites,
-            'filters' => ['date' => $day->toDateString(), 'site' => $site?->id],
-            'isToday' => $day->isToday(),
+            'filters' => ['date' => $day, 'site' => $site?->id],
+            'isToday' => $day === LocalTime::today(),
         ]);
     }
 

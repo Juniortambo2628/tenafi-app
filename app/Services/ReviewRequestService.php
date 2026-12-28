@@ -6,11 +6,11 @@ use App\Mail\ReviewRequestMail;
 use App\Models\Guest;
 use App\Models\Property;
 use App\Services\Messaging\Messenger;
+use App\Support\LocalTime;
 use App\Support\SplashDesign;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Str;
 
 /**
  * After a stay or visit, thank the guest and ask for a review: on WhatsApp
@@ -72,13 +72,13 @@ class ReviewRequestService
         $endedBefore = now()->subHours($property->review_request_delay_hours);
         $endedAfter = now()->subDays(self::LOOKBACK_DAYS);
         // A check-out date counts as ending at CHECKOUT_HOUR that day.
-        $checkoutBefore = $endedBefore->copy()->subHours(self::CHECKOUT_HOUR)->toDateString();
+        $checkoutBefore = $endedBefore->copy()->setTimezone(LocalTime::ZONE)->subHours(self::CHECKOUT_HOUR)->toDateString();
 
         return $this->askable($property)
             ->where(fn ($q) => $q
                 ->where(fn ($q) => $q->whereNotNull('check_out')
                     ->whereDate('check_out', '<=', $checkoutBefore)
-                    ->whereDate('check_out', '>=', $endedAfter->toDateString()))
+                    ->whereDate('check_out', '>=', LocalTime::today($endedAfter)))
                 ->orWhere(fn ($q) => $q->whereNull('check_out')
                     ->whereBetween('last_connected', [$endedAfter, $endedBefore])));
     }
@@ -97,7 +97,7 @@ class ReviewRequestService
     /** Not yet asked, agreed to be contacted, and reachable on the property's channel. */
     private function askable(Property $property): Builder
     {
-        $channel = static::channel($property);
+        $channel = $this->channelNow($property);
 
         return Guest::where('property_id', $property->id)
             ->whereNull('review_requested_at')
@@ -109,7 +109,8 @@ class ReviewRequestService
             ->where(fn ($q) => match ($channel) {
                 'email' => $q->whereNotNull('email')->where('email', '!=', ''),
                 'both' => $q->whereNotNull('phone')->orWhere(fn ($q) => $q->whereNotNull('email')->where('email', '!=', '')),
-                default => $q->whereNotNull('phone'),
+                'whatsapp' => $q->whereNotNull('phone'),
+                default => $q->whereRaw('1 = 0'),
             });
     }
 
@@ -121,15 +122,31 @@ class ReviewRequestService
         return Property::reviewEmailsEnabled() ? $channel : 'whatsapp';
     }
 
+    /**
+     * The channel that works today: while WhatsApp and SMS aren't set up, email
+     * when that is allowed, else null (nobody is asked, or marked as asked).
+     */
+    public function channelNow(Property $property): ?string
+    {
+        $channel = static::channel($property);
+
+        return match (true) {
+            $channel === 'email', $this->messenger->canSend('whatsapp') => $channel,
+            Property::reviewEmailsEnabled() => 'email',
+            default => null,
+        };
+    }
+
     /** How this guest will be asked: "email" or "whatsapp", or null when they can't be reached. */
     public function channelFor(Guest $guest): ?string
     {
         $email = filled($guest->email);
 
-        return match (static::channel($guest->property)) {
+        return match ($this->channelNow($guest->property)) {
             'email' => $email ? 'email' : null,
             'both' => $email ? 'email' : ($guest->phone ? 'whatsapp' : null),
-            default => $guest->phone ? 'whatsapp' : null,
+            'whatsapp' => $guest->phone ? 'whatsapp' : null,
+            default => null,
         };
     }
 
@@ -168,15 +185,7 @@ class ReviewRequestService
      */
     public function link(Guest $guest): string
     {
-        if (! $guest->review_token) {
-            do {
-                $token = Str::random(8);
-            } while (Guest::where('review_token', $token)->exists());
-
-            $guest->forceFill(['review_token' => $token])->save();
-        }
-
-        return route('reviews.go', $guest->review_token);
+        return route('reviews.go', $guest->messageToken());
     }
 
     /**

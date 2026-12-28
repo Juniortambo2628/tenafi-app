@@ -4,7 +4,7 @@ import '../css/app.css';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { createInertiaApp, router } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
-import { ToastProvider, notify } from '@/Components/Toast';
+import { ToastProvider, notify, sayFromServer } from '@/Components/Toast';
 import { BRAND_COLORS } from '@/constants';
 import { installChunkReload } from '@okjt/ui/helpers';
 
@@ -46,6 +46,7 @@ createInertiaApp({
                 <App {...props} />
             </>
         );
+        sayFromServer(props.initialPage?.props?.flash);
     },
     progress: {
         color: BRAND_COLORS.primary,
@@ -58,6 +59,9 @@ router.on('before', (event) => {
         router.flushAll();
     }
 });
+
+// The server's own words about what was just done ("Campaign scheduled for ...").
+router.on('success', (event) => sayFromServer(event.detail?.page?.props?.flash));
 
 router.on('error', (event) => {
     const errors = event.detail?.errors;

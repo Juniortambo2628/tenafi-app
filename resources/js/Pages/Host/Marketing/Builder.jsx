@@ -218,7 +218,7 @@ export default function MarketingBuilder({ campaign, properties = [], splashOffe
         [!!data.name.trim(), 'Campaign has a name'],
         [!!data.content.trim(), 'Message written'],
         [data.type !== 'email' || !!(data.subject || data.name).trim(), 'Email has a subject'],
-        [channels[data.type] !== false, channels[data.type] === false ? `${data.type === 'sms' ? 'SMS' : 'WhatsApp'} isn't connected yet: messages won't send` : 'Channel is connected'],
+        [channels[data.type] !== false, channels[data.type] === false ? `${data.type === 'sms' ? 'SMS' : 'WhatsApp'} isn't set up yet: it can't be launched. Email works.` : 'Channel is connected'],
         [(reach ?? 0) > 0 || !isBroadcast, isBroadcast ? `${reach ?? '…'} guests will receive it` : 'Reaches guests as they qualify'],
     ];
     const stepErrors = { message: ['name', 'type', 'subject', 'content'], audience: ['target_audience', 'audience_property_id', 'audience_event_id', 'audience_from', 'audience_to'], timing: ['trigger_event', 'trigger_delay', 'scheduled_at'], review: [] };
@@ -234,7 +234,7 @@ export default function MarketingBuilder({ campaign, properties = [], splashOffe
                             <Icon size={20} />
                             <strong>{label}</strong>
                             <small>{hint}</small>
-                            {channels[value] === false && <em><AlertTriangle size={12} /> Not connected</em>}
+                            {channels[value] === false && <em><AlertTriangle size={12} /> Not set up yet</em>}
                         </button>
                     ))}
                 </div>
@@ -317,7 +317,7 @@ export default function MarketingBuilder({ campaign, properties = [], splashOffe
                     ))}
                 </div>
                 {isBroadcast ? (
-                    <Field label="Send on" hint="Leave empty to send as soon as you launch." error={errors.scheduled_at}>
+                    <Field label="Send on" hint="Kenyan time. Leave empty to send as soon as you launch." error={errors.scheduled_at}>
                         <input type="datetime-local" value={data.scheduled_at} onChange={e => setData('scheduled_at', e.target.value)} className="campaign-date" />
                     </Field>
                 ) : (

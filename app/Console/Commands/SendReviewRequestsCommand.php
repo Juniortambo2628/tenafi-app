@@ -36,7 +36,7 @@ class SendReviewRequestsCommand extends Command
         }
 
         $guests = $reviews->everyone($property)->get()->each(fn ($g) => $g->setRelation('property', $property));
-        $this->line("{$property->name}: ".$guests->count().' to ask, channel '.ReviewRequestService::channel($property).'.');
+        $this->line("{$property->name}: ".$guests->count().' to ask, channel '.($reviews->channelNow($property) ?? 'none: WhatsApp and SMS are not set up').'.');
         foreach ($guests as $guest) {
             $this->line("  {$guest->first_name} by ".$reviews->channelFor($guest));
         }

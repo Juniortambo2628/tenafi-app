@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\LocalTime;
 use App\Traits\BelongsToHost;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -36,7 +37,7 @@ class VisitorVisit extends Model
     public static function recordSignIn(Property $property, Guest $guest, string $visiting): self
     {
         $open = static::where('property_id', $property->id)->where('guest_id', $guest->id)
-            ->whereNull('left_at')->where('arrived_at', '>=', today())->latest('arrived_at')->first();
+            ->whereNull('left_at')->where('arrived_at', '>=', LocalTime::startOfDay())->latest('arrived_at')->first();
 
         if ($open) {
             $open->update(['visiting' => $visiting]);
