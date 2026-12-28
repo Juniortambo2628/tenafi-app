@@ -319,8 +319,8 @@ Route::prefix('g')->name('guest.')->group(function () {
             $property = GuestPortalController::accessibleProperty(request(), ['amenities']);
 
             return Inertia::render('Guest/Guidebook', [
-                'property' => $property,
-                'amenities' => $property->amenities,
+                'property' => GuestPortalController::forGuest($property),
+                'amenities' => $property->amenities->map->only(['id', 'name']),
             ]);
         })->name('guidebook');
     });
@@ -377,7 +377,7 @@ Route::get('/guest/s/{site}', [WifiPortalController::class, 'unifiPath'])
 // Inbound messaging: STOP/START replies and WhatsApp read receipts.
 Route::get('/api/whatsapp/webhook', [MessagingWebhookController::class, 'verifyWhatsApp'])->name('whatsapp.webhook.verify');
 Route::post('/api/whatsapp/webhook', [MessagingWebhookController::class, 'whatsApp'])->name('whatsapp.webhook');
-Route::post('/api/sms/inbound', [MessagingWebhookController::class, 'sms'])->name('sms.inbound');
+Route::post('/api/sms/inbound/{token?}', [MessagingWebhookController::class, 'sms'])->name('sms.inbound');
 
 // Campaign link and open tracking (CampaignLinks).
 // The email link opens "Unsubscribe?" (GET); pressing the button unsubscribes (POST), so link scanners can't.

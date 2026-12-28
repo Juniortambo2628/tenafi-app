@@ -35,14 +35,10 @@ class AuthenticatedSessionController extends Controller
 
         // Check if user has 2FA enabled
         if ($user->two_factor_enabled) {
-            // Store user info in session and log them out temporarily
-            $request->session()->put('2fa_user_id', $user->id);
-            $request->session()->put('2fa_user_email', $user->email);
-            $request->session()->put('2fa_remember', $request->boolean('remember'));
-
+            // Out again until they give the code.
             Auth::guard('web')->logout();
 
-            return redirect()->route('two-factor.challenge');
+            return TwoFactorController::ask($request, $user, $request->boolean('remember'));
         }
 
         $request->session()->regenerate();

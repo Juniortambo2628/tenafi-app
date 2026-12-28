@@ -108,6 +108,10 @@ class UserController extends Controller
             'last_name' => 'sometimes|string|max:255',
         ]);
 
+        if ($validated['role'] !== 'admin' && $user->isLastAdmin()) {
+            return back()->with('error', 'This is the only admin. Make someone else an admin first.');
+        }
+
         $user->update($validated);
 
         if (isset($validated['role']) && $validated['role'] !== $oldRole) {

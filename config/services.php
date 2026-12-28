@@ -60,6 +60,8 @@ return [
         'username' => env('AFRICASTALKING_USERNAME'), // "sandbox" uses the sandbox API
         'api_key' => env('AFRICASTALKING_API_KEY'),
         'from' => env('AFRICASTALKING_FROM'),          // approved sender ID, optional
+        // The end of the incoming-messages address: /api/sms/inbound/{token}
+        'inbound_token' => env('AFRICASTALKING_INBOUND_TOKEN'),
     ],
 
     'whatsapp' => [

@@ -24,7 +24,7 @@ export default function VerifyOtp({ email }) {
                         <Lock size={32} className="text-primary" />
                     </div>
                     <h1 className="guest-verify-title">Verify Code</h1>
-                    <p className="guest-verify-subtitle">Enter the 6-digit code sent to {email}.</p>
+                    <p className="guest-verify-subtitle">If {email} is on a guest list, we’ve sent it a 6-digit code. It works for 15 minutes.</p>
                 </div>
 
                 <form onSubmit={submit} className="guest-verify-form">

@@ -11,11 +11,17 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 
+use function Illuminate\Support\defer;
+
 class GuestOtpController extends Controller
 {
+    /** Wrong codes allowed before a new one is needed. */
+    private const TRIES = 5;
+
     public function __construct(
         protected OtpService $otpService,
     ) {
@@ -39,19 +45,31 @@ class GuestOtpController extends Controller
             'email' => 'required|email|max:255',
         ]);
 
-        $email = $request->input('email');
+        $email = $this->address($request);
 
-        // Verify that the email exists as a guest in at least one property.
-        $guest = Guest::where('email', $email)->first();
+        // Venues share one connection between many guests, so that limit is a wide one.
+        $limits = ['guest-code-to:'.sha1($email) => 5, 'guest-code-from:'.$request->ip() => 60];
+        foreach ($limits as $key => $most) {
+            if (RateLimiter::tooManyAttempts($key, $most)) {
+                $minutes = max(1, (int) ceil(RateLimiter::availableIn($key) / 60));
 
-        if (! $guest) {
-            return back()->withErrors(['email' => 'No guest record found with this email.']);
+                return back()->withErrors(['email' => "Too many codes asked for. Try again in {$minutes} ".Str::plural('minute', $minutes).'.']);
+            }
         }
+        foreach (array_keys($limits) as $key) {
+            RateLimiter::hit($key, 3600);
+        }
+        RateLimiter::clear($this->triesKey($email));
 
-        $this->otpService->send($email, 'guest_login', ['guest_id' => $guest->id]);
+        // The answer is the same for every address, and as quick: the code goes out after it.
+        defer(function () use ($email) {
+            if ($guest = $this->guestWith($email)) {
+                $this->otpService->send($email, 'guest_login', ['guest_id' => $guest->id]);
+            }
+        });
 
         return redirect()->route('guest.otp.verify.form', ['email' => $email])
-            ->with('success', 'A verification code has been sent to your email.');
+            ->with('success', 'If that email is on a guest list, a code is on its way to it.');
     }
 
     /**
@@ -71,26 +89,30 @@ class GuestOtpController extends Controller
     {
         $request->validate([
             'email' => 'required|email|max:255',
-            'code' => 'required|string|size:6',
+            'code' => 'required|digits:6',
         ]);
 
-        $otp = $this->otpService->verify($request->input('email'), $request->input('code'), 'guest_login');
+        $email = $this->address($request);
 
-        if (! $otp) {
-            return back()->withErrors(['code' => 'Invalid or expired verification code.']);
+        // Five tries at a code. Counted before the code is looked at, so tries sent together all count.
+        if (RateLimiter::increment($this->triesKey($email), 3600) > self::TRIES) {
+            return back()->withErrors(['code' => 'Too many wrong codes. Go back and ask for a new one.']);
         }
 
-        $guest = Guest::where('email', $request->input('email'))->first();
+        $otp = $this->otpService->verify($email, $request->input('code'), 'guest_login');
+        $guest = $otp ? $this->guestWith($email) : null;
 
         if (! $guest) {
-            return back()->withErrors(['email' => 'Guest record not found.']);
+            return back()->withErrors(['code' => 'That code isn’t right, or it has run out.']);
         }
+
+        RateLimiter::clear($this->triesKey($email));
 
         // Create or update a guest user account linked to this guest record.
         $user = User::firstOrCreate(
-            ['email' => $request->input('email')],
+            ['email' => $email],
             [
-                'username' => $request->input('email'),
+                'username' => $email,
                 'first_name' => $guest->first_name,
                 'last_name' => $guest->last_name,
                 'password' => Hash::make(Str::random(64)),
@@ -99,6 +121,18 @@ class GuestOtpController extends Controller
             ]
         );
 
+        // The database matches accented look-alikes: only this exact address will do.
+        if (Str::lower($user->email) !== $email) {
+            return back()->withErrors(['code' => 'We couldn’t sign you in with that email. Please contact support.']);
+        }
+
+        // Hosts, staff and admins can be on a guest list too. Their account stays
+        // as it is, and they sign in to it the usual way.
+        if (! $user->isGuest()) {
+            return redirect()->route('login')
+                ->with('status', 'This email has a TenaFi account. Sign in here with your password.');
+        }
+
         if ($user->wasRecentlyCreated) {
             Mail::to($user->email)->send(new WelcomeMail(
                 name: $user->first_name,
@@ -106,18 +140,36 @@ class GuestOtpController extends Controller
             ));
         }
 
-        if (! $user->isGuest()) {
-            $user->update(['role' => 'guest']);
-        }
-
         // Link guest CRM record to user if not already linked.
         if (! $guest->user_id) {
             $guest->update(['user_id' => $user->id]);
         }
 
+        if ($user->two_factor_enabled) {
+            $request->session()->put('url.intended', route('guest.portal'));
+
+            return TwoFactorController::ask($request, $user);
+        }
+
         Auth::login($user);
 
         return redirect()->route('guest.portal')->with('success', 'Welcome back.');
+    }
+
+    private function address(Request $request): string
+    {
+        return Str::lower(trim($request->input('email')));
+    }
+
+    private function triesKey(string $email): string
+    {
+        return 'guest-code-tries:'.sha1($email);
+    }
+
+    /** The guest with this exact address, not an accented look-alike. */
+    private function guestWith(string $email): ?Guest
+    {
+        return Guest::where('email', $email)->get()->first(fn (Guest $guest) => Str::lower($guest->email) === $email);
     }
 
     /**

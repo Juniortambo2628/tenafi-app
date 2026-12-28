@@ -61,7 +61,9 @@ class SubscriptionController extends Controller
 
             return back()->with('success', 'Subscription activated successfully!');
         } catch (\Exception $e) {
-            return back()->with('error', 'Payment Failed: '.$e->getMessage());
+            report($e);
+
+            return back()->with('error', 'We couldn’t confirm that payment. If you were charged, contact us with your payment reference.');
         }
     }
 

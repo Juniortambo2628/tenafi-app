@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use App\Models\Property;
 use App\Services\ExtrasPaymentService;
+use App\Support\Phone;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -33,6 +34,17 @@ class GuestPortalController extends Controller
     }
 
     /**
+     * What a guest's browser is given about the place: never the whole record,
+     * which also holds the owner's account and settings.
+     *
+     * @return array<string, mixed>
+     */
+    public static function forGuest(Property $property): array
+    {
+        return $property->only(['id', 'name', 'address', 'splash_image_path']);
+    }
+
+    /**
      * Display the guest portal for an assigned property.
      */
     public function index(Request $request, ExtrasPaymentService $payments)
@@ -41,7 +53,11 @@ class GuestPortalController extends Controller
         $property = static::accessibleProperty($request, ['accessPoints', 'host']);
 
         return Inertia::render('Guest/Portal', [
-            'property' => $property,
+            'property' => static::forGuest($property) + [
+                'wifi_name' => $property->accessPoints->first()?->ssid ?: $property->wifi_ssid,
+                // For the "Text Your Host Directly" button.
+                'host_whatsapp' => preg_replace('/\D/', '', (string) Phone::toE164($property->host?->phone_number)) ?: null,
+            ],
             'amenities' => $property->amenities()->where('is_active', true)->get()->map(fn ($a) => [
                 'id' => $a->id,
                 'name' => $a->name,

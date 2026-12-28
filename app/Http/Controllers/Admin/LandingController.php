@@ -286,7 +286,10 @@ class LandingController extends Controller
                 'trace' => $e->getTraceAsString(),
             ]);
 
-            return response()->json(['error' => $e->getMessage()], 500);
+            // The upload service's own reasons (type, size) are worded for people; anything else stays in the log.
+            $reason = $e instanceof \InvalidArgumentException ? $e->getMessage() : 'The file couldn’t be saved. Please try again, or use a smaller one.';
+
+            return response()->json(['error' => $reason], 500);
         }
 
         // The new photo is saved; now remove the old files.

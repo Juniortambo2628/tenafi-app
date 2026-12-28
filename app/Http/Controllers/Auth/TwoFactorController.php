@@ -15,6 +15,18 @@ use PragmaRX\Google2FA\Google2FA;
 
 class TwoFactorController extends Controller
 {
+    /** They have proved who they are once: hold them here until they give the code from their app. */
+    public static function ask(Request $request, User $user, bool $remember = false): RedirectResponse
+    {
+        $request->session()->put([
+            '2fa_user_id' => $user->id,
+            '2fa_user_email' => $user->email,
+            '2fa_remember' => $remember,
+        ]);
+
+        return redirect()->route('two-factor.challenge');
+    }
+
     public function create(Request $request): Response
     {
         return Inertia::render('Auth/TwoFactorChallenge', [

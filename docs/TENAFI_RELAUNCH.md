@@ -207,7 +207,7 @@ Flip any of these under Site-wide → Feature status, and every badge on every p
 
 - The app now uses a TenaFi wordmark (`public/brand/`, built from Glen's yellow logo pill) via `App\Support\Brand`. Admin → Settings → site name and logo override it everywhere: dashboard, auth pages, guest portal, captive portal, emails and favicon. Upload the official logo there when it's final, plus the og:image and the product mockups above.
 - The policy documents (Privacy, Terms, Cookies, Refunds, Acceptable Use, DPA) are now TenaFi drafts (`database/policies/tenafi.php`, v2.0). They cover the Kenya Data Protection Act, WiFi guest data, STOP opt-out, M-Pesa extras and sub-processors. Have counsel review them, then edit in Admin → Policies.
-- WhatsApp webhook: in the Meta app, set the callback URL to `/api/whatsapp/webhook`, with `WHATSAPP_VERIFY_TOKEN` and `WHATSAPP_APP_SECRET` in `.env`, and subscribe to messages. For SMS STOP, point the Africa's Talking incoming-messages callback at `/api/sms/inbound`.
+- WhatsApp webhook: in the Meta app, set the callback URL to `/api/whatsapp/webhook`, with `WHATSAPP_VERIFY_TOKEN` and `WHATSAPP_APP_SECRET` in `.env`, and subscribe to messages. For SMS STOP, point the Africa's Talking incoming-messages callback at `/api/sms/inbound/<token>`, with the same token (a long random word) in `.env` as `AFRICASTALKING_INBOUND_TOKEN`. Bookings need `PMS_WEBHOOK_SECRET` in `.env`, sent as `X-PMS-Signature`.
 - Publish the Privacy and Terms policies in Admin → Policies. Unpublished ones return 404.
 - Confirm PMS sync works in production, or set it back to "coming soon".
 - `public/index.php` points at the production `tena-core` layout. Confirm it matches the tena-fi.com host.

@@ -100,8 +100,8 @@ it('allows a user to register with valid data', function () {
         'first_name' => 'John',
         'last_name' => 'Doe',
         'email' => 'john@example.com',
-        'password' => 'Password123!',
-        'password_confirmation' => 'Password123!',
+        'password' => 'Mango-Ladder-47',
+        'password_confirmation' => 'Mango-Ladder-47',
     ]);
 
     $response->assertRedirect(route('dashboard'));
@@ -131,8 +131,8 @@ it('validates email uniqueness on registration', function () {
         'first_name' => 'John',
         'last_name' => 'Doe',
         'email' => 'existing@example.com',
-        'password' => 'Password123!',
-        'password_confirmation' => 'Password123!',
+        'password' => 'Mango-Ladder-47',
+        'password_confirmation' => 'Mango-Ladder-47',
     ]);
 
     $response->assertSessionHasErrors('email');
@@ -143,7 +143,7 @@ it('validates password confirmation on registration', function () {
         'first_name' => 'John',
         'last_name' => 'Doe',
         'email' => 'john@example.com',
-        'password' => 'Password123!',
+        'password' => 'Mango-Ladder-47',
         'password_confirmation' => 'different-password',
     ]);
 

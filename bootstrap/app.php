@@ -92,7 +92,19 @@ return Application::configure(basePath: dirname(__DIR__))
                     return response()->json(['message' => 'Unauthenticated.'], 401);
                 }
 
-                return response()->json(['error' => $e->getMessage()], $status);
+                // Our own wording: an exception's can name files, tables or classes.
+                // It is in the log. A reason given with abort(403, ...) or the like still shows.
+                $message = match (true) {
+                    $status === 404 => 'We couldn’t find that.',
+                    $status === 405 => 'That can’t be done here.',
+                    $status === 419 => 'This page has expired. Refresh it and try again.',
+                    $status === 429 => 'Too many requests. Please wait a little and try again.',
+                    $status === 503 => 'We are doing some maintenance. Please try again soon.',
+                    $status >= 500 => 'Something went wrong on our side. Please try again.',
+                    default => $e->getMessage() ?: 'We couldn’t complete that request.',
+                };
+
+                return response()->json(['message' => $message, 'error' => $message], $status);
             }
 
             // Unauthenticated web users → redirect to login
