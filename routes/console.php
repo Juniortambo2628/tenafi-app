@@ -10,7 +10,8 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 // Needs the server cron: * * * * * php artisan schedule:run
-Schedule::command('reviews:send')->hourly()->withoutOverlapping();
+// Never at night: an evening visitor hears the next morning.
+Schedule::command('reviews:send')->cron('0 8-20 * * *')->timezone('Africa/Nairobi')->withoutOverlapping();
 // Payments whose answer from M-Pesa never arrived.
 Schedule::command('payments:check')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('alerts:check')->everyFiveMinutes()->withoutOverlapping();

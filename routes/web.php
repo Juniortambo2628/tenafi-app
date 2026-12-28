@@ -258,6 +258,7 @@ Route::middleware(['auth', 'verified', 'host'])->prefix('host')->name('host.')->
         // Guests
         Route::get('/guests', [GuestController::class, 'index'])->name('guests.index');
         Route::post('/guests', [GuestController::class, 'store'])->name('guests.store');
+        Route::get('/guests/export', [GuestController::class, 'export'])->middleware('account.owner')->name('guests.export');
         Route::get('/guests/{guest}', [GuestController::class, 'show'])->name('guests.show');
         Route::match(['put', 'patch'], '/guests/{guest}', [GuestController::class, 'update'])->name('guests.update');
         Route::delete('/guests/{guest}', [GuestController::class, 'destroy'])->name('guests.destroy');

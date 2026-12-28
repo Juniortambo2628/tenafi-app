@@ -80,7 +80,7 @@ it('lets a business group its sites into regions', function () {
 
 it('words the monthly report for each account', function () {
     $organiser = User::factory()->host()->create(['account_type' => User::ACCOUNT_EVENT]);
-    $summary = app(MonthlyReportService::class)->summary($organiser, ['month' => 'October 2026', 'new_guests' => 120, 'returning_guests' => 30] + array_fill_keys(['messages_sent', 'reviews_requested', 'reviews_opened'], 0));
+    $summary = app(MonthlyReportService::class)->summary($organiser, ['month' => 'October 2026', 'new_guests' => 120, 'returning_guests' => 30] + array_fill_keys(['messages_sent', 'reviews_requested', 'reviews_opened', 'extras_sold', 'extras_kes'], 0));
 
     expect($summary)->toContain('120 new attendees')->not->toContain('guests');
 });

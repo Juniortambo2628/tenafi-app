@@ -12,15 +12,15 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
 /**
- * Birthday treats for business customers: on the customer's birthday,
- * send the business's birthday offer, once a year. Only to customers who
+ * Birthday treats for businesses' customers and rentals' past guests: on
+ * their birthday, send the place's offer, once a year. Only to people who
  * opted in to offers. On WhatsApp or SMS, or by email when that can't be sent.
  */
 class SendBirthdayTreatsCommand extends Command
 {
     protected $signature = 'birthdays:send';
 
-    protected $description = 'Send business customers their birthday treat';
+    protected $description = 'Send customers and past guests their birthday treat';
 
     public function handle(Messenger $messenger): int
     {
@@ -36,7 +36,7 @@ class SendBirthdayTreatsCommand extends Command
             ->where(fn ($q) => $q->whereNotNull('phone')->orWhereNotNull('email'))
             ->where(fn ($q) => $q->whereNull('birthday_sent_year')->orWhere('birthday_sent_year', '<', $today->year))
             ->whereHas('property', fn ($q) => $q->whereNotNull('birthday_offer')->where('birthday_offer', '!=', '')
-                ->whereHas('host', fn ($q) => $q->where('account_type', User::ACCOUNT_BUSINESS)))
+                ->whereHas('host', fn ($q) => $q->whereIn('account_type', [User::ACCOUNT_HOST, User::ACCOUNT_BUSINESS])))
             ->each(function (Guest $guest) use ($messenger, $today, &$sent) {
                 if (! AccountPlan::forProperty($guest->property)->allows('birthdays')) {
                     return;

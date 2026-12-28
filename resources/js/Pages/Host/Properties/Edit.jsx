@@ -6,7 +6,7 @@ import GlassCard from '@/Components/Dashboard/GlassCard';
 import PillButton from '@/Components/Dashboard/PillButton';
 import PageShell from '@/Layouts/PageShell';
 import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
-import { ArrowLeft, MapPin, Save, Sparkles, Star, Store, BadgeCheck, DoorOpen } from 'lucide-react';
+import { ArrowLeft, Cake, MapPin, Save, Sparkles, Star, Store, BadgeCheck, DoorOpen } from 'lucide-react';
 import { T, useTerms } from '@/Components/Dashboard/Terms';
 import { FormActions } from '@/Components/Forms/FormPrimitives';
 import { TemplateThumb } from '@/Components/Properties/SplashEditor';
@@ -17,11 +17,11 @@ import { useConfirm } from '@/hooks/useConfirm';
 // Which part a field is in, to open it when the server turns it down.
 const PARTS = {
     review_requests_enabled: 'reviews', review_url: 'reviews', review_request_delay_hours: 'reviews', review_message: 'reviews', review_request_channel: 'reviews',
-    offers: 'homepage', events: 'homepage', birthday_offer: 'homepage',
+    offers: 'homepage', events: 'homepage', birthday_offer: 'birthday',
     staff_ssid: 'staff', staff_email_domain: 'staff', visitor_log: 'visitors',
 };
 
-export default function PropertyEdit({ property, reviewDefaults = {}, reviewStats = {}, reviewEmails = null, reviewChannelNow = 'whatsapp', venueUrl = null, staffWifiEnabled = false, visitorLogEnabled = false }) {
+export default function PropertyEdit({ property, reviewDefaults = {}, reviewStats = {}, reviewEmails = null, reviewChannelNow = 'whatsapp', venueUrl = null, staffWifiEnabled = false, visitorLogEnabled = false, asksBirthday = false }) {
     const { confirm, ConfirmDialogEl } = useConfirm();
     const t = useTerms();
     // Occupancy alerts are for rentals only.
@@ -70,6 +70,7 @@ export default function PropertyEdit({ property, reviewDefaults = {}, reviewStat
         { id: 'splash', label: 'Splash page', icon: <Sparkles size={14} /> },
         { id: 'reviews', label: 'Review requests', icon: <Star size={14} /> },
         venueUrl && { id: 'homepage', label: 'Customer homepage', icon: <Store size={14} /> },
+        account?.type !== 'event' && { id: 'birthday', label: 'Birthday treat', icon: <Cake size={14} /> },
         staffWifiEnabled && !isRentals && { id: 'staff', label: 'Staff WiFi', icon: <BadgeCheck size={14} /> },
         visitorLogEnabled && !isRentals && { id: 'visitors', label: 'Visitor log', icon: <DoorOpen size={14} /> },
     ].filter(Boolean);
@@ -283,7 +284,6 @@ export default function PropertyEdit({ property, reviewDefaults = {}, reviewStat
                             {[
                                 ['offers', 'Offers', 'One per line, e.g. 2-for-1 cappuccinos before 10am'],
                                 ['events', 'Events', 'One per line, e.g. Live music, Friday 7pm'],
-                                ['birthday_offer', 'Birthday treat', 'Happy birthday {guest_name}! Show this for a free slice of cake at {property_name} this week.'],
                             ].map(([key, label, placeholder]) => (
                                 <div key={key}>
                                     <label htmlFor="f-field" className="form-field__label">{label}</label>
@@ -297,8 +297,31 @@ export default function PropertyEdit({ property, reviewDefaults = {}, reviewStat
                                     {errors[key] && <p className="input-error mt-1.5">{errors[key]}</p>}
                                 </div>
                             ))}
+                        </div>
+                    )}
+
+                    {view === 'birthday' && (
+                        <div className="host-properties-edit-section">
+                            <div>
+                                <h2 className="card-head__title">Birthday treat</h2>
+                                <p className="card-head__text">Sent once a year, on the morning of their birthday, to {t('guests')} who gave their birthday and said yes to offers. By WhatsApp or SMS, or by email if those can’t reach them.</p>
+                            </div>
+                            <div>
+                                <label htmlFor="f-birthday-offer" className="form-field__label">Message</label>
+                                <textarea id="f-birthday-offer"
+                                    rows="3"
+                                    className="form-textarea"
+                                    placeholder={isRentals
+                                        ? 'Happy birthday {guest_name}! Enjoy 10% off your next stay at {property_name}, any time this year.'
+                                        : 'Happy birthday {guest_name}! Show this for a free slice of cake at {property_name} this week.'}
+                                    value={data.birthday_offer}
+                                    onChange={e => setData('birthday_offer', e.target.value)}
+                                />
+                                {errors.birthday_offer && <p className="input-error mt-1.5">{errors.birthday_offer}</p>}
+                            </div>
                             <p className="host-properties-edit-hint">
-                                Birthday treats go out on WhatsApp on the customer's birthday, to customers who gave a birthday and opted in to offers. Leave it empty to turn them off.
+                                Leave it empty to turn birthday treats off. {data.birthday_offer && !asksBirthday && <strong>Your WiFi page doesn’t ask for a birthday yet: switch it on in the Splash Studio, under Sign-up form. </strong>}
+                                Part of the Growth plan.
                             </p>
                         </div>
                     )}

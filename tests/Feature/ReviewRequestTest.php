@@ -102,11 +102,15 @@ class ReviewRequestTest extends TestCase
     public function test_business_customers_get_the_visit_wording(): void
     {
         $this->property->host->update(['account_type' => 'business']);
-        $this->guest();
+        $this->travelTo(now('Africa/Nairobi')->setTime(16, 0));
+        $this->property->update(['review_request_delay_hours' => 3]);
+        $this->guest(['first_name' => 'Amina', 'phone' => '+254712345679', 'last_connected' => now()->subHours(4)]);
+        $this->guest(['last_connected' => now()->subDay()]);
 
         $this->artisan('reviews:send');
 
-        Http::assertSent(fn (Request $r) => str_starts_with($r['text']['body'], 'Hi Wanjiru, thanks for visiting Sunset Villa today!'));
+        Http::assertSent(fn (Request $r) => str_starts_with($r['text']['body'], 'Hi Amina, thanks for visiting Sunset Villa today!'));
+        Http::assertSent(fn (Request $r) => str_starts_with($r['text']['body'], 'Hi Wanjiru, thanks for visiting Sunset Villa! How'));
     }
 
     public function test_review_link_counts_the_click_and_redirects(): void

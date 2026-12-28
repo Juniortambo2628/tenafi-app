@@ -37,6 +37,11 @@ class MonthlyReportMail extends Mailable
                 'Campaign messages sent' => $this->report['messages_sent'],
                 'Review requests sent' => $this->report['reviews_requested'],
                 'Review links opened' => $this->report['reviews_opened'],
+                // Businesses and events don't sell extras this way.
+                ...($this->report['extras_sold'] || $this->user->account_type === User::ACCOUNT_HOST ? [
+                    'Extras sold' => $this->report['extras_sold'],
+                    'From extras (KES)' => $this->report['extras_kes'],
+                ] : []),
             ],
             'actionUrl' => route('dashboard'),
         ]);

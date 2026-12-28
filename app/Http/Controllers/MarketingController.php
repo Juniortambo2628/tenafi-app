@@ -7,6 +7,7 @@ use App\Models\Campaign;
 use App\Models\Event;
 use App\Models\Guest;
 use App\Models\MarketingEvent;
+use App\Models\User;
 use App\Services\Billing\AccountPlan;
 use App\Services\CampaignAutomation;
 use App\Services\CampaignDispatcher;
@@ -63,7 +64,9 @@ class MarketingController extends Controller
             ],
             'messagesLeft' => AccountPlan::for(Auth::user())->messagesLeft(),
             'insights' => app(MarketingInsights::class)->forHost(Auth::user()),
-            'triggers' => collect([CampaignAutomation::CONNECTS, CampaignAutomation::BEFORE_ARRIVAL, CampaignAutomation::CHECKOUT_DAY])
+            // Arrival and check-out are for rentals: nobody else has stays.
+            'triggers' => collect(CampaignAutomation::TRIGGERS)
+                ->when(Auth::user()->account_type !== User::ACCOUNT_HOST, fn ($all) => $all->diff(CampaignAutomation::STAY_TRIGGERS)->values())
                 ->map(fn ($trigger) => [
                     'title' => $trigger,
                     'active' => Campaign::where('user_id', Auth::id())->where('status', 'active')->where('trigger_event', $trigger)->count(),
@@ -230,7 +233,7 @@ class MarketingController extends Controller
             'type' => "{$need}|in:email,sms,whatsapp",
             'subject' => 'nullable|string|max:255',
             'content' => 'nullable|string|max:5000',
-            'trigger_event' => ['nullable', Rule::in([CampaignAutomation::CONNECTS, CampaignAutomation::BEFORE_ARRIVAL, CampaignAutomation::CHECKOUT_DAY, CampaignAutomation::CUSTOM_DATE])],
+            'trigger_event' => ['nullable', Rule::in([...CampaignAutomation::TRIGGERS, CampaignAutomation::CUSTOM_DATE])],
             'trigger_delay' => 'nullable|in:Instant,1 Hour,6 Hours,24 Hours,3 Days,7 Days',
             'target_audience' => 'nullable|in:all_guests,property_guests,new_guests,returning_guests,vip_guests',
             'property_id' => ['nullable', 'integer', $own],

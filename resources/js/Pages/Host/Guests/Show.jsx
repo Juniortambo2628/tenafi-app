@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useForm } from '@inertiajs/react';
+import { useForm, usePage } from '@inertiajs/react';
 import PageShell from '@/Layouts/PageShell';
 import Facts, { Rows, TitledCard } from '@/Components/Dashboard/Facts';
 import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
@@ -7,6 +7,7 @@ import GlassModal from '@/Components/GlassModal';
 import { FormActions, FormField, TextArea, TextInput } from '@/Components/Forms/FormPrimitives';
 import PillButton from '@/Components/Dashboard/PillButton';
 import { Activity, Mail, MessageCircle, Pencil, Save, StickyNote, User } from 'lucide-react';
+import StayDates, { stayText } from '@/Components/Guests/StayDates';
 import { notify } from '@/Components/Toast';
 
 const formatDate = (iso) => new Date(iso).toLocaleDateString('en-KE', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -14,6 +15,8 @@ const formatDate = (iso) => new Date(iso).toLocaleDateString('en-KE', { day: 'nu
 export default function GuestShow({ guest, activity = [] }) {
     const [editing, setEditing] = useState(false);
     const [view, setView] = useState('contact');
+    const { account } = usePage().props.auth || {};
+    const isRentals = !account || account.type === 'host';
     const name = [guest.first_name, guest.last_name].filter(Boolean).join(' ');
 
     const details = useForm({
@@ -21,6 +24,8 @@ export default function GuestShow({ guest, activity = [] }) {
         last_name: guest.last_name || '',
         email: guest.email || '',
         phone: guest.phone || '',
+        check_in: guest.check_in?.slice(0, 10) || '',
+        check_out: guest.check_out?.slice(0, 10) || '',
     });
     const notes = useForm({ notes: guest.notes || '' });
 
@@ -82,6 +87,7 @@ export default function GuestShow({ guest, activity = [] }) {
                     <Facts items={[
                         ['Email address', guest.email || 'Not provided'],
                         ['Phone number', guest.phone || 'Not provided'],
+                        isRentals && ['Stay', stayText(guest) || 'No dates yet. Add them with Edit Guest.'],
                         ['Consent', `${guest.consented_at ? `Agreed ${formatDate(guest.consented_at)}` : 'Not recorded'}${guest.marketing_opt_in ? ' · Opted in to offers' : ''}`],
                         ['Associated property', [guest.property?.name, guest.property?.address].filter(Boolean).join(', ')],
                         guest.consent_text && ['What they agreed to', `“${guest.consent_text}”`],
@@ -116,6 +122,7 @@ export default function GuestShow({ guest, activity = [] }) {
                             <TextInput type={type} value={details.data[key]} onChange={(e) => details.setData(key, e.target.value)} />
                         </FormField>
                     ))}
+                    {isRentals && <StayDates data={details.data} setData={details.setData} errors={details.errors} />}
                     <FormActions>
                         <PillButton variant="ghost" onClick={() => setEditing(false)}>Cancel</PillButton>
                         <PillButton disabled={details.processing}>Save</PillButton>

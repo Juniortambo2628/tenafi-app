@@ -52,6 +52,7 @@ class MonthlyReportTest extends TestCase
         $this->assertSame([
             'month' => 'September 2026', 'places' => 1, 'new_guests' => 4, 'returning_guests' => 1,
             'messages_sent' => 1, 'reviews_requested' => 4, 'reviews_opened' => 1,
+            'extras_sold' => 0, 'extras_kes' => 0.0,
         ], $report);
     }
 

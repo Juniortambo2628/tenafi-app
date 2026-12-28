@@ -36,6 +36,10 @@ class ReviewRequestService
         return SplashDesign::isBusiness($property) ? self::DEFAULT_BUSINESS_MESSAGE : self::DEFAULT_MESSAGE;
     }
 
+    public const STAY_DELAY_HOURS = 24;
+
+    public const VISIT_DELAY_HOURS = 3;
+
     private const CHECKOUT_HOUR = 11;
 
     private const LOOKBACK_DAYS = 7;
@@ -168,7 +172,12 @@ class ReviewRequestService
                 $sent = false;
             }
         } elseif ($channel === 'whatsapp') {
-            $message = strtr($property->review_message ?: self::defaultMessage($property), [
+            $default = self::defaultMessage($property);
+            // Asked the next morning, or with "Ask everyone so far": they didn't visit today.
+            if (! $guest->last_connected || LocalTime::today($guest->last_connected) !== LocalTime::today()) {
+                $default = str_replace('{property_name} today!', '{property_name}!', $default);
+            }
+            $message = strtr($property->review_message ?: $default, [
                 '{review_link}' => $this->link($guest),
             ]);
             $sent = $this->messenger->toGuest($guest, 'whatsapp', $message)['success'];
