@@ -13,7 +13,15 @@ class PmsSyncService
     public function sync(Property $property, string $provider, array $payload): array
     {
         $driver = PmsFactory::driver($provider);
-        $reservations = $driver->parseReservations($property, $payload);
+        // Without the provider's own booking number there is no booking to keep.
+        $reservations = array_values(array_filter(
+            $driver->parseReservations($property, $payload),
+            fn (array $reservation) => $reservation['external_id'] !== '',
+        ));
+
+        if ($reservations === []) {
+            return ['created' => 0, 'updated' => 0, 'total' => 0];
+        }
 
         $created = 0;
         $updated = 0;
@@ -42,6 +50,7 @@ class PmsSyncService
             }
         }
 
+        // Connected means a booking has really come in.
         $property->update([
             'pms_connection_status' => 'connected',
             'pms_last_sync_at' => now(),

@@ -118,7 +118,7 @@ export const HELP_ARTICLES = [
         summary: 'Register devices, see their status, get told when one goes down.',
         body: [
             'Each access point (the TenaFi device or a UniFi access point) is registered to one site using its MAC address. That’s how TenaFi knows which WiFi page to show.',
-            'TenaFi checks every access point every 5 minutes. If one has been offline for 10 minutes, you get an alert in the dashboard, on WhatsApp and by email, and another when it’s back.',
+            'TenaFi checks every access point every 5 minutes. If the WiFi controller says one has been offline for 10 minutes, you get an alert in the dashboard, on WhatsApp and by email, and another when it’s back.',
         ],
         steps: [
             'Go to Access points and choose Add.',

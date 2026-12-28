@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Property;
+use App\Models\User;
 use App\Services\Messaging\Messenger;
 use App\Support\Brand;
 use Illuminate\Support\Facades\Log;
@@ -10,7 +11,8 @@ use Illuminate\Support\Facades\Mail;
 
 /**
  * Urgent alerts to a property's owner: on the dashboard, and on WhatsApp
- * (SMS fallback), or by email when they have no phone number.
+ * (SMS fallback), or by email when they have no phone number. And to the
+ * admins, on the dashboard and by email, when TenaFi itself needs a look.
  */
 class HostAlertService
 {
@@ -25,11 +27,26 @@ class HostAlertService
         if ($host?->phone_number) {
             $this->messenger->send('whatsapp', $host->phone_number, Brand::name()." alert: {$message}");
         } elseif ($host?->email) {
-            try {
-                Mail::raw($message, fn ($mail) => $mail->to($host->email)->subject(Brand::name().": {$title}"));
-            } catch (\Throwable $e) {
-                Log::error('Host alert email failed: '.$e->getMessage(), ['property' => $property->id]);
+            $this->email($host->email, $title, $message);
+        }
+    }
+
+    public function sendToAdmins(string $title, string $message): void
+    {
+        foreach (User::where('role', 'admin')->get() as $admin) {
+            NotificationService::systemAlert($title, $message, $admin->id);
+            if ($admin->email) {
+                $this->email($admin->email, $title, $message);
             }
+        }
+    }
+
+    private function email(string $to, string $title, string $message): void
+    {
+        try {
+            Mail::raw($message, fn ($mail) => $mail->to($to)->subject(Brand::name().": {$title}"));
+        } catch (\Throwable $e) {
+            Log::error('Alert email failed: '.$e->getMessage(), ['title' => $title]);
         }
     }
 }

@@ -21,5 +21,3 @@ Schedule::command('campaigns:run')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('transfers:notices')->everyFiveMinutes()->withoutOverlapping();
 // Property transfers: hand over accepted transfers once their 48-hour cooling-off has passed.
 Schedule::command('transfers:complete')->everyFiveMinutes()->withoutOverlapping();
-// Bookings also arrive by PMS webhook; this catches anything missed.
-Schedule::command('pms:sync-guests')->hourly()->withoutOverlapping();

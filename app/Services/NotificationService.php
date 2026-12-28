@@ -35,18 +35,13 @@ class NotificationService
         );
     }
 
-    public static function guestConnected(string $propertyName, int $count = 1): void
+    public static function guestConnected(Property $property, int $count = 1): void
     {
-        $property = Property::where('name', $propertyName)->first();
-        if (! $property) {
-            return;
-        }
-
         self::create(
             $property->user_id,
             'guest_connected',
             'New Guest Connected',
-            "{$count} new guest(s) connected to {$propertyName}.",
+            "{$count} new guest(s) connected to {$property->name}.",
             ['property_id' => $property->id, 'count' => $count]
         );
     }

@@ -22,7 +22,7 @@ class CloudbedsDriver implements PmsDriver
                 'check_in' => $reservation['checkin'] ?? $reservation['check_in'] ?? null,
                 'check_out' => $reservation['checkout'] ?? $reservation['check_out'] ?? null,
                 'source' => 'Cloudbeds',
-                'external_id' => (string) ($reservation['reservation_id'] ?? $reservation['id'] ?? uniqid()),
+                'external_id' => (string) ($reservation['reservation_id'] ?? $reservation['id'] ?? ''),
             ];
         }
 
