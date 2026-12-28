@@ -11,6 +11,8 @@ Artisan::command('inspire', function () {
 
 // Needs the server cron: * * * * * php artisan schedule:run
 Schedule::command('reviews:send')->hourly()->withoutOverlapping();
+// Payments whose answer from M-Pesa never arrived.
+Schedule::command('payments:check')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('alerts:check')->everyFiveMinutes()->withoutOverlapping();
 // The WiFi log keeps 30 days (WifiEvent::prunable).
 Schedule::command('model:prune', ['--model' => [WifiEvent::class]])->dailyAt('03:15');

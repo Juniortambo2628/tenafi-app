@@ -17,7 +17,7 @@ class SettingsSeeder extends Seeder
             ['key' => 'site_name', 'value' => 'TenaFi', 'group' => 'general', 'type' => 'string'],
             ['key' => 'support_email', 'value' => 'info@tena.host', 'group' => 'general', 'type' => 'string'],
             ['key' => 'maintenance_mode', 'value' => '0', 'group' => 'general', 'type' => 'boolean'],
-            ['key' => 'billing_enabled', 'value' => 'auto', 'group' => 'general', 'type' => 'string'],
+            ['key' => 'billing_enabled', 'value' => 'disabled', 'group' => 'general', 'type' => 'string'],
             ['key' => 'business_address', 'value' => 'Nairobi, Kenya', 'group' => 'general', 'type' => 'string'],
 
             // Branding

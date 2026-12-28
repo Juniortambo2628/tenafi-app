@@ -120,7 +120,7 @@ it('does not mark the event paid when the M-Pesa amount falls short', function (
 
 it('pays by card once Paystack confirms the quoted amount, and only once per reference', function () {
     quoteEvent();
-    $this->mock(PaystackVerifier::class, fn ($m) => $m->shouldReceive('verify')->with('ref_ok', 15000)->andReturnTrue());
+    $this->mock(PaystackVerifier::class, fn ($m) => $m->shouldReceive('verify')->with('ref_ok', 15000, $this->organiser->id)->andReturnTrue());
 
     $this->actingAs($this->organiser)->post(route('host.events.pay.paystack', $this->event), ['reference' => 'ref_ok'])->assertSessionHas('success');
     expect($this->event->fresh()->paid_at)->not->toBeNull();

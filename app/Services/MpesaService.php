@@ -147,6 +147,33 @@ class MpesaService
     }
 
     /**
+     * Ask Safaricom how a prompt ended, when its callback never came.
+     *
+     * @return array{code: int, description: string}|null null while it isn't settled, or when Safaricom can't say
+     */
+    public function queryStkPush(string $checkoutRequestId): ?array
+    {
+        if (! $this->isConfigured() || ! ($token = $this->getAccessToken())) {
+            return null;
+        }
+
+        $shortcode = (string) $this->config['shortcode'];
+        $timestamp = date('YmdHis');
+        $response = Http::withToken($token)->timeout(20)->post($this->baseUrl.'/mpesa/stkpushquery/v1/query', [
+            'BusinessShortCode' => $shortcode,
+            'Password' => base64_encode($shortcode.$this->config['passkey'].$timestamp),
+            'Timestamp' => $timestamp,
+            'CheckoutRequestID' => $checkoutRequestId,
+        ]);
+        $code = $response->json('ResultCode');
+
+        // "Still being processed" comes back as an error, without a result code.
+        return $response->successful() && is_numeric($code)
+            ? ['code' => (int) $code, 'description' => (string) $response->json('ResultDesc')]
+            : null;
+    }
+
+    /**
      * Send the "enter your M-Pesa PIN" prompt to a phone.
      *
      * @param  string  $callbackUrl  where Safaricom posts the result; build it with callbackUrl()

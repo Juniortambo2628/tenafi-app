@@ -56,7 +56,6 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         'account_type',
         'billing_plan',
         'billing_units',
-        'billing_extra_devices',
         'billing_cycle',
     ];
 
@@ -73,7 +72,6 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         'password' => 'hashed',
         'last_login' => 'datetime',
         'billing_units' => 'integer',
-        'billing_extra_devices' => 'integer',
         'two_factor_enabled' => 'boolean',
         'two_factor_secret' => 'encrypted',
         'two_factor_recovery_codes' => 'encrypted:array',

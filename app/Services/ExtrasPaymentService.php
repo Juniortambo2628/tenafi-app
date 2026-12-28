@@ -148,10 +148,38 @@ class ExtrasPaymentService
             return null;
         }
 
-        $outcome = DB::transaction(function () use ($order, $callback, $resultCode) {
-            // A repeated callback waits on the row lock, then finds the order settled.
-            $locked = Order::whereKey($order->getKey())->lockForUpdate()->first();
-            if (! $locked || $locked->payment_status !== 'pending') {
+        $items = MpesaService::callbackItems($callback);
+        $receipt = isset($items['MpesaReceiptNumber']) ? (string) $items['MpesaReceiptNumber'] : null;
+        $outcome = $this->settle($order, $resultCode ?? 1, $items['Amount'] ?? null, $receipt);
+
+        Log::info('M-Pesa extras callback', ['result_code' => $resultCode, 'order' => $order->id, 'outcome' => $outcome]);
+
+        return $order;
+    }
+
+    /**
+     * Apply Safaricom's answer, from its callback or from asking
+     * (payments:check). Applied once.
+     *
+     * @param  bool  $asked  we asked, so Safaricom didn't say the amount (the payer can't change it)
+     * @return string 'paid', 'failed', 'amount_mismatch' or 'duplicate'
+     */
+    public function settle(Order $order, int $resultCode, int|float|string|null $amount = null, ?string $receipt = null, bool $asked = false): string
+    {
+        $checkoutId = $order->mpesa_checkout_request_id;
+        $outcome = DB::transaction(function () use ($order, $checkoutId, $resultCode, $amount, $receipt, $asked) {
+            // A repeated answer waits on the row lock, then finds the order settled.
+            $locked = Order::with('property')->whereKey($order->getKey())->lockForUpdate()->first();
+            // "Try again" sends a new prompt: an answer about the one before is not about this one.
+            $same = $locked && $locked->mpesa_checkout_request_id === $checkoutId;
+            $open = $same && ($locked->payment_status === 'pending'
+                || ($resultCode === 0 && $locked->payment_status === 'failed' && ! $locked->mpesa_receipt));
+            if (! $open) {
+                // We asked first; the callback brings the receipt number.
+                if ($same && $receipt && $locked->payment_status === 'paid' && ! $locked->mpesa_receipt) {
+                    $locked->update(['mpesa_receipt' => $receipt]);
+                }
+
                 return 'duplicate';
             }
 
@@ -161,10 +189,7 @@ class ExtrasPaymentService
                 return 'failed';
             }
 
-            $items = MpesaService::callbackItems($callback);
-            $receipt = isset($items['MpesaReceiptNumber']) ? (string) $items['MpesaReceiptNumber'] : null;
-
-            if (! MpesaService::amountMatches($items['Amount'] ?? null, $locked->total)) {
+            if (! $asked && ! MpesaService::amountMatches($amount, $locked->total)) {
                 // Keep the receipt so the payment can be found and refunded.
                 $locked->update(['payment_status' => 'failed', 'mpesa_receipt' => $receipt]);
 
@@ -176,19 +201,23 @@ class ExtrasPaymentService
                 'mpesa_receipt' => $receipt,
                 'paid_at' => now(),
                 'platform_fee' => round((float) $locked->total * self::feePercent() / 100, 2),
+                // Owed to whoever ran the property when it was paid, whatever happens to it later.
+                'payee_id' => $locked->property?->user_id,
             ]);
 
             return 'paid';
         });
 
-        Log::info('M-Pesa extras callback', ['result_code' => $resultCode, 'order' => $order->id, 'outcome' => $outcome]);
-
         $order->refresh();
-        if (in_array($outcome, ['paid', 'failed', 'amount_mismatch'], true)) {
+        if ($outcome !== 'duplicate') {
             $this->tellHost($order);
         }
+        if ($outcome === 'amount_mismatch') {
+            NotificationService::adminAlert('Payment in the wrong amount',
+                "Order #{$order->id} at {$order->property->name} was for KES ".number_format((float) $order->total).', but M-Pesa took KES '.number_format((float) $amount).". Look for receipt {$receipt} and refund it or put it right.");
+        }
 
-        return $order;
+        return $outcome;
     }
 
     /**
@@ -222,7 +251,7 @@ class ExtrasPaymentService
 
         match ($order->payment_status) {
             'paid' => $this->alerts->send($property, 'order_placed', 'Order paid',
-                "{$who} paid {$kes} for {$what} (M-Pesa {$order->mpesa_receipt}).", $data),
+                "{$who} paid {$kes} for {$what} (M-Pesa".($order->mpesa_receipt ? " {$order->mpesa_receipt}" : '').').', $data),
             'failed' => NotificationService::propertyAlert($property, 'order_payment_failed', 'Payment failed',
                 "{$who}'s {$kes} payment for {$what} didn't go through.".($order->mpesa_receipt ? " The amount was wrong: look for M-Pesa receipt {$order->mpesa_receipt}." : ' They can try again.'), $data),
             'pending' => NotificationService::propertyAlert($property, 'order_placed', 'New order',

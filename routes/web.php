@@ -4,6 +4,7 @@ use App\Http\Controllers\AccessPointController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminPaymentController;
 use App\Http\Controllers\Admin\AdminTransferController;
+use App\Http\Controllers\Admin\BillingSwitchController;
 use App\Http\Controllers\Admin\BrandingController;
 use App\Http\Controllers\Admin\DeviceAgreementController;
 use App\Http\Controllers\Admin\EmailImageController;
@@ -144,6 +145,7 @@ Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.'
 
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
     Route::post('/settings', [SettingsController::class, 'update'])->name('settings.update');
+    Route::post('/settings/billing', BillingSwitchController::class)->name('settings.billing');
     Route::post('/branding/{key}', [BrandingController::class, 'upload'])->name('branding.upload');
     Route::delete('/branding/{key}', [BrandingController::class, 'reset'])->name('branding.reset');
 

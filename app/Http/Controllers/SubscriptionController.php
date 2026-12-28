@@ -3,16 +3,21 @@
 namespace App\Http\Controllers;
 
 use App\Models\MpesaTransaction;
+use App\Models\User;
 use App\Services\Billing\PaystackVerifier;
 use App\Services\Billing\PlanPricing;
 use App\Services\MpesaService;
 use App\Services\SubscriptionService;
 use App\Support\Phone;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 
 class SubscriptionController extends Controller
 {
+    private const OFF = 'Billing isn’t on yet, so there’s nothing to pay.';
+
     public function __construct(
         protected PlanPricing $pricing,
         protected SubscriptionService $subscriptions,
@@ -33,33 +38,41 @@ class SubscriptionController extends Controller
             'billingLive' => PlanPricing::enforced(),
             'subscription' => $user->subscription('default'),
             'mpesaTransactions' => $user->mpesaTransactions()->latest()->take(5)->get(),
-            'plans' => collect(config('billing.plans'))->map(fn ($p, $id) => $p + ['id' => $id])->values(),
+            'plans' => collect($this->pricing->plans(PlanPricing::audience($user)))->map(fn ($p, $id) => $p + ['id' => $id])->values(),
             'cycles' => collect(config('billing.cycles'))->map(fn ($c, $id) => $c + ['id' => $id])->values(),
             'volumeDiscounts' => config('billing.volume_discounts'),
-            'extraDevicePrice' => config('billing.extra_device_price'),
             'currentQuote' => $user->billing_plan ? $this->subscriptions->currentQuote($user) : null,
             'quote' => $this->pricing->quote(
                 $selection['plan'] ?? $user->billing_plan ?? config('billing.default_plan'),
                 (int) ($selection['units'] ?? $user->billing_units ?? 1),
-                (int) ($selection['extra_devices'] ?? $user->billing_extra_devices ?? 0),
                 $selection['cycle'] ?? $user->billing_cycle ?? 'monthly',
+                PlanPricing::audience($user),
             ),
         ]);
     }
 
     public function storePaystack(Request $request)
     {
-        $data = $request->validate(PlanPricing::rules() + ['reference' => 'required|string']);
-        $quote = $this->quoteFor($data);
+        $data = $request->validate(PlanPricing::rules() + ['reference' => 'required|string|max:100']);
+        if (! PlanPricing::enforced()) {
+            return back()->with('error', self::OFF);
+        }
+        $quote = $this->quoteFor($data, $request->user());
 
         try {
-            if (! $this->verifyPaystackTransaction($data['reference'], $quote['total'])) {
+            // Each card payment counts once.
+            if (SubscriptionService::cardUsed($data['reference'])) {
+                return back()->with('error', 'That payment has already been used.');
+            }
+            if (! app(PaystackVerifier::class)->verify($data['reference'], $quote['total'], $request->user()->id)) {
                 return back()->with('error', 'Payment verification failed. Please try again.');
             }
 
             $this->subscriptions->activateForUser($request->user(), 'paystack', $data['reference'], $quote['total'], $quote);
 
             return back()->with('success', 'Subscription activated successfully!');
+        } catch (UniqueConstraintViolationException) {
+            return back()->with('error', 'That payment has already been used.');
         } catch (\Exception $e) {
             report($e);
 
@@ -76,7 +89,10 @@ class SubscriptionController extends Controller
                 }
             }],
         ]);
-        $quote = $this->quoteFor($data);
+        if (! PlanPricing::enforced()) {
+            return back()->with('error', self::OFF);
+        }
+        $quote = $this->quoteFor($data, $request->user());
         $phone = Phone::toE164($data['phone_number']);
 
         $token = MpesaService::newCallbackToken();
@@ -101,17 +117,19 @@ class SubscriptionController extends Controller
         return back()->with('error', $response['message'] ?? 'Failed to initiate M-Pesa payment.');
     }
 
+    /** A practice payment, for admins trying the billing out. It never counts as money. */
     public function simulateMpesa(Request $request)
     {
+        abort_unless($request->user()->isAdmin(), 403);
         if (PlanPricing::enforced()) {
             return back()->with('error', 'Simulation is disabled while billing is live.');
         }
 
         $quote = $request->filled('plan')
-            ? $this->quoteFor($request->validate(PlanPricing::rules()))
+            ? $this->quoteFor($request->validate(PlanPricing::rules()), $request->user())
             : $this->subscriptions->currentQuote($request->user());
 
-        $this->subscriptions->activateForUser($request->user(), 'mpesa', 'SIM_'.time(), $quote['total'], $quote);
+        $this->subscriptions->activateForUser($request->user(), 'mpesa', MpesaTransaction::PRACTICE.Str::ulid(), $quote['total'], $quote);
 
         return redirect()->route('host.dashboard')->with('success', 'Subscription activated (Simulated)!');
     }
@@ -120,16 +138,8 @@ class SubscriptionController extends Controller
      * @param  array<string, mixed>  $data  validated plan selection
      * @return array<string, mixed>
      */
-    protected function quoteFor(array $data): array
+    protected function quoteFor(array $data, User $user): array
     {
-        return $this->pricing->quote($data['plan'], (int) $data['units'], (int) ($data['extra_devices'] ?? 0), $data['cycle']);
-    }
-
-    /**
-     * Confirm with Paystack that this reference paid the quoted KES amount.
-     */
-    protected function verifyPaystackTransaction(string $reference, int $expectedKes): bool
-    {
-        return app(PaystackVerifier::class)->verify($reference, $expectedKes);
+        return $this->pricing->quote($data['plan'], (int) $data['units'], $data['cycle'], PlanPricing::audience($user));
     }
 }

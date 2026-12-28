@@ -2,23 +2,54 @@
 
 namespace App\Services\Billing;
 
+use App\Models\LandingPage;
 use App\Models\Setting;
-use App\Services\MpesaService;
+use App\Models\User;
+use App\Services\Cms\V2Pages;
 use InvalidArgumentException;
 
 /**
- * The single place TenaFi prices are worked out (config/billing.php).
- * Payments always charge a server-side quote, never an amount sent by the
- * browser.
+ * The single place TenaFi prices are worked out. A plan costs what the public
+ * pricing says (Admin → Public Pages), so the site and the bill can't differ;
+ * the discounts are in config/billing.php. Payments always charge a
+ * server-side quote, never an amount sent by the browser.
  */
 class PlanPricing
 {
-    /**
-     * @return array{plan: string, plan_name: string, units: int, extra_devices: int, cycle: string, cycle_label: string, months: int, unit_price: int, volume_discount: int, extra_devices_total: int, monthly_total: int, cycle_discount: int, free_months: int, total: int, currency: string}
-     */
-    public function quote(string $plan, int $units = 1, int $extraDevices = 0, string $cycle = 'monthly'): array
+    /** Whose public pricing an account pays: a business its own, everyone else the hosts'. */
+    public static function audience(?User $user): string
     {
-        $plans = config('billing.plans');
+        return $user?->isBusiness() ? 'business' : 'hosts';
+    }
+
+    /**
+     * The plans you pay for, at the price the public pages show (the same
+     * section /pricing shows: the audience page's v2 copy, else the page).
+     *
+     * @return array<string, array{name: string, price: int}>
+     */
+    public function plans(string $audience = 'hosts'): array
+    {
+        $section = collect(LandingPage::publicSections(V2Pages::audienceSlug($audience)) ?: LandingPage::publicSections($audience))
+            ->firstWhere('section_key', 'pricing');
+        $content = $section['content'] ?? [];
+        $published = [];
+        for ($i = 0; array_key_exists("plans.{$i}.id", $content); $i++) {
+            // As the site reads it (pricingMath.js kesOf): the digits of "KES 1,500".
+            $published[strtolower(trim(strip_tags((string) $content["plans.{$i}.id"])))] = (int) preg_replace('/\D/', '', strip_tags((string) ($content["plans.{$i}.price_kes"] ?? '')));
+        }
+
+        return collect(config('billing.plans'))
+            ->map(fn ($plan, $id) => ['price' => ($published[$id] ?? 0) ?: $plan['price']] + $plan)
+            ->all();
+    }
+
+    /**
+     * @return array{plan: string, plan_name: string, units: int, cycle: string, cycle_label: string, months: int, unit_price: int, volume_discount: int, monthly_total: int, cycle_discount: int, free_months: int, total: int, currency: string}
+     */
+    public function quote(string $plan, int $units = 1, string $cycle = 'monthly', string $audience = 'hosts'): array
+    {
+        $plans = $this->plans($audience);
         $cycles = config('billing.cycles');
 
         if (! isset($plans[$plan])) {
@@ -29,12 +60,10 @@ class PlanPricing
         }
 
         $units = max(1, $units);
-        $extraDevices = max(0, $extraDevices);
         $volumeDiscount = $this->volumeDiscount($units);
         $unitPrice = $plans[$plan]['price'];
 
-        $devicesTotal = $extraDevices * config('billing.extra_device_price');
-        $monthly = $unitPrice * $units * (100 - $volumeDiscount) / 100 + $devicesTotal;
+        $monthly = $unitPrice * $units * (100 - $volumeDiscount) / 100;
 
         $c = $cycles[$cycle];
         $total = $monthly * ($c['months'] - $c['free_months']) * (100 - $c['discount']) / 100;
@@ -43,13 +72,11 @@ class PlanPricing
             'plan' => $plan,
             'plan_name' => $plans[$plan]['name'],
             'units' => $units,
-            'extra_devices' => $extraDevices,
             'cycle' => $cycle,
             'cycle_label' => $c['label'],
             'months' => $c['months'],
             'unit_price' => $unitPrice,
             'volume_discount' => $volumeDiscount,
-            'extra_devices_total' => $devicesTotal,
             'monthly_total' => (int) round($monthly),
             'cycle_discount' => $c['discount'],
             'free_months' => $c['free_months'],
@@ -80,7 +107,6 @@ class PlanPricing
         $rules = [
             'plan' => 'required|in:'.implode(',', array_keys(config('billing.plans'))),
             'units' => 'required|integer|min:1|max:1000',
-            'extra_devices' => 'nullable|integer|min:0|max:100',
             'cycle' => 'required|in:'.implode(',', array_keys(config('billing.cycles'))),
         ];
 
@@ -88,15 +114,12 @@ class PlanPricing
     }
 
     /**
-     * Whether hosts must pay to use the dashboard. "auto" turns billing on
-     * as soon as a payment provider (M-Pesa or Paystack) is configured.
+     * Whether hosts must pay to use the dashboard. Only the billing switch
+     * turns it on (Admin → Settings → Billing, see BillingSwitch): saving
+     * payment keys never does.
      */
     public static function enforced(): bool
     {
-        return match (Setting::getValue('billing_enabled', 'auto')) {
-            'enabled' => true,
-            'disabled' => false,
-            default => MpesaService::fromSettings()->isConfigured() || (bool) config('services.paystack.public_key'),
-        };
+        return Setting::getValue('billing_enabled') === 'enabled';
     }
 }

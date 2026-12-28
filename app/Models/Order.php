@@ -26,6 +26,7 @@ class Order extends Model
         'paid_at',
         'platform_fee',
         'settled_at',
+        'payee_id',
     ];
 
     /** The M-Pesa callback token is a secret: it never goes to the browser or the API. */
@@ -37,6 +38,12 @@ class Order extends Model
         'paid_at' => 'datetime',
         'settled_at' => 'datetime',
     ];
+
+    /** Who is owed for it: the owner when it was paid. */
+    public function payee(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'payee_id');
+    }
 
     /** What the host is owed for this order once it's paid. */
     public function getHostPayoutAttribute(): float

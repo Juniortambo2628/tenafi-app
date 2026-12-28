@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { useForm, router } from '@inertiajs/react';
 import PageShell from '@/Layouts/PageShell';
-import { TitledCard } from '@/Components/Dashboard/Facts';
+import Facts, { TitledCard } from '@/Components/Dashboard/Facts';
+import StatusBadge from '@/Components/Dashboard/StatusBadge';
 import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 const EmailPreview = lazy(() => import('@/Components/Admin/EmailPreview'));
 import GlassModal from '@/Components/GlassModal';
@@ -9,6 +10,7 @@ import { FormField, TextInput, Select, SwitchField } from '@/Components/Forms/Fo
 import { Eye, FileText, Globe, Mail, Palette, Save, Send, Settings, Shield, ToggleRight, UserPlus } from 'lucide-react';
 import { notify } from '@/Components/Toast';
 import { safeRoute } from '@/lib/route';
+import { useConfirm } from '@/hooks/useConfirm';
 import EmailTemplateEditor from '@/Components/Admin/EmailTemplateEditor';
 import './Index.css';
 import BrandAssets from '@/Components/Admin/BrandAssets';
@@ -164,7 +166,8 @@ const SWITCHES = {
     ],
 };
 
-export default function Index({ settings, logos = [] }) {
+export default function Index({ settings, logos = [], billing }) {
+    const { confirm, ConfirmDialogEl } = useConfirm();
     const [activeTab, setActiveTab] = useState('general');
     const [autoSaveStatus, setAutoSaveStatus] = useState('idle');
     const [testEmail, setTestEmail] = useState('');
@@ -222,7 +225,6 @@ export default function Index({ settings, logos = [] }) {
             waitlist_welcome_body: flattened.waitlist_welcome_body || '',
             contact_enquiry_heading: flattened.contact_enquiry_heading || '',
             contact_enquiry_body: flattened.contact_enquiry_body || '',
-            billing_enabled: flattened.billing_enabled || 'auto',
         }
     });
 
@@ -294,6 +296,14 @@ export default function Index({ settings, logos = [] }) {
         });
     };
 
+    const switchBilling = async () => {
+        const hosts = `${billing.without_plan} ${billing.without_plan === 1 ? 'host has' : 'hosts have'}`;
+        const ok = await confirm(billing.on
+            ? { title: 'Turn Billing Off?', message: 'Every host can use their dashboard again without paying. Plans already paid for stay as they are.', confirmLabel: 'Turn Off', variant: 'warning' }
+            : { title: 'Turn Billing On?', message: `${hosts} no plan, and can’t use the dashboard until they pay.${billing.practice ? ` Practice payments (${billing.practice}) and the plans they gave are cleared.` : ''}`, confirmLabel: 'Turn On', variant: 'danger' });
+        if (ok) router.post(route('admin.settings.billing'), { on: !billing.on, without_plan: billing.without_plan }, { preserveScroll: true });
+    };
+
     const activeTemplateConfig = EMAIL_TEMPLATES.find(t => t.id === selectedTemplate);
 
     return (
@@ -308,6 +318,8 @@ export default function Index({ settings, logos = [] }) {
                 activeTab === 'test' && { label: 'Preview emails', icon: Eye, onClick: () => setShowPreview(true) },
                 activeTab === 'test'
                     ? { label: 'Send test', icon: Send, onClick: sendTestEmail, variant: 'primary' }
+                    : activeTab === 'billing'
+                    ? { label: billing.on ? 'Turn billing off' : 'Turn billing on', icon: Shield, disabled: !billing.on && Boolean(billing.blocked), onClick: switchBilling, variant: 'primary' }
                     : { label: processing ? 'Saving...' : 'Save settings', icon: Save, disabled: processing, onClick: handleSave, variant: 'primary' },
             ]}
         >
@@ -390,23 +402,16 @@ export default function Index({ settings, logos = [] }) {
             {activeTab === 'features' && <TitledCard title="Features" text="New features start switched off.">{switches('features')}</TitledCard>}
 
             {activeTab === 'billing' && (
-                <TitledCard title="Billing mode" text="Control subscription enforcement.">
-                    <div className="space-y-5">
-                        <FormField label="Mode">
-                            <Select
-                                value={data.settings.billing_enabled}
-                                onChange={(e) => updateSetting('billing_enabled', e.target.value)}
-                            >
-                                <option value="auto">Auto (enabled when Paystack keys are present)</option>
-                                <option value="enabled">Enabled (force subscription checks)</option>
-                                <option value="disabled">Disabled (allow simulation / dev mode)</option>
-                            </Select>
-                        </FormField>
-
-                        <p className="settings-page__hint">
-                            When set to <strong>Disabled</strong>, hosts can access the M-Pesa simulation endpoint from the billing page without needing a real payment provider configured.
-                        </p>
-                    </div>
+                <TitledCard
+                    title="Paid plans"
+                    text={billing.on ? 'Hosts need a plan to use their dashboard.' : 'Every host can use their dashboard, and nobody can be charged.'}
+                    end={<StatusBadge status={billing.on ? 'On' : 'Off'} tone={billing.on ? 'success' : 'warning'} />}
+                >
+                    <Facts items={[
+                        [billing.on ? 'Hosts without a plan now' : 'Hosts without a plan, who would have to pay', billing.without_plan],
+                        !billing.on && ['Practice payments, cleared when billing starts', billing.practice],
+                    ].filter(Boolean)} />
+                    {!billing.on && <p className="settings-page__hint">{billing.blocked || 'Saving payment keys never turns this on. Only “Turn billing on” does.'}</p>}
                 </TitledCard>
             )}
 
@@ -528,6 +533,7 @@ export default function Index({ settings, logos = [] }) {
                     </Suspense>
                 </div>
             </GlassModal>
+            {ConfirmDialogEl}
         </PageShell>
     );
 }

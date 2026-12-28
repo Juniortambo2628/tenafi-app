@@ -3,9 +3,11 @@
 namespace App\Services;
 
 use App\Mail\PaymentReceiptMail;
+use App\Models\Event;
 use App\Models\MpesaTransaction;
 use App\Models\User;
 use App\Services\Billing\PlanPricing;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
@@ -23,8 +25,8 @@ class SubscriptionService
         return $this->pricing->quote(
             $user->billing_plan ?: config('billing.default_plan'),
             $user->billing_units ?: 1,
-            $user->billing_extra_devices ?: 0,
             $user->billing_cycle ?: 'monthly',
+            PlanPricing::audience($user),
         );
     }
 
@@ -37,21 +39,103 @@ class SubscriptionService
     {
         $quote ??= $this->currentQuote($user);
 
-        $transaction = MpesaTransaction::create([
+        $transaction = DB::transaction(function () use ($user, $provider, $reference, $amount, $quote) {
+            $transaction = $this->record($user, $provider, $reference, $amount, $quote);
+            $this->extend($user, $provider, $reference, $quote);
+
+            return $transaction;
+        });
+        $this->sendReceipt($user, $transaction);
+
+        return $transaction;
+    }
+
+    /** Whether a card payment has been used already, for a plan or an event. */
+    public static function cardUsed(string $reference): bool
+    {
+        return MpesaTransaction::where('CheckoutRequestID', $reference)->orWhere('card_reference', $reference)->exists();
+    }
+
+    /**
+     * A completed payment. A card reference is unique in the database, so the
+     * same one arriving twice at once is still recorded, and used, only once.
+     *
+     * @param  array<string, mixed>  $meta  what it paid for
+     */
+    public function record(User $user, string $provider, string $reference, float $amount, array $meta): MpesaTransaction
+    {
+        return MpesaTransaction::create([
             'user_id' => $user->id,
             'MerchantRequestID' => $provider.'_'.time(),
             'CheckoutRequestID' => $reference,
+            'card_reference' => $provider === 'paystack' ? $reference : null,
             'Amount' => $amount,
             'PhoneNumber' => $user->phone_number ?? 'N/A',
             'Status' => 'completed',
             'ResultDesc' => ucfirst($provider).' payment completed',
-            'meta' => $quote,
+            'meta' => $meta,
         ]);
+    }
 
-        $this->extend($user, $provider, $reference, $quote);
-        $this->sendReceipt($user, $transaction);
+    /**
+     * Apply Safaricom's answer to an M-Pesa prompt, from its callback or from
+     * asking (payments:check). Applied once. A payment we gave up on, or that
+     * failed without money arriving, is still taken when the money turns up.
+     *
+     * @param  int|float|string|null  $amount  what was paid; null when Safaricom doesn't say (the payer can't change it)
+     * @return string 'completed', 'failed', 'amount_mismatch' or 'duplicate'
+     */
+    public function settle(MpesaTransaction $transaction, int $resultCode, string $resultDesc, int|float|string|null $amount = null, ?string $receipt = null, bool $asked = false): string
+    {
+        $outcome = DB::transaction(function () use ($transaction, $resultCode, $resultDesc, $amount, $receipt, $asked) {
+            // Two copies of the same answer can arrive together: the row lock
+            // makes the second wait, and then it finds the payment settled.
+            $locked = MpesaTransaction::whereKey($transaction->getKey())->lockForUpdate()->first();
+            $open = $locked && ($locked->Status === 'pending'
+                || ($resultCode === 0 && $locked->Status === 'failed' && ! $locked->MpesaReceiptNumber));
+            if (! $open) {
+                // We asked first; the callback brings the receipt number.
+                if ($receipt && $locked?->Status === 'completed' && ! $locked->MpesaReceiptNumber) {
+                    $locked->update(['MpesaReceiptNumber' => $receipt]);
+                }
 
-        return $transaction;
+                return 'duplicate';
+            }
+
+            if ($resultCode !== 0) {
+                $locked->update(['Status' => 'failed', 'ResultDesc' => $resultDesc]);
+
+                return 'failed';
+            }
+
+            if (! $asked && ! MpesaService::amountMatches($amount, $locked->Amount)) {
+                // Keep the receipt so the payment can be found and refunded.
+                $locked->update(['Status' => 'failed', 'MpesaReceiptNumber' => $receipt, 'ResultDesc' => 'Paid amount did not match the prompt']);
+
+                return 'amount_mismatch';
+            }
+
+            $locked->update(['Status' => 'completed', 'MpesaReceiptNumber' => $receipt, 'ResultDesc' => $resultDesc]);
+
+            if (($locked->meta['type'] ?? null) === 'event') {
+                // Pay per event: the payment switches on that event's WiFi page; no plan is extended.
+                Event::find($locked->meta['event_id'] ?? null)?->markPaid();
+            } elseif ($locked->user && $locked->meta) {
+                $this->extend($locked->user, 'mpesa', (string) ($receipt ?? $locked->CheckoutRequestID), $locked->meta);
+            }
+
+            return 'completed';
+        });
+
+        if ($outcome === 'completed' && ($user = $transaction->user)) {
+            $this->sendReceipt($user, $transaction->fresh());
+        }
+        if ($outcome === 'amount_mismatch') {
+            NotificationService::adminAlert('Payment in the wrong amount',
+                "{$transaction->user?->name} was asked for KES ".number_format($transaction->Amount).', but M-Pesa took KES '.number_format((float) $amount).". Nothing was switched on. Look for receipt {$receipt} and refund it or put it right.");
+        }
+
+        return $outcome;
     }
 
     /**
@@ -66,7 +150,6 @@ class SubscriptionService
         $user->forceFill([
             'billing_plan' => $quote['plan'],
             'billing_units' => $quote['units'],
-            'billing_extra_devices' => $quote['extra_devices'],
             'billing_cycle' => $quote['cycle'],
         ])->save();
 

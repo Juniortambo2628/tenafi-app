@@ -42,26 +42,9 @@ it('allows subscribed hosts to access dashboard when billing is enabled', functi
     $response->assertOk();
 });
 
-it('allows hosts to simulate mpesa when billing is disabled', function () {
-    config(['services.paystack.public_key' => null]);
-    Setting::setValue('billing_enabled', 'disabled', 'billing', 'string');
+it('keeps practice payments to admins, and off once billing is on', function () {
+    $this->actingAs(User::factory()->host()->create())->post(route('host.billing.simulate'))->assertForbidden();
 
-    $host = User::factory()->host()->create();
-
-    $response = $this->actingAs($host)->post(route('host.billing.simulate'));
-
-    $response->assertRedirect();
-    expect($host->subscriptions()->where('type', 'default')->exists())->toBeTrue();
-});
-
-it('prevents mpesa simulation when billing is explicitly enabled', function () {
-    config(['services.paystack.public_key' => 'pk_test_xxx']);
     Setting::setValue('billing_enabled', 'enabled', 'billing', 'string');
-
-    $host = User::factory()->host()->create();
-
-    $response = $this->actingAs($host)->post(route('host.billing.simulate'));
-
-    $response->assertRedirect();
-    $response->assertSessionHas('error');
+    $this->actingAs(User::factory()->create(['role' => 'admin']))->post(route('host.billing.simulate'))->assertSessionHas('error');
 });

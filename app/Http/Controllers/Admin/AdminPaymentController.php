@@ -35,10 +35,10 @@ class AdminPaymentController extends Controller
 
         $stats = [
             'total' => MpesaTransaction::count(),
-            'completed' => MpesaTransaction::where('Status', 'completed')->count(),
+            'completed' => MpesaTransaction::real()->where('Status', 'completed')->count(),
             'pending' => MpesaTransaction::where('Status', 'pending')->count(),
             'failed' => MpesaTransaction::where('Status', 'failed')->count(),
-            'total_revenue' => MpesaTransaction::where('Status', 'completed')->sum('Amount'),
+            'total_revenue' => MpesaTransaction::real()->where('Status', 'completed')->sum('Amount'),
             'today_count' => MpesaTransaction::where('created_at', '>=', LocalTime::startOfDay())->count(),
         ];
 
@@ -73,7 +73,7 @@ class AdminPaymentController extends Controller
                     'phone_number' => $host->phone_number,
                     'subscribed' => $host->subscribed('default'),
                     'subscription_status' => $host->subscription('default')?->stripe_status ?? 'none',
-                    'total_paid' => $host->mpesaTransactions()->where('Status', 'completed')->sum('Amount'),
+                    'total_paid' => $host->mpesaTransactions()->real()->where('Status', 'completed')->sum('Amount'),
                     'transaction_count' => $host->mpesaTransactions()->count(),
                     'last_payment' => $latestTransaction?->created_at,
                     'created_at' => $host->created_at,
