@@ -1104,6 +1104,7 @@ return [
                     $detailsStep([$demoField]),
                     ['title' => 'Your rentals', 'heading' => 'Tell us about your rentals', 'description' => 'So we can plan your devices and campaigns.', 'fields' => [
                         ['key' => 'units', 'label' => 'How many units?', 'type' => 'select', 'required' => true, 'options' => ['1|1 unit', '2-4|2 to 4', '5-9|5 to 9', '10-49|10 to 49', '50+|50 or more'], 'placeholder' => '', 'hint' => ''],
+                        ['key' => 'businessName', 'label' => 'Property name', 'type' => 'text', 'required' => false, 'options' => [], 'placeholder' => 'e.g. Kilimani Garden Apartments', 'hint' => '(optional)'],
                         ['key' => 'area', 'label' => 'Where are they?', 'type' => 'text', 'required' => false, 'options' => [], 'placeholder' => 'e.g. Kilimani, Nairobi', 'hint' => ''],
                         ['key' => 'platforms', 'label' => 'Where do guests book you today?', 'type' => 'multiSelect', 'required' => false, 'options' => ['Airbnb', 'Booking.com', 'Vrbo', 'Direct or own website', 'Other'], 'placeholder' => '', 'hint' => ''],
                         ['key' => 'superhost', 'label' => 'Are you an Airbnb Superhost?', 'type' => 'singleSelect', 'required' => false, 'options' => ['Yes', 'Not yet'], 'placeholder' => '', 'hint' => '(optional)'],
