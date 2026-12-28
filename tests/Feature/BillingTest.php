@@ -25,13 +25,14 @@ class BillingTest extends TestCase
     {
         parent::setUp();
         Mail::fake();
+        Setting::setValue('billing_enabled', 'enabled', 'billing');
         $this->host = User::factory()->create(['role' => 'host', 'phone_number' => '+254712345678']);
     }
 
     /** @dataProvider quotes */
-    public function test_quotes_follow_published_pricing(string $plan, int $units, int $devices, string $cycle, int $monthly, int $total): void
+    public function test_quotes_follow_published_pricing(string $plan, int $units, string $cycle, int $monthly, int $total): void
     {
-        $quote = app(PlanPricing::class)->quote($plan, $units, $devices, $cycle);
+        $quote = app(PlanPricing::class)->quote($plan, $units, $cycle);
 
         $this->assertSame($monthly, $quote['monthly_total']);
         $this->assertSame($total, $quote['total']);
@@ -40,12 +41,11 @@ class BillingTest extends TestCase
     public static function quotes(): array
     {
         return [
-            'starter, 1 unit' => ['starter', 1, 0, 'monthly', 4500, 4500],
-            'basic, 10 units: 20% off' => ['basic', 10, 0, 'monthly', 24000, 24000],
-            'growth, 50 units: 30% off' => ['growth', 50, 0, 'monthly', 210000, 210000],
-            'extra devices' => ['starter', 1, 2, 'monthly', 7500, 7500],
-            'quarterly: 5% off' => ['starter', 1, 0, 'quarterly', 4500, 12825],
-            'yearly: 2 months free' => ['starter', 1, 0, 'yearly', 4500, 45000],
+            'starter, 1 unit' => ['starter', 1, 'monthly', 3000, 3000],
+            'basic, 10 units: 20% off' => ['basic', 10, 'monthly', 12000, 12000],
+            'growth, 50 units: 30% off' => ['growth', 50, 'monthly', 157500, 157500],
+            'quarterly: 5% off' => ['starter', 1, 'quarterly', 3000, 8550],
+            'yearly: 2 months free' => ['starter', 1, 'yearly', 3000, 30000],
         ];
     }
 
@@ -57,7 +57,7 @@ class BillingTest extends TestCase
                 ->component('Host/Billing')
                 ->where('quote.plan', 'basic')
                 ->where('quote.volume_discount', 20)
-                ->where('quote.total', 82080)
+                ->where('quote.total', 41040)
                 ->has('plans', 3));
     }
 
@@ -69,9 +69,9 @@ class BillingTest extends TestCase
             'plan' => 'growth', 'units' => 2, 'cycle' => 'monthly', 'phone_number' => '0712 345 678', 'amount' => 1,
         ])->assertSessionHas('success');
 
-        Http::assertSent(fn (Request $r) => str_contains($r->url(), 'stkpush') && $r['Amount'] === 12000 && $r['PhoneNumber'] === '254712345678');
+        Http::assertSent(fn (Request $r) => str_contains($r->url(), 'stkpush') && $r['Amount'] === 9000 && $r['PhoneNumber'] === '254712345678');
         $transaction = MpesaTransaction::sole();
-        $this->assertEquals(12000, $transaction->Amount);
+        $this->assertEquals(9000, $transaction->Amount);
         Http::assertSent(fn (Request $r) => str_contains($r->url(), 'stkpush') && $r['CallBackURL'] === 'https://x/cb/'.$transaction->callback_token);
         $this->assertSame('growth', $transaction->meta['plan']);
     }
@@ -87,8 +87,8 @@ class BillingTest extends TestCase
     {
         $transaction = $this->pendingTransaction('quarterly');
 
-        $this->postJson(route('mpesa.callback', $transaction->callback_token), $this->stkCallback($transaction, 12825))->assertOk();
-        $this->postJson(route('mpesa.callback', $transaction->callback_token), $this->stkCallback($transaction, 12825))->assertOk();
+        $this->postJson(route('mpesa.callback', $transaction->callback_token), $this->stkCallback($transaction, 8550))->assertOk();
+        $this->postJson(route('mpesa.callback', $transaction->callback_token), $this->stkCallback($transaction, 8550))->assertOk();
 
         $this->host->refresh();
         $this->assertTrue($this->host->subscribed('default'));
@@ -113,7 +113,7 @@ class BillingTest extends TestCase
         $this->travelTo(now()->setDay(15));
 
         $service = app(SubscriptionService::class);
-        $quote = app(PlanPricing::class)->quote('basic', 1, 0, 'monthly');
+        $quote = app(PlanPricing::class)->quote('basic', 1, 'monthly');
 
         $service->activateForUser($this->host, 'mpesa', 'A', $quote['total'], $quote);
         $service->activateForUser($this->host->fresh(), 'mpesa', 'B', $quote['total'], $quote);
@@ -126,7 +126,7 @@ class BillingTest extends TestCase
     {
         $this->travelTo('2027-01-31 10:00:00');
         $service = app(SubscriptionService::class);
-        $quote = app(PlanPricing::class)->quote('basic', 1, 0, 'monthly');
+        $quote = app(PlanPricing::class)->quote('basic', 1, 'monthly');
 
         $service->activateForUser($this->host, 'mpesa', 'A', $quote['total'], $quote);
         $this->assertSame('2027-02-28', $this->host->fresh()->subscription('default')->ends_at->toDateString());
@@ -136,14 +136,12 @@ class BillingTest extends TestCase
         $this->assertSame('2027-11-30', $this->host->fresh()->subscription('default')->ends_at->toDateString());
     }
 
-    public function test_configured_mpesa_turns_billing_on_in_auto_mode(): void
+    public function test_saving_payment_keys_does_not_turn_billing_on(): void
     {
         Setting::setValue('billing_enabled', 'auto', 'billing', 'string');
-        config(['services.mpesa.key' => 'key', 'services.mpesa.secret' => 'secret']);
+        config(['services.mpesa.key' => 'key', 'services.mpesa.secret' => 'secret', 'services.paystack.public_key' => 'pk_live_x']);
 
-        $this->assertTrue(PlanPricing::enforced());
-        $this->actingAs($this->host)->post(route('host.billing.simulate'))->assertSessionHas('error');
-        $this->assertFalse($this->host->fresh()->subscribed('default'));
+        $this->assertFalse(PlanPricing::enforced());
     }
 
     private function fakeMpesa(): void
@@ -157,7 +155,7 @@ class BillingTest extends TestCase
 
     private function pendingTransaction(string $cycle): MpesaTransaction
     {
-        $quote = app(PlanPricing::class)->quote('starter', 1, 0, $cycle);
+        $quote = app(PlanPricing::class)->quote('starter', 1, $cycle);
 
         return MpesaTransaction::create([
             'user_id' => $this->host->id, 'MerchantRequestID' => 'M-'.$cycle, 'CheckoutRequestID' => 'C-'.$cycle,

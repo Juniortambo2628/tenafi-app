@@ -3,17 +3,11 @@
 use App\Models\Setting;
 use App\Models\User;
 
-it('allows an admin to update billing_enabled setting', function () {
-    $admin = User::factory()->admin()->create();
+it('leaves billing to its own switch, not the settings form', function () {
+    $this->actingAs(User::factory()->create(['role' => 'admin']))
+        ->post(route('admin.settings.update'), ['settings' => ['billing_enabled' => 'enabled']])
+        ->assertSessionHasErrors('settings.billing_enabled');
 
-    $response = $this->actingAs($admin)->post(route('admin.settings.update'), [
-        'settings' => [
-            'billing_enabled' => 'disabled',
-        ],
-    ]);
-
-    $response->assertRedirect();
-    $response->assertSessionHas('success');
     expect(Setting::getValue('billing_enabled'))->toBe('disabled');
 });
 
@@ -197,7 +191,6 @@ it('saves the full settings form as the admin page sends it, empty fields includ
             'waitlist_welcome_body' => '',
             'contact_enquiry_heading' => '',
             'contact_enquiry_body' => '',
-            'billing_enabled' => 'auto',
         ],
     ]);
 

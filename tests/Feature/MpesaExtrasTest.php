@@ -181,7 +181,7 @@ class MpesaExtrasTest extends TestCase
         $admin = User::factory()->create(['role' => 'admin']);
         $guest = Guest::first();
         Order::create(['guest_id' => $guest->id, 'property_id' => $this->property->id, 'amenity_id' => $this->lateCheckout->id,
-            'status' => 'pending', 'total' => 1500, 'payment_status' => 'paid', 'platform_fee' => 150, 'paid_at' => now()]);
+            'status' => 'pending', 'total' => 1500, 'payment_status' => 'paid', 'platform_fee' => 150, 'paid_at' => now(), 'payee_id' => $this->property->user_id]);
         Order::create(['guest_id' => $guest->id, 'property_id' => $this->property->id, 'amenity_id' => $this->lateCheckout->id,
             'status' => 'pending', 'total' => 1500, 'payment_status' => 'unpaid']);
 

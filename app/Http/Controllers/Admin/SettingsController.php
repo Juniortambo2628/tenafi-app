@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
+use App\Services\Billing\BillingSwitch;
 use App\Support\Brand;
 use App\Support\TrialSlots;
 use Illuminate\Http\Request;
@@ -17,6 +18,7 @@ class SettingsController extends Controller
     {
         return Inertia::render('Admin/Settings/Index', [
             'settings' => Setting::all()->groupBy('group'),
+            'billing' => app(BillingSwitch::class)->state(),
             'logos' => collect(Brand::LOGOS)->map(fn ($logo, $key) => [
                 'key' => $key,
                 'label' => $logo[0],
@@ -55,7 +57,6 @@ class SettingsController extends Controller
             'waitlist_welcome_body' => 'sometimes|nullable|string|max:5000',
             'contact_enquiry_heading' => 'sometimes|nullable|string|max:255',
             'contact_enquiry_body' => 'sometimes|nullable|string|max:5000',
-            'billing_enabled' => 'sometimes|in:auto,enabled,disabled',
             'signup_alert_emails' => 'sometimes|nullable|string|max:500',
             'signup_alert_webhook_url' => 'sometimes|nullable|url|max:500',
             'trial_slots_total' => 'sometimes|nullable|integer|min:0|max:10000',
@@ -83,7 +84,6 @@ class SettingsController extends Controller
 
         $types = [
             'maintenance_mode' => 'boolean',
-            'billing_enabled' => 'string',
         ];
 
         $emailKeys = [

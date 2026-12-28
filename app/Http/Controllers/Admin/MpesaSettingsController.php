@@ -81,7 +81,7 @@ class MpesaSettingsController extends Controller
      */
     public function settle(User $user)
     {
-        $count = Order::forHost($user)->where('payment_status', 'paid')->whereNull('settled_at')->update(['settled_at' => now()]);
+        $count = Order::where('payee_id', $user->id)->where('payment_status', 'paid')->whereNull('settled_at')->update(['settled_at' => now()]);
 
         return back()->with('success', "Marked {$count} order(s) for {$user->first_name} as paid out.");
     }
@@ -93,18 +93,18 @@ class MpesaSettingsController extends Controller
      */
     protected function payouts(): array
     {
-        return Order::with('property.host')
+        return Order::with('payee')
             ->where('payment_status', 'paid')->whereNull('settled_at')
             ->get()
-            ->groupBy(fn (Order $o) => $o->property?->user_id)
-            ->filter(fn ($orders, $hostId) => $hostId)
-            ->map(function ($orders) {
-                $host = $orders->first()->property->host;
+            // Whoever ran the property when it was paid, even if it has changed hands since.
+            ->groupBy('payee_id')
+            ->map(function ($orders, $payeeId) {
+                $host = $orders->first()->payee;
 
                 return [
-                    'host_id' => $host->id,
-                    'host' => trim("{$host->first_name} {$host->last_name}"),
-                    'phone' => $host->phone_number,
+                    'host_id' => (int) $payeeId,
+                    'host' => $host?->name ?: 'Closed account',
+                    'phone' => $host?->phone_number,
                     'orders' => $orders->count(),
                     'gross' => round($orders->sum('total'), 2),
                     'fee' => round($orders->sum('platform_fee'), 2),

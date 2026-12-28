@@ -18,12 +18,11 @@ const formatDate = (value) => new Date(value).toLocaleDateString('en-KE', { day:
  * Plan picker + payment. Every price shown comes from the server's quote
  * (PlanPricing); changing the selection reloads just the quote.
  */
-export default function Billing({ paystackPublicKey, billingLive, subscription, mpesaTransactions, plans, cycles, volumeDiscounts, extraDevicePrice, currentQuote, quote }) {
+export default function Billing({ paystackPublicKey, billingLive, subscription, mpesaTransactions, plans, cycles, volumeDiscounts, currentQuote, quote }) {
     const { auth } = usePage().props;
     const [selection, setSelection] = useState({
         plan: quote.plan,
         units: quote.units,
-        extra_devices: quote.extra_devices,
         cycle: quote.cycle,
     });
     const [view, setView] = useState('plan');
@@ -89,9 +88,6 @@ export default function Billing({ paystackPublicKey, billingLive, subscription, 
                                 <FormField label="Units (rentals or locations)" hint={discountTiers}>
                                     <TextInput type="number" min="1" max="1000" value={selection.units} onChange={(e) => update('units', Math.max(1, parseInt(e.target.value, 10) || 1))} />
                                 </FormField>
-                                <FormField label="Extra devices at the same site" hint={`${kes(extraDevicePrice)} a month each`}>
-                                    <TextInput type="number" min="0" max="100" value={selection.extra_devices} onChange={(e) => update('extra_devices', Math.max(0, parseInt(e.target.value, 10) || 0))} />
-                                </FormField>
                             </div>
 
                             <div className="host-billing-plans" role="radiogroup" aria-label="How often you pay">
@@ -106,7 +102,7 @@ export default function Billing({ paystackPublicKey, billingLive, subscription, 
                             </div>
                         </TitledCard>
 
-                        <TitledCard title="Due now">
+                        <TitledCard title={billingLive ? 'Due now' : 'What it will cost'}>
                             <QuoteSummary quote={quote} />
                             <PaymentPanel quote={quote} selection={selection} user={auth.user} paystackPublicKey={paystackPublicKey} billingLive={billingLive} />
                         </TitledCard>
@@ -143,12 +139,11 @@ function QuoteSummary({ quote }) {
         <dl className="host-billing-summary">
             <div><dt>{quote.plan_name} × {units}</dt><dd>{kes(quote.unit_price * quote.units)}/mo</dd></div>
             {quote.volume_discount > 0 && <div><dt>Multi-unit discount</dt><dd>−{quote.volume_discount}%</dd></div>}
-            {quote.extra_devices > 0 && <div><dt>Extra devices × {quote.extra_devices}</dt><dd>{kes(quote.extra_devices_total)}/mo</dd></div>}
             <div><dt>Monthly</dt><dd>{kes(quote.monthly_total)}</dd></div>
             {quote.cycle_discount > 0 && <div><dt>{quote.cycle_label} discount</dt><dd>−{quote.cycle_discount}%</dd></div>}
             {quote.free_months > 0 && <div><dt>Months free</dt><dd>{quote.free_months}</dd></div>}
             <div className="host-billing-summary-total">
-                <dt>Due now for {quote.months} month{quote.months > 1 ? 's' : ''}</dt>
+                <dt>For {quote.months} month{quote.months > 1 ? 's' : ''}</dt>
                 <dd>{kes(quote.total)}</dd>
             </div>
         </dl>
@@ -190,6 +185,19 @@ function PaymentPanel({ quote, selection, user, paystackPublicKey, billingLive }
         }).openIframe();
     };
 
+    if (!billingLive) {
+        return (
+            <div className="host-billing-pay">
+                <p className="text-sm text-soft">Billing isn’t on yet, so there’s nothing to pay.</p>
+                {user.role === 'admin' && (
+                    <PillButton variant="ghost" processing={processing} onClick={() => post(route('host.billing.simulate'), {})} className="mt-3 w-full">
+                        Try a practice payment
+                    </PillButton>
+                )}
+            </div>
+        );
+    }
+
     return (
         <div className="host-billing-pay">
             {cardAvailable && (
@@ -211,12 +219,6 @@ function PaymentPanel({ quote, selection, user, paystackPublicKey, billingLive }
                     <p className="text-sm text-soft">Pay securely by debit or credit card. Secured by Paystack.</p>
                     <PillButton processing={processing} onClick={payCard} icon={<CreditCard size={16} />} className="w-full">Pay {kes(quote.total)}</PillButton>
                 </div>
-            )}
-
-            {!billingLive && (
-                <PillButton variant="ghost" processing={processing} onClick={() => post(route('host.billing.simulate'), {})} className="mt-3 w-full">
-                    Simulate a payment (billing is off)
-                </PillButton>
             )}
         </div>
     );

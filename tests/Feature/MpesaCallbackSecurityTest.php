@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Mail;
 beforeEach(function () {
     Mail::fake();
     $this->host = User::factory()->host()->create(['phone_number' => '+254700000001']);
-    $this->quote = app(PlanPricing::class)->quote('starter', 1, 0, 'monthly');
+    $this->quote = app(PlanPricing::class)->quote('starter', 1, 'monthly');
     $this->token = MpesaService::newCallbackToken();
     $this->transaction = MpesaTransaction::create([
         'user_id' => $this->host->id, 'MerchantRequestID' => 'MR-1', 'CheckoutRequestID' => 'ws_CO_1',

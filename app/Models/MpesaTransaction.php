@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -21,6 +22,7 @@ class MpesaTransaction extends Model
         'ResultDesc',
         'meta',
         'callback_token',
+        'card_reference',
     ];
 
     /** The callback token is a secret: it never goes to the browser. */
@@ -29,6 +31,20 @@ class MpesaTransaction extends Model
     protected $casts = [
         'meta' => 'array',
     ];
+
+    /** What a practice payment's CheckoutRequestID starts with: no money moved. */
+    public const PRACTICE = 'SIM_';
+
+    public function scopePractice(Builder $query): void
+    {
+        $query->where('CheckoutRequestID', 'like', self::PRACTICE.'%')->where('MerchantRequestID', 'like', 'mpesa_%');
+    }
+
+    /** Payments that count as money. */
+    public function scopeReal(Builder $query): void
+    {
+        $query->whereNotIn('id', self::query()->practice()->select('id'));
+    }
 
     public function user()
     {

@@ -27,7 +27,7 @@ class AmenityFactory extends Factory
             'name' => $amenity['name'],
             'description' => $amenity['description'],
             'price' => fake()->randomElement([0, 0, 0, 500, 1000, 2000]),
-            'is_active' => fake()->boolean(90),
+            'is_active' => true,
         ];
     }
 }

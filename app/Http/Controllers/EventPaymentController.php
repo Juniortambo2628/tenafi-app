@@ -9,8 +9,10 @@ use App\Services\MpesaService;
 use App\Services\NotificationService;
 use App\Services\SubscriptionService;
 use App\Support\Phone;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Pay per event (Admin -> Settings -> Pay per event): the organiser asks
@@ -79,22 +81,21 @@ class EventPaymentController extends Controller
 
         $data = $request->validate(['reference' => 'required|string|max:100']);
 
-        if (MpesaTransaction::where('CheckoutRequestID', $data['reference'])->exists()
-            || ! $paystack->verify($data['reference'], $event->quote_amount)) {
+        if (SubscriptionService::cardUsed($data['reference'])
+            || ! $paystack->verify($data['reference'], $event->quote_amount, $request->user()->id)) {
             return back()->with('error', 'Payment verification failed. Please try again.');
         }
 
-        $transaction = MpesaTransaction::create([
-            'user_id' => $request->user()->id,
-            'MerchantRequestID' => 'paystack_'.time(),
-            'CheckoutRequestID' => $data['reference'],
-            'Amount' => $event->quote_amount,
-            'PhoneNumber' => $request->user()->phone_number ?? 'N/A',
-            'Status' => 'completed',
-            'ResultDesc' => 'Paystack payment completed',
-            'meta' => static::meta($event),
-        ]);
-        $event->markPaid();
+        try {
+            $transaction = DB::transaction(function () use ($request, $event, $subscriptions, $data) {
+                $transaction = $subscriptions->record($request->user(), 'paystack', $data['reference'], $event->quote_amount, static::meta($event));
+                $event->markPaid();
+
+                return $transaction;
+            });
+        } catch (UniqueConstraintViolationException) {
+            return back()->with('error', 'That payment has already been used.');
+        }
         $subscriptions->sendReceipt($request->user(), $transaction);
 
         return back()->with('success', "Paid. {$event->name}’s WiFi page is on.");

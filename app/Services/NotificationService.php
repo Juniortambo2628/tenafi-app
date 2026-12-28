@@ -79,6 +79,12 @@ class NotificationService
         );
     }
 
+    /** Something every admin should look at. */
+    public static function adminAlert(string $title, string $message): void
+    {
+        User::where('role', 'admin')->pluck('id')->each(fn ($id) => self::systemAlert($title, $message, $id));
+    }
+
     /**
      * Tell every admin about a new public sign-up.
      */

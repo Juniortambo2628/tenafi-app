@@ -2,14 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Event;
 use App\Models\MpesaTransaction;
 use App\Services\ExtrasPaymentService;
 use App\Services\MpesaService;
 use App\Services\SubscriptionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -52,48 +50,12 @@ class MpesaCallbackController extends Controller
             return self::accepted();
         }
 
-        $outcome = DB::transaction(function () use ($transaction, $callback, $resultCode, $subscriptionService) {
-            // Two copies of the same callback can arrive together: the row lock
-            // makes the second wait, and then it finds the payment settled.
-            $locked = MpesaTransaction::whereKey($transaction->getKey())->lockForUpdate()->first();
-            if (! $locked || $locked->Status !== 'pending') {
-                return 'duplicate';
-            }
-
-            $resultDesc = (string) ($callback['ResultDesc'] ?? '');
-            if ($resultCode !== 0) {
-                $locked->update(['Status' => 'failed', 'ResultDesc' => $resultDesc]);
-
-                return 'failed';
-            }
-
-            $items = MpesaService::callbackItems($callback);
-            $receipt = isset($items['MpesaReceiptNumber']) ? (string) $items['MpesaReceiptNumber'] : null;
-
-            if (! MpesaService::amountMatches($items['Amount'] ?? null, $locked->Amount)) {
-                // Keep the receipt so the payment can be found and refunded.
-                $locked->update(['Status' => 'failed', 'MpesaReceiptNumber' => $receipt, 'ResultDesc' => 'Paid amount did not match the prompt']);
-
-                return 'amount_mismatch';
-            }
-
-            $locked->update(['Status' => 'completed', 'MpesaReceiptNumber' => $receipt, 'ResultDesc' => $resultDesc]);
-
-            if (($locked->meta['type'] ?? null) === 'event') {
-                // Pay per event: the payment switches on that event's WiFi page; no plan is extended.
-                Event::find($locked->meta['event_id'] ?? null)?->markPaid();
-            } elseif ($locked->user && $locked->meta) {
-                $subscriptionService->extend($locked->user, 'mpesa', (string) $receipt, $locked->meta);
-            }
-
-            return 'completed';
-        });
+        $items = MpesaService::callbackItems($callback);
+        $receipt = isset($items['MpesaReceiptNumber']) ? (string) $items['MpesaReceiptNumber'] : null;
+        // No result code is not a yes.
+        $outcome = $subscriptionService->settle($transaction, $resultCode ?? 1, (string) ($callback['ResultDesc'] ?? ''), $items['Amount'] ?? null, $receipt);
 
         Log::info('M-Pesa callback', ['result_code' => $resultCode, 'transaction' => $transaction->id, 'outcome' => $outcome]);
-
-        if ($outcome === 'completed' && ($user = $transaction->user)) {
-            $subscriptionService->sendReceipt($user, $transaction->fresh());
-        }
 
         return self::accepted();
     }

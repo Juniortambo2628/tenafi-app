@@ -55,8 +55,8 @@ class AdminDashboardController extends Controller
                 'pendingApprovals' => $pendingApprovals,
                 'newHostsThisMonth' => $newHostsThisMonth,
                 'newPropertiesThisMonth' => $newPropertiesThisMonth,
-                'totalRevenue' => MpesaTransaction::where('Status', 'completed')->sum('Amount'),
-                'completedTransactions' => MpesaTransaction::where('Status', 'completed')->count(),
+                'totalRevenue' => MpesaTransaction::real()->where('Status', 'completed')->sum('Amount'),
+                'completedTransactions' => MpesaTransaction::real()->where('Status', 'completed')->count(),
                 'totalSignups' => Registration::count(),
             ],
             'hosts' => $hosts,
@@ -68,7 +68,7 @@ class AdminDashboardController extends Controller
     private function getAnalytics(): array
     {
         // Revenue over last 6 months (real M-Pesa data)
-        $revenue = $this->monthly('revenue', fn ($q) => (float) $q(MpesaTransaction::where('Status', 'completed'))->sum('Amount'));
+        $revenue = $this->monthly('revenue', fn ($q) => (float) $q(MpesaTransaction::real()->where('Status', 'completed'))->sum('Amount'));
 
         // Guest growth over last 6 months
         $guests = $this->monthly('guests', fn ($q) => $q(Guest::query())->count());
@@ -111,7 +111,7 @@ class AdminDashboardController extends Controller
         }
 
         // Transaction status breakdown
-        $transactionStatus = MpesaTransaction::select('Status', DB::raw('count(*) as count'))
+        $transactionStatus = MpesaTransaction::real()->select('Status', DB::raw('count(*) as count'))
             ->groupBy('Status')
             ->get()
             ->map(fn ($r) => ['name' => $r->Status, 'value' => $r->count])

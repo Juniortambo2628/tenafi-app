@@ -396,7 +396,7 @@ export const HELP_ARTICLES = [
         title: 'Plans and billing',
         summary: 'Prices per site, discounts, and paying by M-Pesa or card.',
         body: [
-            'You pay per unit (a rental unit, a business location or a venue) per month, on the Basic, Starter or Growth plan. 10 or more units get 20% off and 50 or more get 30% off. Extra devices at the same site are charged per device.',
+            'You pay per unit (a rental unit, a business location or a venue) per month, on the Basic, Starter or Growth plan. 10 or more units get 20% off and 50 or more get 30% off.',
             'Pay monthly, quarterly (5% off) or yearly (2 months free). Pay by M-Pesa (a prompt on your phone) or debit/credit card. Each payment is emailed as a receipt and listed under Billing.',
             'Paying early adds the new period to the end of the current one, so nothing is lost.',
         ],
@@ -502,7 +502,7 @@ export const HELP_ARTICLES = [
         body: [
             'Callbacks: the “Call me back” form on the public site. Demo: the /demo WiFi pages. Event accounts: event sign-ups become events accounts, and the site drops its “Coming soon” badges on event features.',
             'Teams: owners can invite managers and staff. Staff WiFi: staff networks get a staff sign-in. Visitor log: reception visitor logs. Pay per event: organisers without a plan request and pay quotes (Admin → Event quotes).',
-            'Billing: “auto” turns paid plans on as soon as M-Pesa or Paystack is set up; “disabled” keeps everything free.',
+            'Billing: “Turn billing on” shows how many hosts have no plan first. Saving M-Pesa or Paystack keys never turns it on.',
         ],
         links: [{ label: 'Open Settings', route: 'admin.settings.index' }],
         related: ['admin-event-quotes'],
