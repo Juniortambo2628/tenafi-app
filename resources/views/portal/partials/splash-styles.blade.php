@@ -438,7 +438,9 @@
     .splash--monogram .sp-badge-icon, .splash--monogram .sp-brand__mono, .splash--monogram .sp-done__icon, .splash--monogram .sp-signoff__avatar { background: #111; color: #fff; }
     .splash--monogram .sp-eyebrow { letter-spacing: .32em; font-size: 10px; color: var(--muted); opacity: 1; }
     .splash--monogram .sp-lede { color: var(--muted); font-size: 14px; }
-    .splash--monogram { overflow-x: clip; } /* The big initial runs off the edge on a phone. */
+    /* The big initial runs off the edge on a phone: cut it there (on the page itself, so html must not pass it on). */
+    html:has(.splash--monogram) { overflow-x: hidden; }
+    .splash--monogram { overflow-x: clip; position: relative; }
     .splash--monogram .sp-mark {
         display: block; position: absolute; pointer-events: none; z-index: 0; font-family: Georgia, "Times New Roman", serif; font-weight: 700;
         color: transparent; -webkit-text-stroke: 2px rgba(0, 0, 0, .07); line-height: .8; user-select: none;
