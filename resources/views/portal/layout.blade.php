@@ -112,6 +112,9 @@
                     </nav>
                 @endif
                 @yield('connect')
+                @if(!empty($extras) && ($page ?? null) === 'connected')
+                    @include('portal.partials.extras')
+                @endif
             </section>
         </div>
 

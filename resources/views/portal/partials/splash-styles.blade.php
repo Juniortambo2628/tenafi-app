@@ -96,6 +96,22 @@
     .sp-done h2 { font-size: 24px; }
     .sp-done p { color: var(--muted); margin: 8px 0 16px; font-size: 15px; }
     .sp-done .sp-pill { margin-top: 12px; }
+    /* Extras to order: a row each, opening to the M-Pesa number. */
+    .sp-extras { margin-top: 22px; text-align: left; }
+    .sp-visually-hidden + .sp-extras { margin-top: 0; }
+    .sp-extras h2.sp-extras__title { font-size: 17px; font-weight: 650; margin-bottom: 6px; }
+    .sp-extra { border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); }
+    .sp-extra summary, .sp-extra__row { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 12px 2px; }
+    .sp-extra summary { cursor: pointer; list-style: none; }
+    .sp-extra summary::-webkit-details-marker { display: none; }
+    .sp-extra summary .sp-icon { transition: transform .15s; color: var(--muted); }
+    .sp-extra[open] summary .sp-icon { transform: rotate(90deg); }
+    .sp-extra__name { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+    .sp-extra__name small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+    .sp-extra__price { font-size: 14px; font-weight: 650; white-space: nowrap; }
+    .sp-extra__form { padding: 2px 2px 18px; }
+    .sp .sp-extra__note { font-size: 13px; color: var(--muted); }
+    .sp-extra summary.sp-extra__retry { min-height: 44px; padding: 0 2px 10px; font-size: 14px; font-weight: 650; text-decoration: underline; }
     .sp-powered { font-size: 11px; color: var(--muted); text-align: center; padding: 18px 16px 24px; }
     .sp-preview-notice {
         position: fixed; z-index: 50; top: 10px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 20px);
@@ -422,6 +438,7 @@
     .splash--monogram .sp-badge-icon, .splash--monogram .sp-brand__mono, .splash--monogram .sp-done__icon, .splash--monogram .sp-signoff__avatar { background: #111; color: #fff; }
     .splash--monogram .sp-eyebrow { letter-spacing: .32em; font-size: 10px; color: var(--muted); opacity: 1; }
     .splash--monogram .sp-lede { color: var(--muted); font-size: 14px; }
+    .splash--monogram { overflow-x: clip; } /* The big initial runs off the edge on a phone. */
     .splash--monogram .sp-mark {
         display: block; position: absolute; pointer-events: none; z-index: 0; font-family: Georgia, "Times New Roman", serif; font-weight: 700;
         color: transparent; -webkit-text-stroke: 2px rgba(0, 0, 0, .07); line-height: .8; user-select: none;

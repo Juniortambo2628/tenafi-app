@@ -38,6 +38,7 @@ use App\Http\Controllers\MessagingWebhookController;
 use App\Http\Controllers\MpesaCallbackController;
 use App\Http\Controllers\NotificationPreferenceController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PortalExtrasController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\PropertyTransferController;
@@ -366,6 +367,9 @@ Route::prefix('portal')->name('portal.')->group(function () {
     Route::post('/connect', [WifiPortalController::class, 'connect'])->name('connect');
     // An event sponsor's link: counted for their report, then redirected.
     Route::get('/sponsor/{event}', [WifiPortalController::class, 'sponsor'])->middleware('throttle:60,1')->name('sponsor');
+    // A rental's extras, on a link signed for the guest who has just connected.
+    Route::get('/extras/{guest}', [PortalExtrasController::class, 'show'])->whereNumber('guest')->middleware('throttle:120,1')->name('extras');
+    Route::post('/extras/{guest}', [PortalExtrasController::class, 'store'])->whereNumber('guest')->middleware('throttle:portal-extras')->name('extras.order');
     // The portal set to https://tena-fi.com/portal on a controller that still appends
     // its own path (/portal/guest/s/<site>/?id=...): forward like /guest/s/{site}.
     Route::get('/guest/s/{site}', [WifiPortalController::class, 'unifiPath'])

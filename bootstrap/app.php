@@ -44,6 +44,8 @@ return Application::configure(basePath: dirname(__DIR__))
             // Pre-auth captive-portal devices may not retain a session cookie;
             // this endpoint carries all it needs in hidden fields.
             'portal/connect',
+            // Signed for one guest instead (PortalExtrasController).
+            'portal/extras/*',
             // Safaricom posts M-Pesa results server-to-server (no session).
             'api/mpesa/*',
             'api/whatsapp/*',
