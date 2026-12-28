@@ -1,12 +1,15 @@
 import PillButton from '@/Components/Dashboard/PillButton';
 import InputError from '@/Components/InputError';
 import GlassModal from '@/Components/GlassModal';
+import { whatGoes } from '@/lib/closing';
 import { useForm } from '@inertiajs/react';
 import { AlertTriangle, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import '@/Components/Dashboard/Facts.css';
 
-export default function DeleteUserForm({ className = '' }) {
+export default function DeleteUserForm({ closing, className = '' }) {
+    const goes = whatGoes(closing);
+    const blocked = closing.blockers.length > 0;
     const [confirmingUserDeletion, setConfirmingUserDeletion] = useState(false);
     const passwordInput = useRef(null);
 
@@ -47,19 +50,30 @@ export default function DeleteUserForm({ className = '' }) {
         <section className={`delete-form-section ${className}`}>
             <header className="card-head">
                 <div>
-                    <h2 className="card-head__title">Delete Account</h2>
-                    <p className="card-head__text">Once your account is deleted, everything in it is gone for good.</p>
+                    <h2 className="card-head__title">Close Your Account</h2>
+                    <p className="card-head__text">{goes
+                        ? `This deletes ${goes} for good. Download your guest list first if you want to keep it.`
+                        : 'This deletes your account for good.'}
+                        {closing.keeps && ' Records of what was paid stay, with your name and the number that paid.'}
+                    </p>
                 </div>
             </header>
 
-            <PillButton variant="danger" icon={<Trash2 size={16} />} onClick={confirmUserDeletion}>
-                Delete Account
+            {blocked && (
+                <div className="mb-6 text-sm">
+                    <p>You can’t close it yet:</p>
+                    <ul className="mt-2 list-disc pl-5">{closing.blockers.map((reason) => <li key={reason}>{reason}</li>)}</ul>
+                </div>
+            )}
+
+            <PillButton variant="danger" icon={<Trash2 size={16} />} onClick={confirmUserDeletion} disabled={blocked}>
+                Close Account
             </PillButton>
 
             <GlassModal
                 isOpen={confirmingUserDeletion}
                 onClose={closeModal}
-                title="Are you sure?"
+                title="Close your account?"
                 maxWidth="lg"
                 footer={(
                     <>
@@ -67,14 +81,14 @@ export default function DeleteUserForm({ className = '' }) {
                             Cancel
                         </PillButton>
                         <PillButton variant="danger" type="submit" form="delete-account" icon={<AlertTriangle size={16} />} disabled={processing}>
-                            Confirm Delete
+                            Close Account
                         </PillButton>
                     </>
                 )}
             >
                 <form id="delete-account" onSubmit={deleteUser}>
                     <p className="mb-6 text-sm leading-relaxed">
-                        Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm.
+                        {goes ? `${goes[0].toUpperCase()}${goes.slice(1)} will be deleted. ` : ''}This can’t be undone. Enter your password to confirm.
                     </p>
 
                     <label htmlFor="password" className="form-field__label">Confirm Password</label>

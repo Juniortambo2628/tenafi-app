@@ -6,11 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Mail\UserInvitationMail;
 use App\Models\Registration;
 use App\Models\User;
+use App\Services\Accounts\AccountCloser;
 use App\Services\NotificationService;
 use App\Support\LocalTime;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class UserController extends Controller
@@ -122,14 +124,18 @@ class UserController extends Controller
         return redirect()->back()->with('success', 'User updated successfully.');
     }
 
-    public function destroy(User $user)
+    public function destroy(User $user, AccountCloser $closer)
     {
         if ($user->id === auth()->id()) {
             return back()->with('error', 'You cannot delete your own account.');
         }
 
-        $user->delete();
+        try {
+            $closer->close($user);
+        } catch (ValidationException $e) {
+            return back()->with('error', "{$user->first_name}’s account can’t be closed yet. {$e->getMessage()}");
+        }
 
-        return redirect()->back()->with('success', 'User deleted successfully.');
+        return redirect()->route('admin.users.index')->with('success', 'Account closed.');
     }
 }

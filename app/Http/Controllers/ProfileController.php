@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Services\Accounts\AccountCloser;
 use App\Support\Brand;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
@@ -50,6 +51,7 @@ class ProfileController extends Controller
             'userEmail' => $user->email,
             'avatarUrl' => $user->avatar_path ? \Storage::disk('public')->url($user->avatar_path) : null,
             'phoneNumber' => $user->phone_number,
+            'closing' => fn () => app(AccountCloser::class)->summary($user),
             'passkeys' => $user->passkeys()->get(['id', 'name', 'created_at']),
         ]);
     }
@@ -137,7 +139,7 @@ class ProfileController extends Controller
         return Redirect::route('profile.edit');
     }
 
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request, AccountCloser $closer): RedirectResponse
     {
         $request->validate([
             'password' => ['required', 'current_password'],
@@ -151,9 +153,12 @@ class ProfileController extends Controller
             ]);
         }
 
-        Auth::logout();
-
-        $user->delete();
+        try {
+            $closer->close($user);
+        } catch (ValidationException $e) {
+            throw ValidationException::withMessages(['password' => $e->getMessage()]);
+        }
+        Auth::guard('web')->logoutCurrentDevice();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

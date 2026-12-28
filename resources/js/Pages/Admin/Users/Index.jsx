@@ -1,3 +1,4 @@
+import { refusal } from '@/lib/closing';
 import React, { useMemo, useState } from 'react';
 import { router } from '@inertiajs/react';
 import { notify } from '@/Components/Toast';
@@ -50,14 +51,13 @@ export default function Index({ users, stats, filters }) {
     const remove = async (user) => {
         const result = await confirm({
             title: 'Delete user',
-            message: `Delete user "${user.first_name} ${user.last_name ?? ''}"?`,
+            message: `Delete user "${user.first_name} ${user.last_name ?? ''}" and everything in it? Records of what was paid stay.`,
             confirmLabel: 'Delete',
             variant: 'danger',
         });
         if (!result) return;
         router.delete(route('admin.users.destroy', user.id), {
             preserveScroll: true,
-            onSuccess: () => notify.success('User deleted'),
             onError: () => notify.error('Failed to delete user'),
         });
     };
@@ -80,16 +80,17 @@ export default function Index({ users, stats, filters }) {
                     variant: 'danger',
                 });
                 if (result) {
+                    let refused = 0;
                     for (const id of selectedRows) {
                         await new Promise((resolve, reject) => {
                             router.delete(route('admin.users.destroy', id), {
                                 preserveScroll: true,
-                                onSuccess: resolve,
+                                onSuccess: (page) => { if (refusal(page)) refused += 1; resolve(); },
                                 onError: reject,
                             });
                         });
                     }
-                    notify.success(`${selectedRows.length} user(s) deleted`);
+                    notify.success(`${selectedRows.length - refused} user(s) deleted${refused ? `, ${refused} can’t be yet` : ''}`);
                     setSelectedRows([]);
                 }
             },

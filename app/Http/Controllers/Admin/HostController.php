@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\Accounts\AccountCloser;
 use App\Support\AccountType;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class HostController extends Controller
@@ -35,6 +37,7 @@ class HostController extends Controller
 
         return Inertia::render('Admin/Hosts/Show', [
             'host' => $user,
+            'closing' => app(AccountCloser::class)->summary($user),
         ]);
     }
 
@@ -53,14 +56,18 @@ class HostController extends Controller
         return redirect()->back()->with('success', 'Account updated.');
     }
 
-    public function destroy(User $user)
+    public function destroy(User $user, AccountCloser $closer)
     {
         if ($user->id === auth()->id()) {
             return back()->with('error', 'You cannot delete your own account.');
         }
 
-        $user->delete();
+        try {
+            $closer->close($user);
+        } catch (ValidationException $e) {
+            return back()->with('error', "{$user->first_name}’s account can’t be closed yet. {$e->getMessage()}");
+        }
 
-        return redirect()->back()->with('success', 'Account deleted.');
+        return redirect()->route('admin.hosts.index')->with('success', 'Account closed.');
     }
 }

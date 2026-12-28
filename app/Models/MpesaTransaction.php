@@ -48,7 +48,7 @@ class MpesaTransaction extends Model
 
     public function user()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class)->withTrashed(); // a closed account's too
     }
 
     public function getMerchantRequestIdAttribute(): ?string
