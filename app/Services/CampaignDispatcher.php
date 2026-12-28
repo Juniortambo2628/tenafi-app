@@ -9,6 +9,7 @@ use App\Models\Guest;
 use App\Models\Property;
 use App\Services\Messaging\Messenger;
 use App\Services\Messaging\OptOutService;
+use App\Support\LocalTime;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Log;
@@ -20,6 +21,12 @@ class CampaignDispatcher
     public const VIP_VISITS = 5;
 
     public function __construct(protected Messenger $messenger) {}
+
+    /** Whether the campaign's channel can send at all (WhatsApp and SMS need setting up). */
+    public function canSend(Campaign $campaign): bool
+    {
+        return $campaign->type === 'email' || $this->messenger->canSend((string) $campaign->type);
+    }
 
     /**
      * Deliver a campaign to a single guest, with tracked links.
@@ -118,7 +125,7 @@ class CampaignDispatcher
                 'vip_guests' => $q->where('total_visits', '>=', self::VIP_VISITS),
                 default => $q,
             })
-            ->when($campaign->audience_from, fn ($q) => $q->whereDate('created_at', '>=', $campaign->audience_from))
-            ->when($campaign->audience_to, fn ($q) => $q->whereDate('created_at', '<=', $campaign->audience_to));
+            ->when($campaign->audience_from, fn ($q) => $q->where('created_at', '>=', LocalTime::startOfDay($campaign->audience_from)))
+            ->when($campaign->audience_to, fn ($q) => $q->where('created_at', '<', LocalTime::startOfDay($campaign->audience_to->copy()->addDay())));
     }
 }

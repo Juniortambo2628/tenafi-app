@@ -16,10 +16,7 @@ class CampaignTrackingController extends Controller
     public function click(string $token, int $n)
     {
         $recipient = CampaignRecipient::with('campaign')->where('token', $token)->firstOrFail();
-        $email = $recipient->campaign->type === 'email';
-        // Emails are tracked on their rendered HTML, so resolve the link there too.
-        $content = $email ? CampaignLinks::emailHtml($recipient->campaign->content ?? '') : ($recipient->campaign->content ?? '');
-        $target = CampaignLinks::target($content, $n, html: $email);
+        $target = CampaignLinks::target($recipient, $n);
 
         abort_unless($target, 404);
         CampaignLinks::recordClick($recipient);

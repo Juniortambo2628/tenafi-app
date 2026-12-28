@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\Billing\PlanPricing;
 use App\Services\Messaging\Messenger;
 use App\Support\Brand;
+use App\Support\LocalTime;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -53,13 +54,14 @@ class MonthlyReportService
      */
     public function build(User $user, Carbon $month): array
     {
-        $from = $month->copy()->startOfMonth();
-        $to = $month->copy()->endOfMonth();
+        // A month in Kenya, from its first midnight to its last.
+        $from = LocalTime::startOfMonth($month);
+        $to = LocalTime::startOfMonth($month->copy()->startOfMonth()->addMonth())->subSecond();
         $propertyIds = $user->properties()->pluck('id');
         $guests = fn () => Guest::whereIn('property_id', $propertyIds);
 
         return [
-            'month' => $from->format('F Y'),
+            'month' => $month->format('F Y'),
             'places' => $propertyIds->count(),
             'new_guests' => $guests()->whereBetween('created_at', [$from, $to])->count(),
             'returning_guests' => $guests()->where('created_at', '<', $from)->whereBetween('last_connected', [$from, $to])->count(),

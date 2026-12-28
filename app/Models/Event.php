@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Services\Billing\PlanPricing;
+use App\Support\LocalTime;
 use App\Traits\BelongsToHost;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -85,10 +86,10 @@ class Event extends Model
             ->withTimestamps();
     }
 
-    /** The event running at this venue today, if any (the latest to start when they overlap). */
+    /** The event running at this venue today (in Kenya), if any (the latest to start when they overlap). */
     public static function runningAt(Property $property, ?Carbon $today = null): ?self
     {
-        $day = ($today ?? now())->toDateString();
+        $day = LocalTime::today($today);
 
         // An event awaiting payment (pay per event) leaves the venue's usual page.
         return static::where('property_id', $property->id)
@@ -105,7 +106,7 @@ class Event extends Model
     {
         $at ??= now();
         $existing = $this->attendees()->where('guests.id', $guest->id)->first()?->pivot;
-        $days = collect($existing?->days ?? [])->push($at->toDateString())->unique()->sort()->values()->all();
+        $days = collect($existing?->days ?? [])->push(LocalTime::today($at))->unique()->sort()->values()->all();
         $values = [
             'days' => $days,
             'answer' => filled($answer) ? $answer : $existing?->answer,
@@ -158,7 +159,7 @@ class Event extends Model
     /** upcoming, live (running today) or past. */
     public function status(?Carbon $today = null): string
     {
-        $today = ($today ?? now())->copy()->startOfDay();
+        $today = Carbon::parse(LocalTime::today($today));
 
         return match (true) {
             $this->starts_on->gt($today) => 'upcoming',

@@ -62,7 +62,7 @@ export default function VisitorsIndex({ visits, sites, filters, isToday }) {
                 rootRoute="host.dashboard"
                 aside={sites.length > 0 && (
                     <div className="visitors-page__filters">
-                        <input type="date" aria-label="Day" className="form-input" value={filters.date} max={new Date().toISOString().slice(0, 10)} onChange={(e) => e.target.value && filter({ date: e.target.value })} />
+                        <input type="date" aria-label="Day" className="form-input" value={filters.date} max={new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Nairobi' })} onChange={(e) => e.target.value && filter({ date: e.target.value })} />
                         {sites.length > 1 && (
                             <select aria-label="Site" className="form-select" value={filters.site || ''} onChange={(e) => filter({ site: e.target.value || null })}>
                                 <option value="">All sites</option>

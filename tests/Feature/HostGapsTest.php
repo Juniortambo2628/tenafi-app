@@ -112,6 +112,8 @@ it('keeps hosts to their own properties in the guest portal and guidebook', func
 // ─── Campaign Studio ──────────────────────────────────────────────────────────
 
 it('launches a campaign straight from the studio', function () {
+    config(['services.sms.driver' => 'africastalking']);
+
     $this->actingAs($this->host)->post(route('host.marketing.store'), [
         'name' => 'Return stay', 'type' => 'whatsapp', 'content' => 'Hi {guest_name}!',
         'trigger_event' => 'Guest Connects to WiFi', 'trigger_delay' => 'Instant', 'target_audience' => 'all_guests', 'launch' => true,

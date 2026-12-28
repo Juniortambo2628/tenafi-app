@@ -82,8 +82,8 @@ class GuestController extends Controller
             'last_name' => $validated['last_name'] ?? $guest->last_name,
             'email' => $email ?? $guest->email,
             'phone' => $validated['phone'] ?? $guest->phone,
-            // Same rule as the WiFi form: an opt-in sticks once given.
-            'marketing_opt_in' => $guest->marketing_opt_in || ! empty($validated['marketing_opt_in']),
+            // An opt-in sticks once given, but a host can't undo a guest's STOP: only the guest can.
+            'marketing_opt_in' => ! $guest->opted_out_at && ($guest->marketing_opt_in || ! empty($validated['marketing_opt_in'])),
             'consent_text' => 'Added by the host, who confirmed the guest agreed to be contacted about their stay'
                 .(! empty($validated['marketing_opt_in']) ? ' and to receive offers.' : '.'),
             'consented_at' => now(),

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\CampaignLinks;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -44,6 +45,18 @@ class Campaign extends Model
         'sent_at' => 'datetime',
     ];
 
+    protected static function booted(): void
+    {
+        // Links already sent keep going where they did when the message is edited.
+        static::updating(function (Campaign $campaign) {
+            if ($campaign->isDirty(['content', 'type'])) {
+                $campaign->recipients()->whereNull('links')->update([
+                    'links' => json_encode(CampaignLinks::all($campaign->getOriginal('content'), $campaign->getOriginal('type') === 'email')),
+                ]);
+            }
+        });
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);
@@ -69,6 +82,28 @@ class Campaign extends Model
         return $this->total_sent > 0
             ? round(($this->total_opened / $this->total_sent) * 100, 1)
             : 0;
+    }
+
+    /**
+     * Guests who opted out with this as the last campaign they had been sent,
+     * out of everyone it went to.
+     */
+    public function getUnsubscribeRateAttribute(): float
+    {
+        if (! $this->total_sent) {
+            return 0;
+        }
+
+        $left = $this->recipients()
+            ->join('guests', 'guests.id', '=', 'campaign_recipients.guest_id')
+            ->whereColumn('guests.opted_out_at', '>=', 'campaign_recipients.created_at')
+            ->whereNotExists(fn ($q) => $q->from('campaign_recipients as later')
+                ->whereColumn('later.guest_id', 'campaign_recipients.guest_id')
+                ->whereColumn('later.id', '>', 'campaign_recipients.id')
+                ->whereColumn('later.created_at', '<=', 'guests.opted_out_at'))
+            ->count();
+
+        return round($left / $this->total_sent * 100, 1);
     }
 
     public function getClickRateAttribute(): float

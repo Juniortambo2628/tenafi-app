@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\MpesaTransaction;
 use App\Models\User;
+use App\Support\LocalTime;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -38,7 +39,7 @@ class AdminPaymentController extends Controller
             'pending' => MpesaTransaction::where('Status', 'pending')->count(),
             'failed' => MpesaTransaction::where('Status', 'failed')->count(),
             'total_revenue' => MpesaTransaction::where('Status', 'completed')->sum('Amount'),
-            'today_count' => MpesaTransaction::whereDate('created_at', today())->count(),
+            'today_count' => MpesaTransaction::where('created_at', '>=', LocalTime::startOfDay())->count(),
         ];
 
         return Inertia::render('Admin/Payments/Index', [

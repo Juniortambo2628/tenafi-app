@@ -12,11 +12,13 @@ use Illuminate\Support\Str;
  */
 class CampaignRecipient extends Model
 {
-    protected $fillable = ['campaign_id', 'guest_id', 'token', 'opened_at', 'clicked_at', 'message_id'];
+    protected $fillable = ['campaign_id', 'guest_id', 'token', 'opened_at', 'clicked_at', 'message_id', 'links'];
 
     protected $casts = [
         'opened_at' => 'datetime',
         'clicked_at' => 'datetime',
+        // The links as sent, in order; null until the message goes out.
+        'links' => 'array',
     ];
 
     protected static function booted(): void

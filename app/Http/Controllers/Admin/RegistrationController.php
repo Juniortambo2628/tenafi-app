@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Registration;
 use App\Models\User;
+use App\Services\Messaging\Messenger;
 use App\Services\SignupConversionService;
 use App\Support\Phone;
 use Illuminate\Http\Request;
@@ -111,10 +112,13 @@ class RegistrationController extends Controller
 
         ['user' => $user, 'sent' => $sent] = $conversion->convert($registration, $validated['channels']);
 
+        $byPhone = in_array('whatsapp', $validated['channels'], true) && ! array_intersect($sent, ['whatsapp', 'sms']);
+
         return redirect()->back()->with(
             $sent ? 'success' : 'error',
             $sent
                 ? "Account ready for {$user->first_name}. Invite sent by ".implode(' and ', array_unique($sent)).'.'
+                    .($byPhone ? ' Nothing went to their phone: '.(app(Messenger::class)->canSend('whatsapp') ? 'WhatsApp and SMS couldn’t reach it.' : 'WhatsApp and SMS aren’t set up yet.') : '')
                 : "Account ready for {$user->first_name}, but the invite couldn't be sent. Check the messaging settings.",
         );
     }

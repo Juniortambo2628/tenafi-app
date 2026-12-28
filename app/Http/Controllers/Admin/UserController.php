@@ -7,6 +7,7 @@ use App\Mail\UserInvitationMail;
 use App\Models\Registration;
 use App\Models\User;
 use App\Services\NotificationService;
+use App\Support\LocalTime;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
@@ -38,7 +39,7 @@ class UserController extends Controller
                 'staff' => (int) ($byRole['staff'] ?? 0),
                 'guests' => (int) ($byRole['guest'] ?? 0),
                 'signups_waiting' => Registration::waiting()->count(),
-                'new_month' => User::where('created_at', '>=', now()->startOfMonth())->count(),
+                'new_month' => User::where('created_at', '>=', LocalTime::startOfMonth())->count(),
             ],
         ]);
     }

@@ -7,6 +7,7 @@ use App\Models\Setting;
 use App\Services\PropertyStats;
 use App\Services\ReviewRequestService;
 use App\Services\Unifi\UnifiService;
+use App\Support\LocalTime;
 use App\Support\SplashDesign;
 use App\Traits\HasImageUpload;
 use Illuminate\Http\Request;
@@ -70,7 +71,7 @@ class PropertyController extends Controller
             // Staff WiFi: who from staff signed in on this site's staff network.
             'staffWifi' => filter_var(Setting::getValue('staff_wifi_enabled', '0'), FILTER_VALIDATE_BOOLEAN) && $property->staff_ssid ? [
                 'ssid' => $property->staff_ssid,
-                'today' => $property->staffConnections()->where('last_seen_at', '>=', today())->count(),
+                'today' => $property->staffConnections()->where('last_seen_at', '>=', LocalTime::startOfDay())->count(),
                 'latest' => $property->staffConnections()->latest('last_seen_at')->limit(20)
                     ->get(['id', 'name', 'identifier', 'visits', 'last_seen_at']),
             ] : null,
@@ -93,6 +94,8 @@ class PropertyController extends Controller
                 'requested' => $property->guests()->whereNotNull('review_requested_at')->count(),
                 'clicked' => $property->guests()->whereNotNull('review_clicked_at')->count(),
             ],
+            // Null, or what happens to review requests while WhatsApp and SMS aren't set up.
+            'reviewChannelNow' => app(ReviewRequestService::class)->channelNow($property),
             // Review requests by email, and asking everyone so far (Admin -> Settings, starts off).
             'reviewEmails' => Property::reviewEmailsEnabled() ? [
                 'waiting' => app(ReviewRequestService::class)->everyone($property)->count(),
