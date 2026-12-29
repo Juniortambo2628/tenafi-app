@@ -112,6 +112,10 @@ Laravel 12 + Inertia 2 + React 18, Tailwind CSS v4, Vite. Pages live in
   `{ConfirmDialogEl}`. Never `window.confirm()`.
 - **Dialogs:** `Components/Modal` (accessible base), `GlassModal` (titled),
   `Dashboard/TabbedModal` (forms with tabs).
+  White with dark words in light and dark alike (Kevin, 29 December 2026; the
+  kit's look), with no lines between header, body, columns and buttons. A colour
+  dark mode changes in `theme.css` gets its light value back on `.okjt-dialog`
+  there (`DialogColoursTest`).
 - **Cards and facts:** `TitledCard`, `Facts` and `Rows` from
   `Dashboard/Facts`; `Dashboard/GlassCard` underneath; `Dashboard/StatusBadge`.
 - **Buttons:** `Dashboard/PillButton`, two looks only: filled (one on a page)
