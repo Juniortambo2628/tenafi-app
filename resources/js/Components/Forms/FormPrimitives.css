@@ -9,7 +9,7 @@
 }
 
 .form-field__label-required {
-    @apply text-red-500 ml-1;
+    @apply text-danger ml-1;
 }
 
 .form-field__hint {

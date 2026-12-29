@@ -109,6 +109,39 @@
     --color-blue-50: rgb(141 170 255 / 0.12);
 }
 
+/* Dialogs are white with dark words in both looks (kit 0.56). The theme turns
+   its own colours light on .okjt-dialog; these are the ones changed above. */
+.dark.admin-theme .okjt-dialog {
+    color-scheme: light;
+    --color-white: #ffffff;
+    --color-black: #000000;
+    --color-dark: #1b1b1b;
+    --color-light: #f8f9fa;
+    --color-canvas: #FDFCF7;
+    --color-muted: #5B6170;
+    --color-success: #1E7D45;
+    --color-warning: #9A5B00;
+    --color-danger: #B8352B;
+    --color-info: #2F5FC8;
+    --okjt-glass: rgb(255 255 255 / 0.62);
+    --okjt-glass-solid: #FFFEFB;
+    --okjt-glass-line: rgb(27 27 27 / 0.1);
+    --okjt-toolbar-bg: rgb(255 254 250 / 0.94);
+    --okjt-toolbar-border: rgb(27 27 27 / 0.12);
+    --okjt-control-fill: #FFD300;
+    --okjt-control-on-fill: #1B1B1B;
+    --okjt-badge-ok: #1E7D45;
+    --okjt-badge-wait: #E0A800;
+    --okjt-badge-risk: #B8352B;
+    --okjt-badge-info: #2F5FC8;
+    --color-gray-50: oklch(98.5% 0.002 247.839); --color-gray-100: oklch(96.7% 0.003 264.542); --color-gray-200: oklch(92.8% 0.006 264.531); --color-gray-300: oklch(87.2% 0.01 258.338); --color-gray-400: oklch(70.7% 0.022 261.325); --color-gray-500: oklch(55.1% 0.027 264.364); --color-gray-600: oklch(44.6% 0.03 256.802); --color-gray-700: oklch(37.3% 0.034 259.733); --color-gray-800: oklch(27.8% 0.033 256.848); --color-gray-900: oklch(21% 0.034 264.665);
+    --color-tone-400: #6F6B62; --color-tone-500: #5F5B53;
+    --color-red-50: oklch(97.1% 0.013 17.38);
+    --color-green-50: oklch(98.2% 0.018 155.826);
+    --color-amber-50: oklch(98.7% 0.022 95.277);
+    --color-blue-50: oklch(97% 0.014 254.604);
+}
+
 /* The sidebar is dark in both, so white stays white on it. */
 .dark.admin-theme aside {
     --color-white: #FFFFFF;
@@ -116,6 +149,10 @@
 
 .admin-theme body {
     color: var(--color-body);
+}
+/* What shows where the scrollbar was while a dialog is open. */
+.dark.admin-theme body {
+    background-color: var(--color-canvas);
 }
 
 /* An in-page side column that stays in view while the page scrolls. */
