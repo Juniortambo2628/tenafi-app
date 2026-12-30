@@ -39,6 +39,7 @@ use App\Http\Controllers\HostDashboardController;
 use App\Http\Controllers\MarketingController;
 use App\Http\Controllers\MessagingWebhookController;
 use App\Http\Controllers\MpesaCallbackController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\NotificationPreferenceController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PortalExtrasController;
@@ -355,6 +356,11 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::post('/profile/two-factor/confirm', [ProfileController::class, 'confirmTwoFactor'])->name('profile.two-factor.confirm');
     Route::post('/profile/two-factor/disable', [ProfileController::class, 'disableTwoFactor'])->name('profile.two-factor.disable');
+
+    // The bell in the dashboard's header
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/mark-read', [NotificationController::class, 'markAllRead'])->name('notifications.mark-all-read');
+    Route::post('/notifications/{notification}/read', [NotificationController::class, 'markRead'])->whereNumber('notification')->name('notifications.mark-read');
 
     // Notification Preferences
     Route::get('/profile/notifications', [NotificationPreferenceController::class, 'index'])->name('profile.notifications');

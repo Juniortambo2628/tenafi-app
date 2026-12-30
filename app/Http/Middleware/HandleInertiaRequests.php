@@ -5,14 +5,12 @@ namespace App\Http\Middleware;
 use App\Http\Controllers\TeamController;
 use App\Models\DeviceAgreement;
 use App\Models\Event;
-use App\Models\Notification;
 use App\Models\Property;
 use App\Models\PropertyTransfer;
 use App\Services\PropertyTransferService;
 use App\Support\Brand;
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\Str;
 use Inertia\Middleware;
@@ -66,24 +64,6 @@ class HandleInertiaRequests extends Middleware
                 'propertyTransfers' => $request->user()?->isHost() && ! $request->user()->isTeamMember() && PropertyTransferService::enabled()
                     ? ['incoming' => PropertyTransfer::incomingFor($request->user())->where('status', 'pending')->where('expires_at', '>', now())->count()]
                     : null,
-                'notifications' => $request->user()
-                    ? Cache::remember(
-                        'app_notifications_'.$request->user()->id,
-                        60,
-                        fn () => Notification::where('user_id', $request->user()->id)
-                            ->latest()
-                            ->take(5)
-                            ->get()
-                            ->map(fn ($n) => [
-                                'id' => $n->id,
-                                'title' => $n->title,
-                                'time' => $n->created_at->diffForHumans(),
-                                'type' => $n->type,
-                                'read_at' => $n->is_read ? $n->updated_at : null,
-                            ])
-                            ->toArray()
-                    )
-                    : [],
             ],
             // Routes reach the client once, through @routes in app.blade.php; sharing them
             // here too would resend the whole route list on every visit.
