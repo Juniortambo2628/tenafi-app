@@ -41,7 +41,7 @@ export default function ChartCard({
                     {subtitle && <p className="chart-card__subtitle"><T>{subtitle}</T></p>}
                 </div>
             )}
-            <div className="chart-card__body" style={{ height, minHeight: height }}>
+            <div className="chart-card__body" style={height === 'fill' ? undefined : { height, minHeight: height }}>
                 <Suspense fallback={<ChartFallback />}>
                     {data.length > 0 ? (
                         <LazyChart

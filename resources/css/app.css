@@ -291,6 +291,13 @@ html {
     }
 }
 
+/* A short laptop window: lower charts on the figure cards, without their dates,
+   so the card under them keeps its room. Kit candidate. */
+@media (min-width: 64rem) and (max-height: 48rem) {
+    .admin-theme [data-mini-chart] > [role="img"] { height: 1.75rem; }
+    .admin-theme [data-mini-chart] > [aria-hidden] { display: none; }
+}
+
 /* The theme's soft card shadow, and a figure card's edge, on the glass: the
    kit's glass.css took both away. Goes with the kit release that keeps them. */
 .admin-theme .okjt-panel[class~="bg-surface"] {

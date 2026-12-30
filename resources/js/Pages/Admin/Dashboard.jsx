@@ -8,6 +8,7 @@ import PageShell from '@/Layouts/PageShell';
 import { Activity, DollarSign, TrendingUp, UserPlus } from 'lucide-react';
 import { motion } from 'framer-motion';
 import './Dashboard.css';
+import CardTabs from '@/Components/Dashboard/CardTabs';
 import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import { BRAND_COLORS } from '@/constants';
 import { kes, series } from '@/lib/figures';
@@ -27,7 +28,7 @@ export default function AdminDashboard({ stats, hosts, recentRegistrations, anal
         { label: 'Revenue', value: Number(stats.totalRevenue) || 0, format: kes, chart: series(analytics.revenue, 'revenue', { kind: 'bars', label: 'Revenue each month' }), contrast: true },
         { label: 'Total Guests', value: stats.totalGuests, chart: series(analytics.guests, 'guests', { total: stats.totalGuests }) },
         { label: 'Properties', value: stats.totalProperties, hint: `${stats.newPropertiesThisMonth} new this month`, chart: series(analytics.properties, 'properties', { total: stats.totalProperties }) },
-        { label: 'Active Hosts', value: stats.totalHosts, hint: `${stats.newHostsThisMonth} new this month` },
+        { label: 'Active Hosts', value: stats.totalHosts, hint: `${stats.newHostsThisMonth} new this month`, chart: series(analytics.hosts, 'hosts', { total: stats.totalHosts }) },
     ];
 
     const breadcrumbs = [{ label: 'Overview' }];
@@ -35,11 +36,6 @@ export default function AdminDashboard({ stats, hosts, recentRegistrations, anal
     const container = {
         hidden: { opacity: 0 },
         show: { opacity: 1, transition: { staggerChildren: 0.08 } }
-    };
-
-    const item = {
-        hidden: { opacity: 0, y: 16 },
-        show: { opacity: 1, y: 0 }
     };
 
     const formatCurrency = (value) => `KES ${Number(value).toLocaleString()}`;
@@ -63,7 +59,7 @@ export default function AdminDashboard({ stats, hosts, recentRegistrations, anal
                 className="admin-dashboard-grid"
             >
                 {activeView === 'overview' && (
-                    <motion.div variants={item} className="admin-overview">
+                    <CardTabs>
                         <ChartCard
                             data={analytics.revenue}
                             type="area"
@@ -71,7 +67,7 @@ export default function AdminDashboard({ stats, hosts, recentRegistrations, anal
                             colors={['#10B981']}
                             title="Revenue Trend"
                             subtitle="Monthly revenue (M-Pesa)"
-                            height={280}
+                            height="fill"
                             formatTooltip={({ payload, label }) => (
                                 <div className="chart-tooltip">
                                     <p className="chart-tooltip__label">{label}</p>
@@ -111,146 +107,134 @@ export default function AdminDashboard({ stats, hosts, recentRegistrations, anal
                                 }))}
                             />
                         </TitledCard>
-                    </motion.div>
+                    </CardTabs>
                 )}
 
                 {activeView === 'revenue' && (
-                    <div className="admin-full-width">
-                        <motion.div variants={item} className="admin-chart-row">
-                            <ChartCard
-                                data={analytics.revenue}
-                                type="area"
-                                dataKeys={['revenue']}
-                                colors={['#10B981']}
-                                title="Revenue Trend"
-                                subtitle="Monthly M-Pesa revenue"
-                                height={320}
-                                formatTooltip={({ payload, label }) => (
-                                    <div className="chart-tooltip">
-                                        <p className="chart-tooltip__label">{label}</p>
-                                        <div className="chart-tooltip__item">
-                                            <span className="chart-tooltip__dot" style={{ background: '#10B981' }} />
-                                            <span className="chart-tooltip__value">{formatCurrency(payload[0]?.value)}</span>
-                                        </div>
+                    <CardTabs>
+                        <ChartCard
+                            data={analytics.revenue}
+                            type="area"
+                            dataKeys={['revenue']}
+                            colors={['#10B981']}
+                            title="Revenue Trend"
+                            subtitle="Monthly M-Pesa revenue"
+                            height="fill"
+                            formatTooltip={({ payload, label }) => (
+                                <div className="chart-tooltip">
+                                    <p className="chart-tooltip__label">{label}</p>
+                                    <div className="chart-tooltip__item">
+                                        <span className="chart-tooltip__dot" style={{ background: '#10B981' }} />
+                                        <span className="chart-tooltip__value">{formatCurrency(payload[0]?.value)}</span>
                                     </div>
-                                )}
-                            />
-                            <ChartCard
-                                data={analytics.transactionStatus}
-                                type="pie"
-                                dataKeys={['value']}
-                                colors={['#10B981', '#F59E0B', '#EF4444']}
-                                title="Transaction Status"
-                                subtitle="M-Pesa breakdown"
-                                height={320}
-                                xAxisKey="name"
-                                showLegend
-                            />
-                            <ChartCard
-                                data={analytics.planMix}
-                                type="pie"
-                                dataKeys={['value']}
-                                colors={['#9CA3AF', BRAND_COLORS.primary, BRAND_COLORS.dark]}
-                                title="Active plans"
-                                subtitle="Paid subscriptions by plan"
-                                height={300}
-                                xAxisKey="name"
-                                showLegend
-                            />
-                        </motion.div>
-                    </div>
+                                </div>
+                            )}
+                        />
+                        <ChartCard
+                            data={analytics.transactionStatus}
+                            type="pie"
+                            dataKeys={['value']}
+                            colors={['#10B981', '#F59E0B', '#EF4444']}
+                            title="Transaction Status"
+                            subtitle="M-Pesa breakdown"
+                            height="fill"
+                            xAxisKey="name"
+                            showLegend
+                        />
+                        <ChartCard
+                            data={analytics.planMix}
+                            type="pie"
+                            dataKeys={['value']}
+                            colors={['#9CA3AF', BRAND_COLORS.primary, BRAND_COLORS.dark]}
+                            title="Active plans"
+                            subtitle="Paid subscriptions by plan"
+                            height="fill"
+                            xAxisKey="name"
+                            showLegend
+                        />
+                    </CardTabs>
                 )}
 
                 {activeView === 'growth' && (
-                    <div className="admin-full-width">
-                        <motion.div variants={item} className="admin-chart-row">
-                            <ChartCard
-                                data={analytics.guests}
-                                type="bar"
-                                dataKeys={['guests']}
-                                colors={[BRAND_COLORS.primary]}
-                                title="Guest Growth"
-                                subtitle="Monthly new guests"
-                                height={300}
-                            />
-                            <ChartCard
-                                data={analytics.properties}
-                                type="bar"
-                                dataKeys={['properties']}
-                                colors={['#3B82F6']}
-                                title="Property Growth"
-                                subtitle="Monthly new properties"
-                                height={300}
-                            />
-                        </motion.div>
-                        <motion.div variants={item}>
-                            <ChartCard
-                                data={analytics.dailyGuests}
-                                type="area"
-                                dataKeys={['guests']}
-                                colors={['#8B5CF6']}
-                                title="Daily Guest Connections"
-                                subtitle="Last 14 days"
-                                height={280}
-                            />
-                        </motion.div>
-                    </div>
+                    <CardTabs>
+                        <ChartCard
+                            data={analytics.guests}
+                            type="bar"
+                            dataKeys={['guests']}
+                            colors={[BRAND_COLORS.primary]}
+                            title="Guest Growth"
+                            subtitle="Monthly new guests"
+                            height="fill"
+                        />
+                        <ChartCard
+                            data={analytics.properties}
+                            type="bar"
+                            dataKeys={['properties']}
+                            colors={['#3B82F6']}
+                            title="Property Growth"
+                            subtitle="Monthly new properties"
+                            height="fill"
+                        />
+                        <ChartCard
+                            data={analytics.dailyGuests}
+                            type="area"
+                            dataKeys={['guests']}
+                            colors={['#8B5CF6']}
+                            title="Daily Guest Connections"
+                            subtitle="Last 14 days"
+                            height="fill"
+                        />
+                    </CardTabs>
                 )}
 
                 {activeView === 'registrations' && (
-                    <div className="admin-full-width">
-                        <motion.div variants={item} className="admin-chart-row">
-                            {Object.entries(analytics.funnels || {}).map(([audience, stages]) => (
-                                <ChartCard
-                                    key={audience}
-                                    data={stages}
-                                    type="bar"
-                                    dataKeys={['value']}
-                                    colors={[audience === 'business' ? BRAND_COLORS.dark : BRAND_COLORS.primary]}
-                                    title={audience === 'business' ? 'Business funnel' : 'Host funnel'}
-                                    subtitle="Last 30 days: click → sign-up → account → paying"
-                                    height={300}
-                                />
-                            ))}
-                        </motion.div>
-                        <motion.div variants={item} className="admin-chart-row">
+                    <CardTabs>
+                        {Object.entries(analytics.funnels || {}).map(([audience, stages]) => (
                             <ChartCard
-                                data={analytics.signupsByType}
+                                key={audience}
+                                data={stages}
                                 type="bar"
-                                dataKeys={['host', 'business']}
-                                colors={[BRAND_COLORS.primary, BRAND_COLORS.dark]}
-                                title="Sign-ups by type"
-                                subtitle="Hosts and business owners, monthly"
-                                height={300}
-                                stacked
-                                showLegend
-                            />
-                            <ChartCard
-                                data={analytics.referralSources}
-                                type="pie"
                                 dataKeys={['value']}
-                                colors={[BRAND_COLORS.primary, '#3B82F6', '#10B981', '#EF4444', '#8B5CF6', '#EC4899']}
-                                title="Referral Sources"
-                                subtitle="Where signups come from"
-                                height={300}
-                                xAxisKey="name"
-                                showLegend
+                                colors={[audience === 'business' ? BRAND_COLORS.dark : BRAND_COLORS.primary]}
+                                title={audience === 'business' ? 'Business funnel' : 'Host funnel'}
+                                subtitle="Last 30 days: click → sign-up → account → paying"
+                                height="fill"
                             />
-                        </motion.div>
-                        <motion.div variants={item}>
-                            <ChartCard
-                                data={analytics.propertyTypes}
-                                type="pie"
-                                dataKeys={['value']}
-                                colors={['#10B981', '#3B82F6', '#F59E0B', '#EF4444']}
-                                title="Property Types"
-                                subtitle="Registration breakdown"
-                                height={280}
-                                xAxisKey="name"
-                                showLegend
-                            />
-                        </motion.div>
-                    </div>
+                        ))}
+                        <ChartCard
+                            data={analytics.signupsByType}
+                            type="bar"
+                            dataKeys={['host', 'business']}
+                            colors={[BRAND_COLORS.primary, BRAND_COLORS.dark]}
+                            title="Sign-ups by type"
+                            subtitle="Hosts and business owners, monthly"
+                            height="fill"
+                            stacked
+                            showLegend
+                        />
+                        <ChartCard
+                            data={analytics.referralSources}
+                            type="pie"
+                            dataKeys={['value']}
+                            colors={[BRAND_COLORS.primary, '#3B82F6', '#10B981', '#EF4444', '#8B5CF6', '#EC4899']}
+                            title="Referral Sources"
+                            subtitle="Where signups come from"
+                            height="fill"
+                            xAxisKey="name"
+                            showLegend
+                        />
+                        <ChartCard
+                            data={analytics.propertyTypes}
+                            type="pie"
+                            dataKeys={['value']}
+                            colors={['#10B981', '#3B82F6', '#F59E0B', '#EF4444']}
+                            title="Property Types"
+                            subtitle="Registration breakdown"
+                            height="fill"
+                            xAxisKey="name"
+                            showLegend
+                        />
+                    </CardTabs>
                 )}
             </motion.div>
         </PageShell>

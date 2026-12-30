@@ -1,16 +1,8 @@
 @reference "../../../css/theme.css";
 
-.host-overview,
-.host-chart-row {
-    @apply grid gap-5 lg:grid-cols-2;
-}
-
-.host-overview > :first-child {
-    @apply lg:col-span-2;
-}
-
-.host-full-width {
-    @apply space-y-5;
+/* One part at a time (CardTabs), as tall as the card. */
+.host-dashboard-grid {
+    @apply fit:h-full;
 }
 
 .host-dashboard-see-all {

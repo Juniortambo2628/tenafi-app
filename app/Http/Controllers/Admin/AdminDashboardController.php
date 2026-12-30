@@ -76,6 +76,9 @@ class AdminDashboardController extends Controller
         // Property growth over last 6 months
         $properties = $this->monthly('properties', fn ($q) => $q(Property::query())->count());
 
+        // New hosts over last 6 months
+        $hosts = $this->monthly('hosts', fn ($q) => $q(User::where('role', 'host'))->count());
+
         // Registration signups over last 6 months
         $signups = $this->monthly('signups', fn ($q) => $q(Registration::query())->count());
 
@@ -121,6 +124,7 @@ class AdminDashboardController extends Controller
             'revenue' => $revenue,
             'guests' => $guests,
             'properties' => $properties,
+            'hosts' => $hosts,
             'signups' => $signups,
             'referralSources' => $referralSources,
             'propertyTypes' => $propertyTypes,

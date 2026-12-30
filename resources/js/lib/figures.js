@@ -4,14 +4,16 @@ export function runningTotals(total, steps) {
 }
 
 /**
- * A chart from rows like { name: 'Jul', guests: 12 }, or nothing while every
- * row is 0: a flat line says less than no chart. With `total` it draws what
- * the total stood at after each row; otherwise each row by itself.
+ * A chart from rows like { name: 'Jul', guests: 12 }. With `total` it draws
+ * what the total stood at after each row; otherwise each row by itself. While
+ * every row is 0 it is a row of bars on the ground: nothing yet, day by day.
  */
 export function series(rows = [], key, { total, ...chart } = {}) {
+    if (!rows.length) return undefined;
     const steps = rows.map((row) => Number(row[key]) || 0);
-    if (!steps.some(Boolean)) return undefined;
-    return { ...chart, values: total === undefined ? steps : runningTotals(total, steps), labels: rows.map((row) => row.name) };
+    const labels = rows.map((row) => row.name);
+    if (!steps.some(Boolean) && !total) return { ...chart, kind: 'bars', values: steps, labels };
+    return { ...chart, values: total === undefined ? steps : runningTotals(total, steps), labels };
 }
 
 const short = new Intl.NumberFormat('en', { notation: 'compact', maximumSignificantDigits: 3 });
