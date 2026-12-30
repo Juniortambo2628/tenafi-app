@@ -137,7 +137,6 @@ export default function PageShell({
                     <div className="page-figures">
                         <AdminSummaryCards
                             variant="plain"
-                            countUp
                             columns={stats.length}
                             cards={stats.map(({ label, hint, ...stat }) => ({ ...stat, label: t(label), hint: t(hint) }))}
                         />

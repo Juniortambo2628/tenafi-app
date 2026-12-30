@@ -20,7 +20,6 @@ export default function CardTabs({ label = 'Parts', children }) {
             {parts.length > 1 && (
                 <div className="card-tabs__bar">
                     <SegmentedControl
-                        sliding
                         size="sm"
                         aria-label={label}
                         options={parts.map((part) => ({ value: name(part), label: labelCase(t(name(part))) }))}
