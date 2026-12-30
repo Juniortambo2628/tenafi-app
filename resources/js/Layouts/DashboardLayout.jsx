@@ -11,6 +11,7 @@ import { hasRoute } from '@/lib/route';
 import { useBrand } from '@/Components/BrandLogo';
 import { useTerms } from '@/Components/Dashboard/Terms';
 import { DashboardThemeProvider } from '@/hooks/useTheme';
+import useContrastPanel from '@/hooks/useContrastPanel';
 import { findRecords } from './findRecords';
 import { HelpMenu, NotificationsMenu, ProfileMenu, ThemeMenu } from './HeaderMenus';
 import './DashboardLayout.css';
@@ -111,6 +112,7 @@ const HOME = { admin: 'admin.dashboard', staff: 'staff.dashboard' };
  * header keep their state while only the page swaps.
  */
 export default function DashboardLayout({ children }) {
+    useContrastPanel();
     const { props } = usePage();
     const t = useTerms();
     const brand = useBrand();

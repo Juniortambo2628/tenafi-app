@@ -1,6 +1,7 @@
 @import "./theme.css";
 /* The dashboard's cards as blurred glass; its colours are at "The dashboard's look" in theme.css. */
 @import "@okjt/dashboard/glass.css";
+@import "./panel-look.css";
 /* Let Tailwind see the class names the v2 public pages' kit uses. */
 @source "../../node_modules/@okjt/site/dist";
 @source "../../node_modules/@okjt/ui/dist";

@@ -34,6 +34,7 @@ for (const [who, { email, pages }] of Object.entries(PEOPLE)) {
             const panel = page.locator('aside[data-side-panel]');
             await expect.soft(panel, `${path}: its side panel`).toBeVisible();
             if (!await panel.isVisible()) continue;
+            await expect.soft(panel, `${path}: the panel is in the opposite colours`).toHaveClass(/okjt-contrast/);
 
             // The CMS's panel goes to other pages, which are the same page.
             const parts = path === '/admin/landing' ? [] : await panel.locator('nav button, ul button').all();
