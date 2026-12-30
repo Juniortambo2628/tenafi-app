@@ -32,6 +32,7 @@
    pin their colours with dark: classes. */
 @custom-variant dark (&:where(.dark, .dark *));
 
+.admin-theme:not(.dark) .okjt-contrast,
 .dark {
     color-scheme: dark;
     --color-white: #1a1c21;
@@ -83,6 +84,7 @@
     --color-tone-500: #5F5B53;
 }
 
+.admin-theme:not([data-theme="dark"]) .okjt-contrast,
 .admin-theme[data-theme="dark"] {
     --tena-backdrop:
         radial-gradient(ellipse 55% 45% at 88% 4%, rgb(255 211 0 / 0.12), transparent 70%),
@@ -111,6 +113,7 @@
 
 /* Dialogs are white with dark words in both looks (kit 0.56). The theme turns
    its own colours light on .okjt-dialog; these are the ones changed above. */
+.dark.admin-theme .okjt-contrast,
 .dark.admin-theme .okjt-dialog {
     color-scheme: light;
     --color-white: #ffffff;

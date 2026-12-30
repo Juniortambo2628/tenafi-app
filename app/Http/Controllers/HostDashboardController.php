@@ -117,6 +117,9 @@ class HostDashboardController extends Controller
             ->map(fn ($p) => ['name' => $p->name, 'occupancy' => $p->occupancy_rate])
             ->values()->all();
 
+        // Share of nights booked, over the same 30 days as the figure; empty without bookings
+        $occupancyDaily = app(PropertyStats::class)->occupancyByDay($properties->pluck('id')->all());
+
         // Order revenue over last 30 days
         $orderRevenue = [];
         for ($i = 29; $i >= 0; $i--) {
@@ -127,6 +130,7 @@ class HostDashboardController extends Controller
                     ->whereDate('created_at', $date)
                     ->earned()
                     ->sum('total'),
+                'orders' => Order::forHost($user)->whereDate('created_at', $date)->count(),
             ];
         }
 
@@ -164,6 +168,7 @@ class HostDashboardController extends Controller
             'guestMonthly' => $guestMonthly,
             'guestsPerProperty' => $guestsPerProperty,
             'occupancyData' => $occupancyData,
+            'occupancyDaily' => $occupancyDaily,
             'orderRevenue' => $orderRevenue,
             'guestSources' => $guestSources,
             'campaignStats' => $campaignStats,

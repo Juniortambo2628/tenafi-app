@@ -6,6 +6,7 @@ use App\Models\AccessPoint;
 use App\Models\Guest;
 use App\Models\User;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 
 /**
  * Headline numbers for a host's properties, from real data.
@@ -44,10 +45,7 @@ class PropertyStats
         $from = now()->subDays(self::OCCUPANCY_DAYS)->startOfDay();
         $to = now()->startOfDay();
 
-        $bookings = Guest::whereIn('property_id', $propertyIds)
-            ->whereNotNull('check_in')->whereNotNull('check_out')
-            ->whereDate('check_in', '<', $to)->whereDate('check_out', '>', $from)
-            ->get(['property_id', 'check_in', 'check_out']);
+        $bookings = $this->bookings($propertyIds, $from, $to);
 
         if ($bookings->isEmpty()) {
             return null;
@@ -63,5 +61,40 @@ class PropertyStats
         $available = count($propertyIds) * self::OCCUPANCY_DAYS;
 
         return (int) min(100, round($nights / $available * 100));
+    }
+
+    /**
+     * The same nights one by one: the % of properties booked on each of the
+     * last 30 nights, oldest first. Empty when there's no booking data.
+     *
+     * @param  list<int>  $propertyIds
+     * @return list<array{name: string, occupancy: int}>
+     */
+    public function occupancyByDay(array $propertyIds): array
+    {
+        $from = now()->subDays(self::OCCUPANCY_DAYS)->startOfDay();
+        $bookings = $propertyIds ? $this->bookings($propertyIds, $from, now()->startOfDay()) : collect();
+
+        if ($bookings->isEmpty()) {
+            return [];
+        }
+
+        return collect(range(0, self::OCCUPANCY_DAYS - 1))->map(function (int $day) use ($from, $bookings, $propertyIds) {
+            $night = $from->copy()->addDays($day);
+            $booked = $bookings
+                ->filter(fn (Guest $b) => Carbon::parse($b->check_in)->startOfDay() <= $night && Carbon::parse($b->check_out)->startOfDay() > $night)
+                ->unique('property_id')->count();
+
+            return ['name' => $night->format('j M'), 'occupancy' => (int) round($booked / count($propertyIds) * 100)];
+        })->all();
+    }
+
+    /** Stays that touch these nights. */
+    private function bookings(array $propertyIds, Carbon $from, Carbon $to): Collection
+    {
+        return Guest::whereIn('property_id', $propertyIds)
+            ->whereNotNull('check_in')->whereNotNull('check_out')
+            ->whereDate('check_in', '<', $to)->whereDate('check_out', '>', $from)
+            ->get(['property_id', 'check_in', 'check_out']);
     }
 }

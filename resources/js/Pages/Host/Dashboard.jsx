@@ -8,8 +8,10 @@ import PageShell from '@/Layouts/PageShell';
 import { Activity, BarChart3, DollarSign, Plus, Users } from 'lucide-react';
 import { motion } from 'framer-motion';
 import './Dashboard.css';
+import CardTabs from '@/Components/Dashboard/CardTabs';
 import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import { BRAND_COLORS } from '@/constants';
+import { kes, series } from '@/lib/figures';
 import BusinessHome from '@/Components/Dashboard/BusinessHome';
 
 const VIEWS = [
@@ -25,11 +27,19 @@ export default function Dashboard({ properties, stats, analytics, business = nul
     if (business) return <BusinessHome data={business} userName={stats.userName} />;
     const guestTrend = stats.guestTrend || 0;
 
+    const totalGuests = stats.totalGuests || 0;
+    // The busiest property last, where the chart is strongest.
+    const busiest = analytics.guestsPerProperty.length > 1
+        ? series([...analytics.guestsPerProperty].sort((a, b) => a.guests - b.guests), 'guests', { kind: 'bars', label: 'Guests at each property' })
+        : undefined;
     const heroStats = [
-        { label: 'Total Guests', value: stats.totalGuests || 0, trend: guestTrend !== 0 ? guestTrend : undefined },
-        { label: 'Revenue', value: `KES ${(stats.totalRevenue || 0).toLocaleString()}` },
-        { label: 'Occupancy (30 days)', value: stats.avgOccupancy ?? '—' },
-        { label: 'Properties', value: stats.totalProperties || 0 },
+        { label: 'Total Guests', value: totalGuests, trend: guestTrend !== 0 ? guestTrend : undefined, trendLabel: 'vs. last week', chart: series(analytics.guestGrowth, 'guests', { total: totalGuests }), contrast: true },
+        { label: 'Revenue', value: stats.totalRevenue || 0, format: kes, hint: stats.avgOccupancy == null ? undefined : `${stats.totalOrders || 0} ${stats.totalOrders === 1 ? 'order' : 'orders'}`, chart: series(analytics.orderRevenue, 'revenue', { label: 'Revenue each day' }) },
+        // Without bookings to go on there is no occupancy, so orders take its place.
+        stats.avgOccupancy == null
+            ? { label: 'Orders', value: stats.totalOrders || 0, hint: 'From your guests', chart: series(analytics.orderRevenue, 'orders', { kind: 'bars', label: 'Orders each day' }) }
+            : { label: 'Occupancy', value: stats.avgOccupancy, hint: 'Last 30 days', chart: series(analytics.occupancyDaily, 'occupancy', { label: 'Occupancy each night' }) },
+        { label: 'Properties', value: stats.totalProperties || 0, hint: `${stats.onlineAPs || 0} access points online`, chart: busiest },
     ];
 
     const actions = [
@@ -41,11 +51,6 @@ export default function Dashboard({ properties, stats, analytics, business = nul
     const container = {
         hidden: { opacity: 0 },
         show: { opacity: 1, transition: { staggerChildren: 0.08 } }
-    };
-
-    const item = {
-        hidden: { opacity: 0, y: 16 },
-        show: { opacity: 1, y: 0 }
     };
 
     const formatCurrency = (value) => `KES ${Number(value).toLocaleString()}`;
@@ -69,7 +74,7 @@ export default function Dashboard({ properties, stats, analytics, business = nul
                 className="host-dashboard-grid"
             >
                 {activeView === 'overview' && (
-                    <motion.div variants={item} className="host-overview">
+                    <CardTabs>
                         <ChartCard
                             data={analytics.guestGrowth}
                             type="area"
@@ -77,7 +82,7 @@ export default function Dashboard({ properties, stats, analytics, business = nul
                             colors={[BRAND_COLORS.primary]}
                             title="Guest Growth"
                             subtitle={`Trend: ${guestTrend >= 0 ? '+' : ''}${guestTrend}% this week`}
-                            height={280}
+                            height="fill"
                         />
                         <TitledCard
                             title="Active properties"
@@ -105,108 +110,98 @@ export default function Dashboard({ properties, stats, analytics, business = nul
                                 ['Access points online', stats.onlineAPs || 0],
                             ]} />
                         </TitledCard>
-                    </motion.div>
+                    </CardTabs>
                 )}
 
                 {activeView === 'guests' && (
-                    <div className="host-full-width">
-                        <motion.div variants={item} className="host-chart-row">
+                    <CardTabs>
+                        <ChartCard
+                            data={analytics.guestMonthly}
+                            type="bar"
+                            dataKeys={['guests']}
+                            colors={[BRAND_COLORS.primary]}
+                            title="Monthly Guests"
+                            subtitle="Guest growth over 6 months"
+                            height="fill"
+                        />
+                        {analytics.guestSources.length > 0 && (
                             <ChartCard
-                                data={analytics.guestMonthly}
-                                type="bar"
-                                dataKeys={['guests']}
-                                colors={[BRAND_COLORS.primary]}
-                                title="Monthly Guests"
-                                subtitle="Guest growth over 6 months"
-                                height={320}
+                                data={analytics.guestSources}
+                                type="pie"
+                                dataKeys={['value']}
+                                colors={[BRAND_COLORS.primary, '#3B82F6', '#10B981', '#EF4444', '#8B5CF6']}
+                                title="Guest Sources"
+                                subtitle="Where guests come from"
+                                height="fill"
+                                xAxisKey="name"
+                                showLegend
                             />
-                            {analytics.guestSources.length > 0 && (
-                                <ChartCard
-                                    data={analytics.guestSources}
-                                    type="pie"
-                                    dataKeys={['value']}
-                                    colors={[BRAND_COLORS.primary, '#3B82F6', '#10B981', '#EF4444', '#8B5CF6']}
-                                    title="Guest Sources"
-                                    subtitle="Where guests come from"
-                                    height={320}
-                                    xAxisKey="name"
-                                    showLegend
-                                />
-                            )}
-                        </motion.div>
-                        <motion.div variants={item}>
-                            <ChartCard
-                                data={analytics.guestGrowth}
-                                type="area"
-                                dataKeys={['guests']}
-                                colors={[BRAND_COLORS.primary]}
-                                title="Daily Guest Connections"
-                                subtitle="Last 30 days"
-                                height={280}
-                            />
-                        </motion.div>
-                    </div>
+                        )}
+                        <ChartCard
+                            data={analytics.guestGrowth}
+                            type="area"
+                            dataKeys={['guests']}
+                            colors={[BRAND_COLORS.primary]}
+                            title="Daily Guest Connections"
+                            subtitle="Last 30 days"
+                            height="fill"
+                        />
+                    </CardTabs>
                 )}
 
                 {activeView === 'revenue' && (
-                    <div className="host-full-width">
-                        <motion.div variants={item}>
-                            <ChartCard
-                                data={analytics.orderRevenue}
-                                type="area"
-                                dataKeys={['revenue']}
-                                colors={['#10B981']}
-                                title="Order Revenue"
-                                subtitle="Last 30 days"
-                                height={320}
-                                formatTooltip={({ payload, label }) => (
-                                    <div className="chart-tooltip">
-                                        <p className="chart-tooltip__label">{label}</p>
-                                        <div className="chart-tooltip__item">
-                                            <span className="chart-tooltip__dot" style={{ background: '#10B981' }} />
-                                            <span className="chart-tooltip__value">{formatCurrency(payload[0]?.value)}</span>
-                                        </div>
+                    <CardTabs>
+                        <ChartCard
+                            data={analytics.orderRevenue}
+                            type="area"
+                            dataKeys={['revenue']}
+                            colors={['#10B981']}
+                            title="Order Revenue"
+                            subtitle="Last 30 days"
+                            height="fill"
+                            formatTooltip={({ payload, label }) => (
+                                <div className="chart-tooltip">
+                                    <p className="chart-tooltip__label">{label}</p>
+                                    <div className="chart-tooltip__item">
+                                        <span className="chart-tooltip__dot" style={{ background: '#10B981' }} />
+                                        <span className="chart-tooltip__value">{formatCurrency(payload[0]?.value)}</span>
                                     </div>
-                                )}
-                            />
-                        </motion.div>
+                                </div>
+                            )}
+                        />
                         {analytics.campaignStats.length > 0 && (
-                            <motion.div variants={item}>
                                 <TitledCard title="Campaign performance">
                                     <Rows rows={analytics.campaignStats.map((c, i) => ({ id: i, title: c.type === 'sms' ? 'SMS' : sentence(c.type), sub: `${c.count} ${c.count === 1 ? 'campaign' : 'campaigns'}`, end: `${c.sent} sent · ${c.opened} opened` }))} />
                                 </TitledCard>
-                            </motion.div>
                         )}
-                    </div>
+                    </CardTabs>
                 )}
 
                 {activeView === 'properties' && (
-                    <div className="host-full-width">
-                        <motion.div variants={item} className="host-chart-row">
+                    <CardTabs>
+                        <ChartCard
+                            data={analytics.guestsPerProperty}
+                            type="bar"
+                            dataKeys={['guests']}
+                            colors={[BRAND_COLORS.primary, '#3B82F6', '#10B981', '#8B5CF6']}
+                            title="Guests per Property"
+                            subtitle="Distribution across properties"
+                            height="fill"
+                            xAxisKey="name"
+                        />
+                        {analytics.occupancyData.length > 0 && (
                             <ChartCard
-                                data={analytics.guestsPerProperty}
+                                data={analytics.occupancyData}
                                 type="bar"
-                                dataKeys={['guests']}
-                                colors={[BRAND_COLORS.primary, '#3B82F6', '#10B981', '#8B5CF6']}
-                                title="Guests per Property"
-                                subtitle="Distribution across properties"
-                                height={320}
+                                dataKeys={['occupancy']}
+                                colors={[BRAND_COLORS.primary]}
+                                title="Occupancy Rates"
+                                subtitle="Nights booked in the last 30 days, % by property"
+                                height="fill"
                                 xAxisKey="name"
                             />
-                            {analytics.occupancyData.length > 0 && (
-                                <ChartCard
-                                    data={analytics.occupancyData}
-                                    type="bar"
-                                    dataKeys={['occupancy']}
-                                    colors={[BRAND_COLORS.primary]}
-                                    title="Occupancy Rates"
-                                    subtitle="Nights booked in the last 30 days, % by property"
-                                    height={320}
-                                    xAxisKey="name"
-                                />
-                            )}
-                        </motion.div>
-                    </div>
+                        )}
+                    </CardTabs>
                 )}
             </motion.div>
         </PageShell>

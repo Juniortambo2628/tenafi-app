@@ -1,6 +1,7 @@
 @import "./theme.css";
 /* The dashboard's cards as blurred glass; its colours are at "The dashboard's look" in theme.css. */
 @import "@okjt/dashboard/glass.css";
+@import "./panel-look.css";
 /* Let Tailwind see the class names the v2 public pages' kit uses. */
 @source "../../node_modules/@okjt/site/dist";
 @source "../../node_modules/@okjt/ui/dist";
@@ -289,4 +290,17 @@ html {
     .tena-btn-danger {
         @apply bg-red-600 text-white shadow-sm hover:shadow-md hover:-translate-y-0.5;
     }
+}
+
+/* A short laptop window: lower charts on the figure cards, without their dates,
+   so the card under them keeps its room. Kit candidate. */
+@media (min-width: 64rem) and (max-height: 48rem) {
+    .admin-theme [data-mini-chart] > [role="img"] { height: 1.75rem; }
+    .admin-theme [data-mini-chart] > [aria-hidden] { display: none; }
+}
+
+/* The theme's soft card shadow, and a figure card's edge, on the glass: the
+   kit's glass.css took both away. Goes with the kit release that keeps them. */
+.admin-theme .okjt-panel[class~="bg-surface"] {
+    box-shadow: var(--tw-ring-shadow, 0 0 #0000), var(--okjt-card-shadow, 0 0 #0000);
 }

@@ -1,16 +1,8 @@
 @reference "../../../css/theme.css";
 
-.admin-overview,
-.admin-chart-row {
-    @apply grid gap-5 lg:grid-cols-2;
-}
-
-.admin-overview > :first-child {
-    @apply lg:col-span-2;
-}
-
-.admin-full-width {
-    @apply space-y-5;
+/* One part at a time (CardTabs), as tall as the card. */
+.admin-dashboard-grid {
+    @apply fit:h-full;
 }
 
 .admin-view-all-link {

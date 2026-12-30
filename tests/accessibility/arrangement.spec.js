@@ -34,6 +34,7 @@ for (const [who, { email, pages }] of Object.entries(PEOPLE)) {
             const panel = page.locator('aside[data-side-panel]');
             await expect.soft(panel, `${path}: its side panel`).toBeVisible();
             if (!await panel.isVisible()) continue;
+            await expect.soft(panel, `${path}: the panel is in the opposite colours`).toHaveClass(/okjt-contrast/);
 
             // The CMS's panel goes to other pages, which are the same page.
             const parts = path === '/admin/landing' ? [] : await panel.locator('nav button, ul button').all();
@@ -49,6 +50,32 @@ for (const [who, { email, pages }] of Object.entries(PEOPLE)) {
                     return Math.round(Math.max(...[...side.previousElementSibling.children].flatMap((el) => (getComputedStyle(el).display === 'contents' ? [...el.children] : [el])).map(bottom)) - bottom(side));
                 });
                 expect.soft(Math.abs(gap), `${name}: the card ends where the panel does`).toBeLessThanOrEqual(2);
+            }
+        }
+    });
+}
+
+// A card holds one part at a time (CardTabs), so on a laptop none of a dashboard's charts is cut off at its edge.
+for (const who of ['host', 'admin']) {
+    test(`${who}: every chart on the dashboard fits its card`, async ({ page }) => {
+        test.setTimeout(90_000);
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await quiet(page);
+        await signIn(page, PEOPLE[who].email);
+        await page.goto(`/${who}/dashboard`);
+
+        const parts = page.locator('aside[data-side-panel] nav button');
+        await expect(parts.first()).toBeVisible();
+        for (let i = 0; i < await parts.count(); i++) {
+            await parts.nth(i).click();
+            const tabs = page.locator('.card-tabs [role="radio"]');
+            for (let k = 0; k < Math.max(1, await tabs.count()); k++) {
+                if (await tabs.count()) await tabs.nth(k).click();
+                if (!await page.locator('.card-tabs > .chart-card').count()) continue;
+                await expect.soft.poll(
+                    () => page.locator('.page-card').evaluate((card) => card.scrollHeight - card.clientHeight),
+                    { message: `${await parts.nth(i).innerText()}, tab ${k + 1}` },
+                ).toBeLessThanOrEqual(1);
             }
         }
     });
