@@ -14,7 +14,7 @@ export function series(rows = [], key, { total, ...chart } = {}) {
     return { ...chart, values: total === undefined ? steps : runningTotals(total, steps), labels: rows.map((row) => row.name) };
 }
 
-const short = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+const short = new Intl.NumberFormat('en', { notation: 'compact', maximumSignificantDigits: 3 });
 
-/** Money on a card: whole shillings while they fit on one line, then "KES 153.6K". */
+/** Money on a card: whole shillings while they fit on one line, then "KES 154K". */
 export const kes = (value) => `KES ${value < 100000 ? Math.round(value).toLocaleString('en') : short.format(value)}`;
