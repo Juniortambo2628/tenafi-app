@@ -30,6 +30,9 @@ export default {
         // theme.css) is separate.
         colorScheme: 'light',
         followSystem: false,
+        // Cards lifted off the page: a soft shadow in the theme's own colours, or
+        // in the dark a card a little lighter with a thin edge.
+        cards: 'soft',
         colors: {
             ink: '#1B1B1B',
             inkDeep: '#0E0E0E',

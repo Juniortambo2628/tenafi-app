@@ -10,6 +10,7 @@ import { motion } from 'framer-motion';
 import './Dashboard.css';
 import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import { BRAND_COLORS } from '@/constants';
+import { kes, series } from '@/lib/figures';
 import { formatDay } from '@/lib/dates';
 
 const VIEWS = [
@@ -23,10 +24,10 @@ export default function AdminDashboard({ stats, hosts, recentRegistrations, anal
     const [activeView, setActiveView] = useState('overview');
 
     const heroStats = [
-        { label: 'Active Hosts', value: stats.totalHosts, trend: stats.newHostsThisMonth },
-        { label: 'Properties', value: stats.totalProperties, trend: stats.newPropertiesThisMonth },
-        { label: 'Total Guests', value: stats.totalGuests },
-        { label: 'Revenue', value: `KES ${(stats.totalRevenue || 0).toLocaleString()}` },
+        { label: 'Revenue', value: Number(stats.totalRevenue) || 0, format: kes, chart: series(analytics.revenue, 'revenue', { kind: 'bars', label: 'Revenue each month' }), contrast: true },
+        { label: 'Total Guests', value: stats.totalGuests, chart: series(analytics.guests, 'guests', { total: stats.totalGuests }) },
+        { label: 'Properties', value: stats.totalProperties, hint: `${stats.newPropertiesThisMonth} new this month`, chart: series(analytics.properties, 'properties', { total: stats.totalProperties }) },
+        { label: 'Active Hosts', value: stats.totalHosts, hint: `${stats.newHostsThisMonth} new this month` },
     ];
 
     const breadcrumbs = [{ label: 'Overview' }];

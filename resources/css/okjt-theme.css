@@ -70,6 +70,27 @@
 .admin-theme .admin-floating-toolbar, .admin-theme .admin-bold-toolbar { border-radius: 1.75rem; }
 .admin-theme .okjt-btn-danger svg { color: var(--okjt-badge-risk, #dc2626); }
 
+.okjt-panel {
+  --tw-shadow: var(--okjt-card-shadow);
+  --color-tone-100: var(--okjt-card-line);
+  background-color: var(--okjt-card-surface);
+  box-shadow: var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+.okjt-dialog .okjt-panel, .okjt-panel .okjt-panel {
+  --okjt-card-shadow: 0 0 #0000;
+  --color-tone-100: inherit;
+}
+.okjt-dialog .okjt-panel {
+  --okjt-card-surface: var(--color-surface);
+}
+
+:root {
+  --okjt-card-tint: color-mix(in srgb, var(--color-ink) 45%, var(--color-accent));
+  --okjt-card-shadow: 0 1px 2px color-mix(in srgb, var(--okjt-card-tint) 4%, transparent), 0 8px 32px -8px color-mix(in srgb, var(--okjt-card-tint) 11%, transparent);
+  --okjt-card-surface: var(--color-surface);
+  --okjt-card-line: var(--color-tone-100);
+}
+
 :root {
   color-scheme: only light;
   --okjt-color-mode: light;
@@ -111,6 +132,9 @@
   --color-tone-800: oklch(92.3% 0.003 48.717);
   --color-tone-900: oklch(97% 0.001 106.424);
   --color-tone-950: oklch(98.5% 0.001 106.423);
+  --okjt-card-shadow: 0 0 #0000;
+  --okjt-card-surface: color-mix(in srgb, var(--color-surface) 95%, var(--color-ink));
+  --okjt-card-line: color-mix(in srgb, var(--color-surface) 86%, var(--color-ink));
   color-scheme: only dark;
   --okjt-color-mode: dark;
 }
@@ -131,6 +155,9 @@
   --color-accent-dark: #FFE466;
   --color-action: #8A6A00;
   --color-on-accent: #0E0E0E;
+  --okjt-card-shadow: 0 0 #0000;
+  --okjt-card-surface: color-mix(in srgb, var(--color-surface) 95%, var(--color-ink));
+  --okjt-card-line: color-mix(in srgb, var(--color-surface) 86%, var(--color-ink));
   color-scheme: only dark;
 }
 
@@ -362,6 +389,8 @@
   --okjt-glass: #1a1c21;
   --okjt-glass-solid: #1a1c21;
   --okjt-glass-line: #2F3239;
+  --okjt-card-surface: #1a1c21;
+  --okjt-card-line: oklch(21.6% 0.006 56.043);
   --okjt-control-fill: initial;
   --okjt-control-on-fill: initial;
   --okjt-badge-ok: initial;
@@ -412,6 +441,8 @@
   --okjt-glass: #ffffff;
   --okjt-glass-solid: #ffffff;
   --okjt-glass-line: #E7E4DB;
+  --okjt-card-surface: #ffffff;
+  --okjt-card-line: oklch(97% 0.001 106.424);
   --okjt-control-fill: initial;
   --okjt-control-on-fill: initial;
   --okjt-badge-ok: initial;
@@ -462,6 +493,8 @@
   --okjt-glass: #1a1c21;
   --okjt-glass-solid: #1a1c21;
   --okjt-glass-line: #2F3239;
+  --okjt-card-surface: #1a1c21;
+  --okjt-card-line: oklch(21.6% 0.006 56.043);
   --okjt-control-fill: initial;
   --okjt-control-on-fill: initial;
   --okjt-badge-ok: initial;
@@ -512,6 +545,8 @@
   --okjt-glass: #ffffff;
   --okjt-glass-solid: #ffffff;
   --okjt-glass-line: #E7E4DB;
+  --okjt-card-surface: #ffffff;
+  --okjt-card-line: oklch(97% 0.001 106.424);
   --okjt-control-fill: initial;
   --okjt-control-on-fill: initial;
   --okjt-badge-ok: initial;

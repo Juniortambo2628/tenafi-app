@@ -38,7 +38,9 @@ const toBar = (t) => (action, index) => ({
  *   FormActions   a page's form saves from the bar
  *
  * @param {Array}   [actions]  [{ label, icon, onClick | href, variant }]
- * @param {Array}   [stats]    [{ label, value, trend? }]
+ * @param {Array}   [stats]    [{ label, value, trend? }]; with a `chart` on any of them they are cards above the
+ *                             page's own, [{ …, hint, format, chart: { values, labels, kind }, contrast }],
+ *                             where `contrast` marks the one to see first
  * @param {boolean} [bare]     the page brings its own card, fitted to the space (the two studios)
  * @param {node}    [aside]    what the page's data is chosen by (a day, a site), above it
  */
@@ -86,6 +88,7 @@ export default function PageShell({
             : undefined;
 
     const own = actions.filter(Boolean).map(toBar(t));
+    const figures = stats.some((stat) => stat.chart);
     const inCard = !bare && !table?.fill;
 
     return (
@@ -104,12 +107,12 @@ export default function PageShell({
                         ]}
                     />
                 )}
-                summary={stats.length > 0 && !hideHero ? (
+                summary={stats.length > 0 && !hideHero && !figures ? (
                     <AdminSummaryCards
                         variant="stats"
-                        cards={stats.map(({ label, value, trend }) => ({
+                        cards={stats.map(({ label, value, trend, format }) => ({
                             label: trend ? `${t(label)} (${trend > 0 ? '+' : ''}${trend}%)` : t(label),
-                            value,
+                            value: format ? format(value) : value,
                         }))}
                     />
                 ) : null}
@@ -130,6 +133,16 @@ export default function PageShell({
                     ...own.filter((action) => action.label !== 'Back'),
                 ]}
             >
+                {figures && (
+                    <div className="page-figures">
+                        <AdminSummaryCards
+                            variant="plain"
+                            countUp
+                            columns={stats.length}
+                            cards={stats.map(({ label, hint, ...stat }) => ({ ...stat, label: t(label), hint: t(hint) }))}
+                        />
+                    </div>
+                )}
                 {aside && <div className="page-aside">{aside}</div>}
                 <PageCard on={inCard} part={panel?.activeId} label={labelCase(t(panel?.items.find((item) => item.id === panel.activeId)?.label ?? title))}>
                     {children}
@@ -163,7 +176,7 @@ function PageCard({ on, part, label, children }) {
     return (
         <div
             ref={card}
-            className={on ? 'page-card bg-surface' : 'page-card--own'}
+            className={on ? 'page-card okjt-panel bg-surface' : 'page-card--own'}
             {...(on ? { 'data-scroll-region': true } : {})}
             {...(scrolls ? { tabIndex: 0, role: 'group', 'aria-label': label } : {})}
         >

@@ -290,3 +290,9 @@ html {
         @apply bg-red-600 text-white shadow-sm hover:shadow-md hover:-translate-y-0.5;
     }
 }
+
+/* The theme's soft card shadow, and a figure card's edge, on the glass: the
+   kit's glass.css took both away. Goes with the kit release that keeps them. */
+.admin-theme .okjt-panel[class~="bg-surface"] {
+    box-shadow: var(--tw-ring-shadow, 0 0 #0000), var(--okjt-card-shadow, 0 0 #0000);
+}

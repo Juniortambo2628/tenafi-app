@@ -5,6 +5,11 @@
     @apply mb-4 flex flex-none flex-wrap items-center gap-2;
 }
 
+/* Its figures as cards with charts, above it too. */
+.page-figures {
+    @apply flex-none;
+}
+
 /* The page's one card: as tall as the space beside the panel, and only its
    inside scrolls. On a phone it is as long as what is in it. */
 .page-card {

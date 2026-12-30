@@ -10,6 +10,7 @@ import { motion } from 'framer-motion';
 import './Dashboard.css';
 import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import { BRAND_COLORS } from '@/constants';
+import { kes, series } from '@/lib/figures';
 import BusinessHome from '@/Components/Dashboard/BusinessHome';
 
 const VIEWS = [
@@ -25,11 +26,12 @@ export default function Dashboard({ properties, stats, analytics, business = nul
     if (business) return <BusinessHome data={business} userName={stats.userName} />;
     const guestTrend = stats.guestTrend || 0;
 
+    const totalGuests = stats.totalGuests || 0;
     const heroStats = [
-        { label: 'Total Guests', value: stats.totalGuests || 0, trend: guestTrend !== 0 ? guestTrend : undefined },
-        { label: 'Revenue', value: `KES ${(stats.totalRevenue || 0).toLocaleString()}` },
-        { label: 'Occupancy (30 days)', value: stats.avgOccupancy ?? '—' },
-        { label: 'Properties', value: stats.totalProperties || 0 },
+        { label: 'Total Guests', value: totalGuests, trend: guestTrend !== 0 ? guestTrend : undefined, trendLabel: 'vs. last week', chart: series(analytics.guestGrowth, 'guests', { total: totalGuests }), contrast: true },
+        { label: 'Revenue', value: stats.totalRevenue || 0, format: kes, hint: `${stats.totalOrders || 0} ${stats.totalOrders === 1 ? 'order' : 'orders'}`, chart: series(analytics.orderRevenue, 'revenue', { label: 'Revenue each day' }) },
+        { label: 'Occupancy', value: stats.avgOccupancy ?? '—', hint: 'Last 30 days' },
+        { label: 'Properties', value: stats.totalProperties || 0, hint: `${stats.onlineAPs || 0} access points online` },
     ];
 
     const actions = [
