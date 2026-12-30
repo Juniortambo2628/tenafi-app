@@ -47,7 +47,8 @@ for (const [size, viewport] of Object.entries(SIZES)) {
                 await page.waitForTimeout(700);
                 expect.soft(await findings(page), path).toEqual([]);
                 // A phone's bar shows icons only: a button without one is a blank circle.
-                const blank = await page.locator('.okjt-btn').evaluateAll((all) => all
+                // (Not the sliding choices' fill, which is no button: it only wears their look.)
+                const blank = await page.locator('.okjt-btn:not([data-segment-fill])').evaluateAll((all) => all
                     .filter((el) => el.checkVisibility() && !el.innerText.trim() && !el.querySelector('svg, img, i'))
                     .map((el) => el.getAttribute('aria-label') ?? el.outerHTML.slice(0, 120)));
                 expect.soft(blank, `${path}: buttons with nothing in them`).toEqual([]);
