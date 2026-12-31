@@ -1,10 +1,11 @@
 /* Campaign Studio: shares the studio shell from ../Properties/Splash.css. */
 .campaign-channels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .campaign-channel {
-    position: relative; display: grid; gap: 6px; justify-items: start; text-align: left; border: 0; padding: 16px; border-radius: 12px;
+    position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 8px; align-items: center; align-content: start; text-align: left; border: 0; padding: 10px 12px; border-radius: 12px;
     background: color-mix(in srgb, var(--color-contrast) 5%, transparent); cursor: pointer; transition: background .2s, box-shadow .2s;
 }
 .campaign-channel strong { font-size: 14px; font-weight: 600; }
+.campaign-channel small, .campaign-channel em { grid-column: 1 / -1; }
 .campaign-channel small { font-size: 11.5px; color: var(--color-soft); line-height: 1.4; }
 .campaign-channel em { display: inline-flex; align-items: center; gap: 4px; font-style: normal; font-size: 12px; font-weight: 500; color: #a16207; }
 .campaign-channel[aria-checked=true] { background: var(--color-white); box-shadow: 0 0 0 2px var(--color-primary); }
@@ -22,8 +23,12 @@
 
 .campaign-segments, .campaign-triggers { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 .campaign-segments button, .campaign-triggers button {
-    display: grid; gap: 4px; justify-items: start; text-align: left; border: 0; padding: 14px 16px; border-radius: 12px; background: color-mix(in srgb, var(--color-contrast) 5%, transparent); cursor: pointer;
+    display: grid; gap: 2px 8px; align-content: start; text-align: left; border: 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--color-contrast) 5%, transparent); cursor: pointer;
 }
+.campaign-triggers button { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+.campaign-triggers small { grid-column: 1 / -1; }
+.campaign-triggers { gap: 8px; }
+.campaign-part { display: grid; gap: 14px; }
 .campaign-segments strong, .campaign-triggers strong { font-size: 14px; font-weight: 600; }
 .campaign-segments small, .campaign-triggers small { font-size: 11.5px; color: var(--color-soft); line-height: 1.4; }
 .campaign-segments [aria-checked=true], .campaign-triggers [aria-checked=true] { background: color-mix(in srgb, var(--color-primary) 12%, transparent); box-shadow: 0 0 0 2px var(--color-primary); }
@@ -33,19 +38,20 @@
 }
 .campaign-select:focus, .campaign-date:focus { background: var(--color-white); box-shadow: 0 0 0 2px var(--color-primary); }
 
-.campaign-reach { display: grid; gap: 2px; padding: 18px 20px; border-radius: 12px; background: color-mix(in srgb, var(--color-primary) 14%, transparent); }
+.campaign-reach { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--color-primary) 14%, transparent); }
+.studio-section__head .campaign-reach { margin: 0; flex: none; flex-direction: column; align-items: flex-end; gap: 0; }
 .campaign-reach span { font-size: 12px; font-weight: 600; color: var(--color-soft); }
-.campaign-reach strong { font-size: 30px; font-weight: 500; }
+.campaign-reach strong { font-size: 22px; font-weight: 500; }
 .campaign-reach small { font-size: 12px; color: var(--color-soft); }
 .campaign-reach--soft span { color: var(--color-soft); }
 .campaign-reach__text { font-size: 16px !important; color: var(--color-black) !important; letter-spacing: -.01em !important; }
 
 .campaign-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.campaign-checks li { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; font-size: 13px; font-weight: 500; }
+.campaign-checks li { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; font-size: 13px; font-weight: 500; }
 .campaign-checks .is-ok { background: #ecfdf3; color: #166534; }
 .campaign-checks .is-warn { background: #fff7ed; color: #9a3412; }
 .campaign-summary { display: grid; gap: 8px; margin: 0; }
-.campaign-summary div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 4px; border-bottom: 1px solid var(--color-line); font-size: 13px; }
+.campaign-summary div { display: flex; justify-content: space-between; gap: 16px; padding: 7px 4px; border-bottom: 1px solid var(--color-line); font-size: 13px; }
 .campaign-summary dt { font-weight: 500; color: var(--color-soft); }
 .campaign-summary dd { margin: 0; font-weight: 500; text-align: right; }
 

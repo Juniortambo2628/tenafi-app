@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Copy, Check } from 'lucide-react';
 import { router } from '@inertiajs/react';
+import { CardTitle } from '@okjt/dashboard';
 import { motion } from 'framer-motion';
 import { notify } from '@/Components/Toast';
 import '@/Components/Dashboard/Facts.css';
@@ -80,7 +81,7 @@ export default function TwoFactorAuthenticationForm({
         <section className={className}>
             <header className="card-head">
                 <div>
-                    <h2 className="card-head__title">Two-Factor Sign-in</h2>
+                    <CardTitle className="card-head__title">Two-Factor Sign-in</CardTitle>
                     <p className="card-head__text">A code from your phone as well as your password when you sign in.</p>
                 </div>
             </header>

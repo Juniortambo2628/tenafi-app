@@ -1,10 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
+import { CardTitle, FormGrid, FormSections } from '@okjt/dashboard';
 import {
     Wifi, Plug, CheckCircle2, AlertCircle, Circle, Loader2, RefreshCw, Radio, Activity, ScrollText, Settings2, Router } from 'lucide-react';
 import PageShell from '@/Layouts/PageShell';
 import { useOnPageBar } from '@/Components/Dashboard/PageBar';
 import { TitledCard } from '@/Components/Dashboard/Facts';
+import CardTabs from '@/Components/Dashboard/CardTabs';
 import CopyValue from '@/Components/Dashboard/CopyValue';
 import GlassCard from '@/Components/Dashboard/GlassCard';
 import PillButton from '@/Components/Dashboard/PillButton';
@@ -133,114 +135,145 @@ function Setup({ settings, status, accessPoints }) {
     ];
 
     return (
-        <div className="wifi-admin__grid">
-            <div className="wifi-admin__main">
+        <div className="wifi-admin__main">
                 <GlassCard padding="p-6 sm:p-8">
                     <div className="card-head">
                         <div>
-                            <h2 className="card-head__title">UniFi Controller</h2>
-                            <p className="card-head__text">Guests tap “Connect” on the WiFi page and TenaFi lets their device online through this controller.</p>
+                            <CardTitle className="card-head__title">UniFi Controller</CardTitle>
+                            <p className="card-head__text">The test uses what’s in the form: save once it passes.</p>
                         </div>
                     </div>
                     <form onSubmit={(e) => { e.preventDefault(); save(); }} className="wifi-admin__form">
-                        <FormField label="How TenaFi reaches the controller">
-                            <Select id="unifi-mode" value={data.mode} onChange={(e) => setData('mode', e.target.value)}>
-                                <option value="local">Directly (address and admin login)</option>
-                                <option value="cloud">Through UniFi’s cloud (API key)</option>
-                            </Select>
-                        </FormField>
-                        {data.mode === 'cloud' ? (
-                            <>
-                                <p className="wifi-admin__hint">For a console TenaFi can’t reach from the internet, such as one behind the internet provider’s router. Make the key at unifi.ui.com → Settings → API Keys.</p>
-                                <div className="wifi-admin__row">
-                                    <FormField label="API key" error={errors.api_key}>
-                                        <TextInput id="unifi-api-key" type="password" value={data.api_key} onChange={(e) => setData('api_key', e.target.value)} autoComplete="new-password"
-                                            placeholder={settings.has_api_key ? '•••••••• (blank keeps the saved one)' : 'Paste the API key'} />
-                                    </FormField>
-                                    <FormField label="Console ID" hint="Blank if the key reaches one console. Otherwise the part after /consoles/ in unifi.ui.com’s address.">
-                                        <TextInput id="unifi-console" value={data.console_id} onChange={(e) => setData('console_id', e.target.value)} autoComplete="off" placeholder="Found automatically" />
-                                    </FormField>
-                                </div>
-                            </>
-                        ) : (
-                            <>
-                            <FormField label="Controller address" hint="Including https:// and the port if it isn’t 443, e.g. https://unifi.example.com:8443">
-                                <TextInput id="unifi-url" value={data.base_url} onChange={(e) => setData('base_url', e.target.value)} placeholder="https://controller.example.com" />
-                            </FormField>
-                            <FormField label="Controller type">
-                                <Select id="unifi-type" value={data.is_os ? 'os' : 'classic'} onChange={(e) => setData('is_os', e.target.value === 'os')}>
-                                    <option value="os">UniFi OS: Dream Machine, Cloud Gateway, Cloud Key Gen2+</option>
-                                    <option value="classic">Classic self-hosted Network application (port 8443)</option>
-                                </Select>
-                            </FormField>
-                            <div className="wifi-admin__row">
-                                <FormField label="Admin username" hint="A local admin without two-factor sign-in.">
-                                    <TextInput id="unifi-user" value={data.username} onChange={(e) => setData('username', e.target.value)} autoComplete="off" />
-                                </FormField>
-                                <FormField label="Admin password">
-                                    <TextInput id="unifi-pass" type="password" value={data.password} onChange={(e) => setData('password', e.target.value)} autoComplete="new-password"
-                                        placeholder={settings.has_password ? '•••••••• (blank keeps the saved one)' : 'Controller admin password'} />
-                                </FormField>
-                            </div>
-                            </>
-                        )}
-                        <div className="wifi-admin__row">
-                            <FormField label="Site ID" hint={data.mode === 'cloud' ? '“default”, or the site’s name as shown in UniFi.' : 'From the controller’s address bar: …/site/<id>/…'}>
-                                <TextInput id="unifi-site" value={data.site} onChange={(e) => setData('site', e.target.value)} placeholder="default" />
-                            </FormField>
-                            <FormField label="Guests stay online for (minutes)" hint="1440 = a day.">
-                                <TextInput id="unifi-minutes" type="number" value={data.auth_minutes} onChange={(e) => setData('auth_minutes', e.target.value)} />
-                            </FormField>
-                        </div>
-                        <details className="wifi-admin__advanced">
-                            <summary>Advanced</summary>
-                            <div className="wifi-admin__form">
-                                <FormField label="Wait for the controller (seconds)">
-                                    <TextInput id="unifi-timeout" type="number" value={data.timeout} onChange={(e) => setData('timeout', e.target.value)} />
-                                </FormField>
-                                {data.mode !== 'cloud' && (
-                                    <CheckboxField label="Verify the controller’s SSL certificate (leave off for a self-signed controller)" checked={data.verify_ssl} onChange={() => setData('verify_ssl', !data.verify_ssl)} />
-                                )}
-                            </div>
-                        </details>
+                        <FormSections
+                            next={false}
+                            label="Controller settings"
+                            errors={errors}
+                            sections={[
+                                {
+                                    id: 'controller',
+                                    label: 'Controller',
+                                    fields: ['mode', 'api_key', 'console_id', 'base_url', 'is_os', 'username', 'password'],
+                                    content: (
+                                        <FormGrid>
+                                            <FormField label="How TenaFi reaches the controller">
+                                                <Select id="unifi-mode" value={data.mode} onChange={(e) => setData('mode', e.target.value)}>
+                                                    <option value="local">Directly (address and admin login)</option>
+                                                    <option value="cloud">Through UniFi’s cloud (API key)</option>
+                                                </Select>
+                                            </FormField>
+                                            {data.mode === 'cloud' ? (
+                                                <>
+                                                    <p className="wifi-admin__hint" data-wide>
+                                                        For a console TenaFi can’t reach from the internet, such as one behind the internet provider’s router. Make the key at unifi.ui.com → Settings → API Keys.
+                                                    </p>
+                                                    <FormField label="API key" error={errors.api_key}>
+                                                        <TextInput
+                                                            id="unifi-api-key"
+                                                            type="password"
+                                                            value={data.api_key}
+                                                            onChange={(e) => setData('api_key', e.target.value)}
+                                                            autoComplete="new-password"
+                                                            placeholder={settings.has_api_key ? '•••••••• (blank keeps the saved one)' : 'Paste the API key'}
+                                                        />
+                                                    </FormField>
+                                                    <FormField label="Console ID" hint="Blank if the key reaches one console. Otherwise the part after /consoles/ in unifi.ui.com’s address.">
+                                                        <TextInput id="unifi-console" value={data.console_id} onChange={(e) => setData('console_id', e.target.value)} autoComplete="off" placeholder="Found automatically" />
+                                                    </FormField>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <FormField label="Controller address" hint="With https://, and its port if it isn’t 443.">
+                                                        <TextInput id="unifi-url" value={data.base_url} onChange={(e) => setData('base_url', e.target.value)} placeholder="https://controller.example.com" />
+                                                    </FormField>
+                                                    <FormField label="Controller type">
+                                                        <Select id="unifi-type" value={data.is_os ? 'os' : 'classic'} onChange={(e) => setData('is_os', e.target.value === 'os')}>
+                                                            <option value="os">UniFi OS: Dream Machine, Cloud Gateway, Cloud Key Gen2+</option>
+                                                            <option value="classic">Classic self-hosted Network application (port 8443)</option>
+                                                        </Select>
+                                                    </FormField>
+                                                    <FormField label="Admin username" hint="A local admin without two-factor sign-in.">
+                                                        <TextInput id="unifi-user" value={data.username} onChange={(e) => setData('username', e.target.value)} autoComplete="off" />
+                                                    </FormField>
+                                                    <FormField label="Admin password">
+                                                        <TextInput
+                                                            id="unifi-pass"
+                                                            type="password"
+                                                            value={data.password}
+                                                            onChange={(e) => setData('password', e.target.value)}
+                                                            autoComplete="new-password"
+                                                            placeholder={settings.has_password ? '•••••••• (blank keeps the saved one)' : 'Controller admin password'}
+                                                        />
+                                                    </FormField>
+                                                </>
+                                            )}
+                                        </FormGrid>
+                                    ),
+                                },
+                                {
+                                    id: 'guests',
+                                    label: 'Site and guests',
+                                    fields: ['site', 'auth_minutes', 'timeout', 'verify_ssl'],
+                                    content: (
+                                        <FormGrid>
+                                            <FormField label="Site ID" hint={data.mode === 'cloud' ? '“default”, or the site’s name as shown in UniFi.' : 'From the controller’s address bar: …/site/<id>/…'}>
+                                                <TextInput id="unifi-site" value={data.site} onChange={(e) => setData('site', e.target.value)} placeholder="default" />
+                                            </FormField>
+                                            <FormField label="Guests stay online for (minutes)" hint="1440 = a day.">
+                                                <TextInput id="unifi-minutes" type="number" value={data.auth_minutes} onChange={(e) => setData('auth_minutes', e.target.value)} />
+                                            </FormField>
+                                            <FormField label="Wait for the controller (seconds)">
+                                                <TextInput id="unifi-timeout" type="number" value={data.timeout} onChange={(e) => setData('timeout', e.target.value)} />
+                                            </FormField>
+                                            {data.mode !== 'cloud' && (
+                                                <CheckboxField
+                                                    label="Verify the controller’s SSL certificate (leave off for a self-signed controller)"
+                                                    checked={data.verify_ssl}
+                                                    onChange={() => setData('verify_ssl', !data.verify_ssl)}
+                                                />
+                                            )}
+                                        </FormGrid>
+                                    ),
+                                },
+                                {
+                                    id: 'checklist',
+                                    label: 'Setup checklist',
+                                    content: (
+                                        <>
+                                    <ul className="wifi-admin__steps">
+                                        {checklist.map((step) => (
+                                            <li key={step.title}>
+                                                <StepIcon state={step.state} />
+                                                <span><b>{step.title}</b>{step.note && <small>{step.note}</small>}</span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                    {status.lastTest && (
+                                        <p className={`wifi-admin__last ${status.lastTest.ok ? 'is-ok' : 'is-fail'}`}>
+                                            Last test {ago(status.lastTest.at)}: {status.lastTest.message}
+                                        </p>
+                                    )}
+                                        </>
+                                    ),
+                                },
+                            ]}
+                        />
                         <FormActions>
                             <PillButton variant="secondary" onClick={test} disabled={testing} icon={testing ? <Loader2 size={16} className="animate-spin" /> : <Plug size={16} />}>
                                 {testing ? 'Testing…' : 'Test connection'}
                             </PillButton>
                             <PillButton variant="primary" type="submit" disabled={processing}>{processing ? 'Saving…' : 'Save settings'}</PillButton>
                         </FormActions>
-                        <p className="wifi-admin__hint">The test uses what’s in the form, saved or not. Save once it passes.</p>
                     </form>
 
                     {(testing || result) && <TestResult testing={testing} result={result} />}
                 </GlassCard>
-            </div>
-
-            <aside className="wifi-admin__side">
-                <GlassCard padding="p-6">
-                    <h3 className="wifi-admin__side-title">Setup checklist</h3>
-                    <ul className="wifi-admin__steps">
-                        {checklist.map((step) => (
-                            <li key={step.title}>
-                                <StepIcon state={step.state} />
-                                <span><b>{step.title}</b>{step.note && <small>{step.note}</small>}</span>
-                            </li>
-                        ))}
-                    </ul>
-                    {status.lastTest && (
-                        <p className={`wifi-admin__last ${status.lastTest.ok ? 'is-ok' : 'is-fail'}`}>
-                            Last test {ago(status.lastTest.at)}: {status.lastTest.message}
-                        </p>
-                    )}
-                </GlassCard>
-            </aside>
         </div>
     );
 }
 
 function Guide({ portalUrl, portalHost }) {
     return (
-        <div className="wifi-admin__main">
+        <CardTabs label="On the controller">
             <TitledCard title="On the controller" text="In UniFi Network → Settings → Hotspot (or WiFi → your guest network → Hotspot Portal):">
     <ol className="wifi-admin__howto">
                     <li>Turn on the <b>Hotspot / guest portal</b> for the guest network.</li>
@@ -258,7 +291,7 @@ function Guide({ portalUrl, portalHost }) {
                     <li>TenaFi checks every access point every 5 minutes and tells the host when one goes offline.</li>
                 </ul>
             </TitledCard>
-        </div>
+        </CardTabs>
     );
 }
 

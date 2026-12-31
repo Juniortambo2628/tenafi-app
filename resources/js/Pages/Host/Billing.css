@@ -5,11 +5,11 @@
 }
 
 .host-billing-columns {
-    @apply grid items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)];
+    @apply grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)];
 }
 
 .host-billing-plans {
-    @apply grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-3;
+    @apply grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-3;
 }
 
 .host-billing-choice {
@@ -33,7 +33,7 @@
 }
 
 .host-billing-selection-grid {
-    @apply my-5 grid gap-4 sm:grid-cols-2;
+    @apply my-4 grid gap-4;
 }
 
 .host-billing-summary {

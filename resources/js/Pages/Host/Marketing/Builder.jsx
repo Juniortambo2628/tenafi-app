@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useForm, usePage } from '@inertiajs/react';
+import { CardTitle, FormSections } from '@okjt/dashboard';
 import { UserRoundX,
     Mail, MessageCircle, MessageSquare, Users, Clock, Send, PenLine, ClipboardCheck, ArrowLeft, Loader2, Save,
     Wifi, CalendarClock, LogOut, CalendarDays, Gift, CheckCircle2, AlertTriangle, Smartphone } from 'lucide-react';
@@ -41,6 +42,7 @@ const STOP_FOOTER = 'Reply STOP to opt out.';
 const SAMPLE = { guest: 'Wanjiru' };
 
 const steps = [
+    { key: 'channel', label: 'Channel', icon: MessageCircle },
     { key: 'message', label: 'Message', icon: PenLine },
     { key: 'audience', label: 'Audience', icon: Users },
     { key: 'timing', label: 'Timing', icon: Clock },
@@ -142,7 +144,7 @@ export default function MarketingBuilder({ campaign, properties = [], splashOffe
     const { account } = usePage().props.auth || {};
     // Arrival and check-out are for rentals; a campaign that already uses one keeps it.
     const triggers = TRIGGERS.filter(x => !x.stay || !account || account.type === 'host' || x.value === campaign?.trigger_event);
-    const [step, setStep] = useState('message');
+    const [step, setStep] = useState('channel');
     const [reach, setReach] = useState(null);
     const content = useRef(null);
 
@@ -226,13 +228,13 @@ export default function MarketingBuilder({ campaign, properties = [], splashOffe
         [channels[data.type] !== false, channels[data.type] === false ? `${data.type === 'sms' ? 'SMS' : 'WhatsApp'} isn't set up yet: it can't be launched. Email works.` : 'Channel is connected'],
         [(reach ?? 0) > 0 || !isBroadcast, isBroadcast ? `${reach ?? '…'} guests will receive it` : 'Reaches guests as they qualify'],
     ];
-    const stepErrors = { message: ['name', 'type', 'subject', 'content'], audience: ['target_audience', 'audience_property_id', 'audience_event_id', 'audience_from', 'audience_to'], timing: ['trigger_event', 'trigger_delay', 'scheduled_at'], review: [] };
+    const stepErrors = { channel: ['name', 'type'], message: ['subject', 'content'], audience: ['target_audience', 'audience_property_id', 'audience_event_id', 'audience_from', 'audience_to'], timing: ['trigger_event', 'trigger_delay', 'scheduled_at'], review: [] };
     const index = steps.findIndex(s => s.key === step);
 
     const sectionBody = {
-        message: (
+        channel: (
             <>
-                <header className="studio-section__head"><div><h2>Write your message</h2><p>Pick a channel, then write it the way you'd text a guest. Friendly and short wins.</p></div></header>
+                <header className="studio-section__head"><div><CardTitle>How does it reach them?</CardTitle><p>Pick a channel, and give the campaign a name.</p></div></header>
                 <div className="campaign-channels" role="radiogroup" aria-label="Channel">
                     {CHANNELS.map(({ value, label, Icon, hint }) => (
                         <button key={value} type="button" role="radio" aria-checked={data.type === value} onClick={() => setData('type', value)} className="campaign-channel">
@@ -258,6 +260,11 @@ export default function MarketingBuilder({ campaign, properties = [], splashOffe
                 <Field label="Campaign name" hint="Only you see this." error={errors.name}>
                     <input type="text" maxLength={255} value={data.name} placeholder="e.g. Return-stay discount" onChange={e => setData('name', e.target.value)} />
                 </Field>
+            </>
+        ),
+        message: (
+            <>
+                <header className="studio-section__head"><div><CardTitle>Write your message</CardTitle><p>Write it the way you'd text a guest. Friendly and short wins.</p></div></header>
                 {data.type === 'email' && (
                     <Field label="Subject line" hint="Leave empty to use the campaign name." error={errors.subject} count={<em>{data.subject.length}/120</em>}>
                         <input type="text" maxLength={255} value={data.subject} placeholder="{guest_name}, your next stay is 20% off" onChange={e => setData('subject', e.target.value)} />
@@ -278,66 +285,117 @@ export default function MarketingBuilder({ campaign, properties = [], splashOffe
         ),
         audience: (
             <>
-                <header className="studio-section__head"><div><h2>Who gets it?</h2><p>Only guests who agreed to offers and haven't replied STOP are ever included.</p></div></header>
-                <div className="campaign-segments" role="radiogroup" aria-label="Segment">
-                    {SEGMENTS.map(([value, label, sub]) => (
-                        <button key={value} type="button" role="radio" aria-checked={data.target_audience === value} onClick={() => setData('target_audience', value)}>
-                            <strong>{t(label)}</strong><small>{t(sub)}</small>
-                        </button>
-                    ))}
-                </div>
-                <Field label={<T>Property</T>} error={errors.audience_property_id}>
-                    <select value={data.audience_property_id} onChange={e => setData('audience_property_id', e.target.value)} className="campaign-select">
-                        <option value="">{t('All properties')}</option>
-                        {properties.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-                    </select>
-                </Field>
-                {events.length > 0 && (
-                    <Field label="Attendees of" error={errors.audience_event_id}>
-                        <select value={data.audience_event_id} onChange={e => setData('audience_event_id', e.target.value)} className="campaign-select">
-                            <option value="">Any event</option>
-                            {events.map(ev => <option key={ev.id} value={ev.id}>{ev.name}</option>)}
-                        </select>
-                    </Field>
-                )}
-                <div className="studio-grid-2">
-                    <Field label="First seen from" error={errors.audience_from}><input type="date" value={data.audience_from} onChange={e => setData('audience_from', e.target.value)} className="campaign-date" /></Field>
-                    <Field label="First seen until" error={errors.audience_to}><input type="date" value={data.audience_to} onChange={e => setData('audience_to', e.target.value)} className="campaign-date" /></Field>
-                </div>
-                <div className="campaign-reach">
-                    <span>Estimated reach</span>
-                    <strong>{reach === null ? '…' : reach.toLocaleString()}</strong>
-                    <small>{t('guests')} with {data.type === 'email' ? 'an email address' : 'a phone number'} matching these filters right now</small>
-                </div>
+                <header className="studio-section__head"><div><CardTitle>Who gets it?</CardTitle><p>Only guests who agreed to offers, never one who replied STOP.</p></div>
+                    <p className="campaign-reach" role="status" title={`${t('Guests')} with ${data.type === 'email' ? 'an email address' : 'a phone number'} matching these filters right now`}><span>Estimated reach</span> <strong>{reach === null ? '…' : reach.toLocaleString()}</strong></p>
+                </header>
+                <FormSections
+                    next={false}
+                    label="Who gets it"
+                    errors={errors}
+                    sections={[
+                        {
+                            id: 'who',
+                            label: 'Guests',
+                            fields: ['target_audience', 'audience_property_id', 'audience_event_id'],
+                            content: (
+                                <div className="campaign-part">
+                                    <div className="campaign-segments" role="radiogroup" aria-label="Segment">
+                                        {SEGMENTS.map(([value, label, sub]) => (
+                                            <button key={value} type="button" role="radio" aria-checked={data.target_audience === value} onClick={() => setData('target_audience', value)}>
+                                                <strong>{t(label)}</strong>
+                                                <small>{t(sub)}</small>
+                                            </button>
+                                        ))}
+                                    </div>
+                                    <Field label={<T>Property</T>} error={errors.audience_property_id}>
+                                        <select value={data.audience_property_id} onChange={(e) => setData('audience_property_id', e.target.value)} className="campaign-select">
+                                            <option value="">{t('All properties')}</option>
+                                            {properties.map((p) => (
+                                                <option key={p.id} value={p.id}>
+                                                    {p.name}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </Field>
+                                    {events.length > 0 && (
+                                        <Field label="Attendees of" error={errors.audience_event_id}>
+                                            <select value={data.audience_event_id} onChange={(e) => setData('audience_event_id', e.target.value)} className="campaign-select">
+                                                <option value="">Any event</option>
+                                                {events.map((ev) => (
+                                                    <option key={ev.id} value={ev.id}>
+                                                        {ev.name}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </Field>
+                                    )}
+                                </div>
+                            ),
+                        },
+                        {
+                            id: 'seen',
+                            label: 'Dates',
+                            fields: ['audience_from', 'audience_to'],
+                            content: (
+                                <div className="campaign-part">
+                                    <div className="studio-grid-2">
+                                        <Field label="First seen from" error={errors.audience_from}>
+                                            <input type="date" value={data.audience_from} onChange={(e) => setData('audience_from', e.target.value)} className="campaign-date" />
+                                        </Field>
+                                        <Field label="First seen until" error={errors.audience_to}>
+                                            <input type="date" value={data.audience_to} onChange={(e) => setData('audience_to', e.target.value)} className="campaign-date" />
+                                        </Field>
+                                    </div>
+                                </div>
+                            ),
+                        },
+                    ]}
+                />
             </>
         ),
         timing: (
             <>
-                <header className="studio-section__head"><div><h2>When does it send?</h2><p>Automations run on their own for every new guest. Broadcasts go out once.</p></div></header>
-                <div className="campaign-triggers" role="radiogroup" aria-label="Trigger">
-                    {triggers.map(({ value, title, sub, Icon }) => (
-                        <button key={value} type="button" role="radio" aria-checked={data.trigger_event === value} onClick={() => setData('trigger_event', value)}>
-                            <Icon size={18} /><strong>{title}</strong><small>{sub}</small>
-                        </button>
-                    ))}
-                </div>
-                {isBroadcast ? (
-                    <Field label="Send on" hint="Kenyan time. Leave empty to send as soon as you launch." error={errors.scheduled_at}>
-                        <input type="datetime-local" value={data.scheduled_at} onChange={e => setData('scheduled_at', e.target.value)} className="campaign-date" />
-                    </Field>
-                ) : (
-                    <Field label="Wait after the trigger" error={errors.trigger_delay}>
-                        <div className="studio-cats" role="radiogroup">
-                            {DELAYS.map(d => <button key={d} type="button" role="radio" aria-checked={data.trigger_delay === d} onClick={() => setData('trigger_delay', d)}>{d}</button>)}
-                        </div>
-                    </Field>
-                )}
-                <div className="campaign-reach campaign-reach--soft"><span>Schedule</span><strong className="campaign-reach__text">{timing}</strong></div>
+                <header className="studio-section__head"><div><CardTitle>When does it send?</CardTitle><p>For each guest by itself, or once to everyone.</p></div></header>
+                <FormSections next={false} label="When it sends" errors={errors} sections={[
+                    {
+                        id: 'trigger', label: 'What starts it', fields: ['trigger_event'],
+                        content: (
+                            <div className="campaign-part">
+                                <div className="campaign-triggers" role="radiogroup" aria-label="Trigger">
+                                    {triggers.map(({ value, title, sub, Icon }) => (
+                                        <button key={value} type="button" role="radio" aria-checked={data.trigger_event === value} onClick={() => setData('trigger_event', value)}>
+                                            <Icon size={18} /><strong>{title}</strong><small>{sub}</small>
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        ),
+                    },
+                    {
+                        id: 'delay', label: isBroadcast ? 'Date' : 'How long after', fields: ['trigger_delay', 'scheduled_at'],
+                        content: (
+                            <div className="campaign-part">
+                                {isBroadcast ? (
+                                    <Field label="Send on" hint="Kenyan time. Leave empty to send as soon as you launch." error={errors.scheduled_at}>
+                                        <input type="datetime-local" value={data.scheduled_at} onChange={e => setData('scheduled_at', e.target.value)} className="campaign-date" />
+                                    </Field>
+                                ) : (
+                                    <Field label="Wait after the trigger" error={errors.trigger_delay}>
+                                        <div className="studio-cats" role="radiogroup">
+                                            {DELAYS.map(d => <button key={d} type="button" role="radio" aria-checked={data.trigger_delay === d} onClick={() => setData('trigger_delay', d)}>{d}</button>)}
+                                        </div>
+                                    </Field>
+                                )}
+                                    <div className="campaign-reach campaign-reach--soft"><span>Schedule</span><strong className="campaign-reach__text">{timing}</strong></div>
+                                </div>
+                        ),
+                    },
+                ]} />
             </>
         ),
         review: (
             <>
-                <header className="studio-section__head"><div><h2>Ready to go?</h2><p>{isActive ? 'This campaign is live. Saving updates it for guests who haven\'t received it yet.' : 'Launch now, or save a draft and come back.'}</p></div></header>
+                <header className="studio-section__head"><div><CardTitle>Ready to go?</CardTitle><p>{isActive ? 'This campaign is live. Saving updates it for guests who haven\'t received it yet.' : 'Launch now, or save a draft and come back.'}</p></div></header>
                 <ul className="campaign-checks">
                     {checks.map(([ok, label], i) => <li key={i} className={ok ? 'is-ok' : 'is-warn'}>{ok ? <CheckCircle2 size={16} /> : <AlertTriangle size={16} />} {label}</li>)}
                 </ul>

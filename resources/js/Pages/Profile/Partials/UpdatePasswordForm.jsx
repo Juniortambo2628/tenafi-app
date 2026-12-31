@@ -2,6 +2,7 @@ import InputError from '@/Components/InputError';
 import PillButton from '@/Components/Dashboard/PillButton';
 import { Transition } from '@headlessui/react';
 import { useForm } from '@inertiajs/react';
+import { CardTitle } from '@okjt/dashboard';
 import { useRef } from 'react';
 import '@/Components/Dashboard/Facts.css';
 import { FormActions, FormSuccess } from '@/Components/Forms/FormPrimitives';
@@ -48,7 +49,7 @@ export default function UpdatePasswordForm({ className = '' }) {
         <section className={className}>
             <header className="card-head">
                 <div>
-                    <h2 className="card-head__title">Password</h2>
+                    <CardTitle className="card-head__title">Password</CardTitle>
                     <p className="card-head__text">Use a long, random password to keep your account secure.</p>
                 </div>
             </header>

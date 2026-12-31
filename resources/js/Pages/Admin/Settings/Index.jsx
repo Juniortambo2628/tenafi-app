@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { Link, useForm, router } from '@inertiajs/react';
+import { FormGrid, FormSections } from '@okjt/dashboard';
 import PageShell from '@/Layouts/PageShell';
+import CardTabs from '@/Components/Dashboard/CardTabs';
 import Facts, { Rows, TitledCard } from '@/Components/Dashboard/Facts';
 import StatusBadge from '@/Components/Dashboard/StatusBadge';
 import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
@@ -136,17 +138,21 @@ const SWITCHES = {
         { key: 'demo_enabled', title: 'Live demo', text: '/demo and the homepage “Try it yourself” section (nothing visitors type is saved)' },
         { key: 'callbacks_enabled', title: '“Get a call back” form on the homepage', text: 'Leads go to Sign-ups, with the usual alerts' },
     ],
-    features: [
+    accounts: [
         { key: 'event_accounts_enabled', title: 'Event accounts', text: "Event enquiries become event accounts (attendees and venues) instead of business accounts. Also removes the site's “Coming soon” badges on the event features (sponsors, extra question, attendee lists)" },
         { key: 'teams_enabled', title: 'Teams', text: 'Account owners can invite managers and staff, each with their own login and sites' },
+        { key: 'property_transfers_enabled', title: 'Property transfers', text: 'Owners can hand a property, with its WiFi page, devices and guest list, to another TenaFi account (Properties → Transfers). The recipient accepts, the hand-over follows a 48-hour cooling-off in which the owner can still cancel (Admin → Transfers to hold one), and the guests get a short note naming the new owner, who can message them after 14 days.' },
+    ],
+    money: [
+        { key: 'event_billing_enabled', title: 'Pay per event', text: "Event organisers without a plan ask for a quote (Admin → Event quotes), then pay it by M-Pesa or card to switch the event's WiFi page on" },
+        { key: 'device_financing_enabled', title: 'Device register', text: 'Admin → Devices lists every TenaFi device paid for monthly, with its instalments, payments and status (recorded by hand for now)' },
+    ],
+    sites: [
         { key: 'staff_wifi_enabled', title: 'Staff WiFi', text: "A site's staff network gets a staff sign-in (name and staff ID or work email), kept out of customer lists and campaigns" },
         { key: 'wifi_qr_enabled', title: 'WiFi QR code', text: "Each site's page gets a printable “scan to join the WiFi” QR code for rooms, tables and reception" },
         { key: 'visitor_log_enabled', title: 'Visitor log', text: "A site's WiFi sign-in asks who the visitor is here to see, and reception gets a dated visitor log with sign-out" },
         { key: 'review_emails_enabled', title: 'Review emails', text: 'A site can send its thank-you and Google review request as an email in its own name, logo and colour, and ask everyone captured so far in one go' },
         { key: 'address_map_enabled', title: 'Address map', text: 'The Add/Edit property form gets a map to search for the address or drop a pin (OpenStreetMap). The address is filled in for the host and the pin is saved with the property.' },
-        { key: 'event_billing_enabled', title: 'Pay per event', text: "Event organisers without a plan ask for a quote (Admin → Event quotes), then pay it by M-Pesa or card to switch the event's WiFi page on" },
-        { key: 'device_financing_enabled', title: 'Device register', text: 'Admin → Devices lists every TenaFi device paid for monthly, with its instalments, payments and status (recorded by hand for now)' },
-        { key: 'property_transfers_enabled', title: 'Property transfers', text: 'Owners can hand a property, with its WiFi page, devices and guest list, to another TenaFi account (Properties → Transfers). The recipient accepts, the hand-over follows a 48-hour cooling-off in which the owner can still cancel (Admin → Transfers to hold one), and the guests get a short note naming the new owner, who can message them after 14 days.' },
     ],
 };
 
@@ -236,17 +242,18 @@ export default function Index({ settings, logos = [], billing, adminTwoFactor })
     }, [data.settings, debouncedSave, savesItself]);
 
     const switches = (group) => (
-        <div className="settings-page__switches">
+        <FormGrid columns={2} className="settings-page__switches">
             {SWITCHES[group].map(({ key, title, text }) => (
-                <SwitchField
-                    key={key}
-                    label={title}
-                    description={text}
-                    checked={data.settings[key] === '1'}
-                    onChange={() => updateSetting(key, data.settings[key] === '1' ? '0' : '1')}
-                />
+                <div key={key} data-wide={text.length > 200 || undefined}>
+                    <SwitchField
+                        label={title}
+                        description={text}
+                        checked={data.settings[key] === '1'}
+                        onChange={() => updateSetting(key, data.settings[key] === '1' ? '0' : '1')}
+                    />
+                </div>
             ))}
-        </div>
+        </FormGrid>
     );
 
     const sendTestEmail = () => {
@@ -316,7 +323,7 @@ export default function Index({ settings, logos = [], billing, adminTwoFactor })
 
             {activeTab === 'general' && (
                 <TitledCard title="Platform identity" text="General information and status.">
-                    <div className="space-y-5">
+                    <FormGrid>
                         <FormField label="Site Name">
                             <TextInput
                                 value={data.settings.site_name}
@@ -341,14 +348,14 @@ export default function Index({ settings, logos = [], billing, adminTwoFactor })
                                 onChange={(e) => updateSetting('kes_per_usd', e.target.value)}
                             />
                         </FormField>
-                        {switches('site')}
-                    </div>
+                        <div data-wide>{switches('site')}</div>
+                    </FormGrid>
                 </TitledCard>
             )}
 
             {activeTab === 'signups' && (
                 <TitledCard title="Sign-ups" text="Who hears about them, and the free trial counter.">
-                    <div className="space-y-5">
+                    <FormGrid columns={2}>
                         <FormField label="Sign-up alert emails" hint="Comma-separated. Every new host/business sign-up is emailed here. Empty = support email.">
                             <TextInput
                                 value={data.settings.signup_alert_emails}
@@ -366,13 +373,21 @@ export default function Index({ settings, logos = [], billing, adminTwoFactor })
                             />
                         </FormField>
 
-                        {switches('signups')}
-                    </div>
+                        <div data-wide>{switches('signups')}</div>
+                    </FormGrid>
                 </TitledCard>
             )}
 
             {activeTab === 'public' && <TitledCard title="Public pages">{switches('public')}</TitledCard>}
-            {activeTab === 'features' && <TitledCard title="Features" text="New features start switched off.">{switches('features')}</TitledCard>}
+            {activeTab === 'features' && (
+                <TitledCard title="Features" text="New features start switched off.">
+                    <FormSections next={false} label="Features" sections={[
+                        { id: 'accounts', label: 'Accounts', content: switches('accounts') },
+                        { id: 'money', label: 'Payments', content: switches('money') },
+                        { id: 'sites', label: 'Sites and guests', content: switches('sites') },
+                    ]} />
+                </TitledCard>
+            )}
 
             {activeTab === 'billing' && (
                 <TitledCard
@@ -406,8 +421,8 @@ export default function Index({ settings, logos = [], billing, adminTwoFactor })
             )}
 
             {activeTab === 'logos' && (
-                <div className="space-y-5">
-                    <BrandAssets logos={logos} />
+                <CardTabs label="Logos and colours">
+                    <BrandAssets title="Logos" logos={logos} />
                     <TitledCard title="Email colours" text="Saved as you change them.">
                         <div className="settings-page__pair">
                             <FormField label="Primary Color">
@@ -443,54 +458,76 @@ export default function Index({ settings, logos = [], billing, adminTwoFactor })
                             </FormField>
                         </div>
                     </TitledCard>
-                </div>
+                </CardTabs>
             )}
 
             {activeTab === 'templates' && (
                 <TitledCard title="Email templates" text="Customise each email. Saved as you type.">
-                    <div className="space-y-5">
-                        <FormField label="Template">
-                            <Select value={selectedTemplate} onChange={(e) => setSelectedTemplate(e.target.value)}>
-                                {EMAIL_TEMPLATES.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-                            </Select>
-                        </FormField>
-
-                        {/* Active Template Fields */}
-                        {activeTemplateConfig && (
-                            <div className="settings-page__template-fields" key={activeTemplateConfig.id}>
-                                {activeTemplateConfig.id === 'waitlist_confirmation' && data.settings.signup_welcome_email_enabled === '1' && (
-                                    <p className="settings-page__hint">
-                                        Not sent while “New sign-up email” is on (General): sign-ups get “Welcome to TenaFi.” instead, whose wording is fixed in its design. These fields apply again if you switch it off.
-                                    </p>
-                                )}
-                                {activeTemplateConfig.subjectKey && (
-                                    <FormField label="Subject">
-                                        <TextInput
-                                            value={data.settings[activeTemplateConfig.subjectKey] || ''}
-                                            onChange={(e) => updateSetting(activeTemplateConfig.subjectKey, e.target.value)}
-                                            placeholder={activeTemplateConfig.subjectPlaceholder}
-                                        />
-                                    </FormField>
-                                )}
-
-                                <FormField label="Heading">
-                                    <TextInput
-                                        value={data.settings[activeTemplateConfig.headingKey] || ''}
-                                        onChange={(e) => updateSetting(activeTemplateConfig.headingKey, e.target.value)}
-                                        placeholder={activeTemplateConfig.headingPlaceholder}
+                    <FormSections
+                        label="Parts of the email"
+                        sections={[
+                            {
+                                id: 'heading',
+                                label: 'Subject and heading',
+                                content: (
+                                    <FormGrid columns={2}>
+                                        <FormField label="Template">
+                                            <Select value={selectedTemplate} onChange={(e) => setSelectedTemplate(e.target.value)}>
+                                                {EMAIL_TEMPLATES.map((t) => (
+                                                    <option key={t.id} value={t.id}>
+                                                        {t.name}
+                                                    </option>
+                                                ))}
+                                            </Select>
+                                        </FormField>
+                
+                                        {/* Active Template Fields */}
+                                        {activeTemplateConfig && (
+                                            <React.Fragment key={activeTemplateConfig.id}>
+                                                {activeTemplateConfig.id === 'waitlist_confirmation' && data.settings.signup_welcome_email_enabled === '1' && (
+                                                    <p className="settings-page__hint" data-wide>
+                                                        Not sent while “New sign-up email” is on (General): sign-ups get “Welcome to TenaFi.” instead, whose wording is fixed in its design. These fields apply again if you
+                                                        switch it off.
+                                                    </p>
+                                                )}
+                                                {activeTemplateConfig.subjectKey && (
+                                                    <FormField label="Subject">
+                                                        <TextInput
+                                                            value={data.settings[activeTemplateConfig.subjectKey] || ''}
+                                                            onChange={(e) => updateSetting(activeTemplateConfig.subjectKey, e.target.value)}
+                                                            placeholder={activeTemplateConfig.subjectPlaceholder}
+                                                        />
+                                                    </FormField>
+                                                )}
+                
+                                                <FormField label="Heading">
+                                                    <TextInput
+                                                        value={data.settings[activeTemplateConfig.headingKey] || ''}
+                                                        onChange={(e) => updateSetting(activeTemplateConfig.headingKey, e.target.value)}
+                                                        placeholder={activeTemplateConfig.headingPlaceholder}
+                                                    />
+                                                </FormField>
+                                            </React.Fragment>
+                                        )}
+                                    </FormGrid>
+                                ),
+                            },
+                            {
+                                id: 'body',
+                                label: 'Body',
+                                content: activeTemplateConfig && (
+                                    <EmailTemplateEditor
+                                        key={activeTemplateConfig.id}
+                                        label="Body Text"
+                                        value={data.settings[activeTemplateConfig.bodyKey] || ''}
+                                        onChange={(val) => updateSetting(activeTemplateConfig.bodyKey, val)}
+                                        placeholder={activeTemplateConfig.bodyPlaceholder}
+                                        variables={activeTemplateConfig.variables}
                                     />
-                                </FormField>
-
-                                <EmailTemplateEditor
-                                    label="Body Text"
-                                    value={data.settings[activeTemplateConfig.bodyKey] || ''}
-                                    onChange={(val) => updateSetting(activeTemplateConfig.bodyKey, val)}
-                                    placeholder={activeTemplateConfig.bodyPlaceholder}
-                                    variables={activeTemplateConfig.variables}
-                                />
-                            </div>
-                        )}
-                    </div>
+                                ),
+                            },
+                        ]}
+                    />
                 </TitledCard>
             )}
 

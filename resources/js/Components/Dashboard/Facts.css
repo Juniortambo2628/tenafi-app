@@ -72,3 +72,8 @@
 .card-head + .rows__empty {
     @apply border-t-0 pt-0;
 }
+
+/* The large cards take all the room their card has. */
+.quick-actions {
+    @apply flex min-h-full flex-1 flex-col;
+}
