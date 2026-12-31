@@ -9,12 +9,8 @@
     @apply px-5 pt-5 pb-3;
 }
 
-.chart-card__title {
-    @apply text-base font-semibold text-ink;
-}
-
 .chart-card__subtitle {
-    @apply mt-1 text-sm text-soft;
+    @apply mt-2 text-sm text-soft;
 }
 
 .chart-card__body {

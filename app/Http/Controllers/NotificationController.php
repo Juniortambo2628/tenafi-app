@@ -27,6 +27,7 @@ class NotificationController extends Controller
                     'title' => $n->title,
                     'message' => $n->message,
                     'time' => $n->created_at->diffForHumans(),
+                    'created_at' => $n->created_at,
                     'link' => $n->linkFor($user),
                     'read_at' => $n->is_read ? $n->updated_at : null,
                 ])

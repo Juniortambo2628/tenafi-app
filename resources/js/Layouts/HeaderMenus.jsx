@@ -1,72 +1,17 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import { Menu, Transition } from '@headlessui/react';
 import { Bell, BookOpen, Check, HelpCircle, LifeBuoy, LogOut, Monitor, Moon, Sun, User } from 'lucide-react';
 import { DashboardProvider, NotificationsBell } from '@okjt/dashboard';
-import { notify } from '@/Components/Toast';
 import { useDashboardTheme } from '@/hooks/useTheme';
 import { bellApi } from './bellApi';
 
 // The dashboard header's own menus (the kit's shell places them; see DashboardLayout).
 
-const SHOWN = 5;
-const showWhole = (el) => el?.scrollIntoView({ block: 'nearest' });
-
-function NotificationsPanel({ notifications, unreadCount, markRead, markAllRead, close }) {
-    const [all, setAll] = useState(false);
-    const [openId, setOpenId] = useState(null);
-    const failed = () => notify.error("That didn't save. Check your connection and try again.");
-
-    // Opens the page it is about, or its message here when it has no page.
-    const open = (n) => {
-        if (!n.read_at) markRead(n.id).catch(failed);
-        if (n.link) {
-            close();
-            router.visit(n.link);
-        } else {
-            setOpenId((id) => (id === n.id ? null : n.id));
-        }
-    };
-
-    return (
-        <div className="dashboard-layout__menu-items" role="region" aria-label="Notifications">
-            <div className="dashboard-layout__menu-header flex items-center justify-between">
-                <h3 className="dashboard-layout__menu-title">Recent Activity</h3>
-                {unreadCount > 0 && (
-                    <button type="button" className="dashboard-layout__menu-footer-link" onClick={() => markAllRead().catch(failed)}>Mark All Read</button>
-                )}
-            </div>
-            <div className={`dashboard-layout__menu-list ${all ? 'max-h-96 overflow-y-auto' : ''}`}>
-                {notifications.length === 0 ? (
-                    <div className="dashboard-layout__menu-empty">
-                        <Bell size={20} className="text-gray-300 mb-2" />
-                        <p className="text-xs text-gray-400">No notifications yet</p>
-                    </div>
-                ) : (all ? notifications : notifications.slice(0, SHOWN)).map((n) => (
-                    <button key={n.id} type="button" onClick={() => open(n)} aria-expanded={n.link ? undefined : openId === n.id}
-                        className="dashboard-layout__menu-item hover:bg-black/5 focus-visible:bg-black/5">
-                        <div className={`dashboard-layout__menu-dot ${n.read_at ? 'bg-transparent' : 'dashboard-layout__menu-dot--warning'}`} />
-                        <div className="dashboard-layout__menu-item-content">
-                            <p className="dashboard-layout__menu-item-title">{n.title}{!n.read_at && <span className="sr-only"> (unread)</span>}</p>
-                            {openId === n.id && <p ref={showWhole} className="mt-1 text-xs text-body">{n.message}</p>}
-                            <p className="dashboard-layout__menu-item-time">{n.time}</p>
-                        </div>
-                    </button>
-                ))}
-            </div>
-            {!all && notifications.length > SHOWN && (
-                <div className="dashboard-layout__menu-footer">
-                    <button type="button" className="dashboard-layout__menu-footer-link" onClick={() => setAll(true)}>View All Notifications</button>
-                </div>
-            )}
-        </div>
-    );
-}
-
 const bellSettings = { api: bellApi };
 
 /**
- * The kit's bell (it fetches, marks read and closes), drawn as TenaFi's header
+ * The kit's bell and panel, with the button drawn as TenaFi's other header
  * menus. Its API is its own: given to the whole dashboard, the kit would also
  * ask for who else is online, which TenaFi doesn't have.
  */
@@ -85,7 +30,6 @@ export function NotificationsMenu() {
                         <span className="dashboard-layout__action-label">Notifications</span>
                     </button>
                 )}
-                renderPanel={(bell) => <NotificationsPanel {...bell} />}
             />
         </DashboardProvider>
     );
