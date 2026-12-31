@@ -13,7 +13,7 @@
         "laravel/passkeys": "^0.2.1",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^2.10.1",
-        "okjt/laravel-kit": "^0.55",
+        "okjt/laravel-kit": "^0.68",
         "pragmarx/google2fa-laravel": "^3.0",
         "tightenco/ziggy": "^2.0"
     },

@@ -56,6 +56,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'api/mpesa/*',
             'api/whatsapp/*',
             'api/sms/*',
+            // Sent as a page closes, which can't carry the token.
+            'client-errors',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

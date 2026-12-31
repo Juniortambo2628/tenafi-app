@@ -60,6 +60,7 @@ use App\Models\LandingPage;
 use App\Services\Cms\V2Pages;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
+use Okjt\Kit\Http\Controllers\ClientErrorController;
 
 // Public CMS pages: / here, /hosts and /business via the catch-all at the
 // bottom of this file (so it never shadows an app route).
@@ -102,6 +103,8 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
 
 Route::post('/api/signups', [SignupController::class, 'store'])->name('signups.store');
 Route::post('/api/callbacks', [CallbackController::class, 'store'])->middleware('throttle:10,10')->name('callbacks.store');
+// Errors in a visitor's browser: a 7-day log with no names, emails or link details (config/okjt.php).
+Route::post('/client-errors', [ClientErrorController::class, 'store'])->middleware('throttle:30,1')->name('client-errors');
 Route::post('/api/track', [TrackController::class, 'store'])->name('track');
 // "Delete my details": the email's link opens a question (GET); its button confirms (POST), so link scanners can't.
 Route::get('/delete-my-details', [DeleteDetailsController::class, 'page'])->name('delete-details');

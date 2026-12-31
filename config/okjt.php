@@ -6,8 +6,8 @@ use Okjt\Kit\Backups\BackupCreated;
 
 /*
  * The OKJT kit's settings (okjt/laravel-kit). Only its security headers,
- * backups, health checks and requests to delete someone's details are used
- * here, so the package isn't auto-discovered (composer.json) and its
+ * backups, health checks, browser error reports and requests to delete
+ * someone's details are used here, so the package isn't auto-discovered (composer.json) and its
  * routes, schedule and commands stay out.
  */
 return [
@@ -28,6 +28,13 @@ return [
 
     // Admin → System and the morning notice (App\Services\SystemHealth adds background jobs and backups).
     'health' => ['defaults' => ['database', 'cache', 'mail', 'storage', 'app'], 'checks' => [], 'scheduler' => false],
+
+    // Browser errors (storage/logs/client-errors-*.log, 7 days). Nothing is kept from
+    // the pages emailed, texted or printed links open, whose address is itself a
+    // key. The same pages are named in resources/js/lib/errorReports.js.
+    'client_errors' => ['skip_paths' => [
+        'reset-password', 'verify-email', 'invitation', 'delete-my-details', 'transfers', 'portal/extras', 'c/', 'r/',
+    ]],
 
     // /delete-my-details and Admin → Delete Requests. Nothing is deleted by age:
     // TODO(legal review): how long guests, visitors, staff sign-ins and payments are kept (retention).
