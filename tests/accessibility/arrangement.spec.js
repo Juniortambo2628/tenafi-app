@@ -71,7 +71,7 @@ for (const who of ['host', 'admin']) {
             const tabs = page.locator('.card-tabs [role="radio"]');
             for (let k = 0; k < Math.max(1, await tabs.count()); k++) {
                 if (await tabs.count()) await tabs.nth(k).click();
-                if (!await page.locator('.card-tabs > .chart-card').count()) continue;
+                if (!await page.locator('.card-tabs > [data-card-tab] > .chart-card').count()) continue;
                 await expect.soft.poll(
                     () => page.locator('.page-card').evaluate((card) => card.scrollHeight - card.clientHeight),
                     { message: `${await parts.nth(i).innerText()}, tab ${k + 1}` },

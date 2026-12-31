@@ -1,28 +1,19 @@
 @reference "../../../css/theme.css";
 
-.card-tabs {
-    @apply flex min-h-full flex-col fit:h-full;
-}
-
-/* Many tabs slide under a thumb, with room for the focus ring. */
-.card-tabs__bar {
-    @apply flex-none overflow-x-auto px-5 pt-4 pb-1;
-}
-
 /* A chart takes the room that is left, and no less than it can be read at. */
-.card-tabs > .chart-card {
+.card-tabs > [data-card-tab] > .chart-card {
     @apply flex min-h-0 flex-1 flex-col;
 }
 
-.card-tabs > .chart-card > .chart-card__body {
+.card-tabs > [data-card-tab] > .chart-card > .chart-card__body {
     @apply h-72 min-h-44 fit:h-0 fit:flex-1;
 }
 
-/* The tab says its name already; the heading stays for screen readers. */
-.card-tabs__bar + .chart-card .chart-card__title {
+/* The tab above says its name already; the heading stays for screen readers. */
+.card-tabs > * + [data-card-tab] > .chart-card .chart-card__title {
     @apply sr-only;
 }
 
-.card-tabs__bar + .chart-card .chart-card__header {
+.card-tabs > * + [data-card-tab] > .chart-card .chart-card__header {
     @apply relative pt-3;
 }

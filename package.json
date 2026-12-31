@@ -32,7 +32,7 @@
     "dependencies": {
         "@inertiajs/react": "^2.3.13",
         "@laravel/passkeys": "^0.2.0",
-        "@okjt/dashboard": "^0.42.0",
+        "@okjt/dashboard": "^0.43.0",
         "@okjt/inertia": "^0.1.0",
         "@okjt/site": "^0.20.5",
         "@react-email/components": "^1.0.7",
