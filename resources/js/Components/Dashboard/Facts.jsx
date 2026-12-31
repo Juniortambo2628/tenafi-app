@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from '@inertiajs/react';
-import { labelCase } from '@okjt/ui';
+import { CardTitle } from '@okjt/dashboard';
 import GlassCard from './GlassCard';
 import { useTerms } from './Terms';
 import './Facts.css';
@@ -13,7 +13,7 @@ export function TitledCard({ title, text, end, children, className = '' }) {
         <GlassCard className={className}>
             <div className="card-head">
                 <div>
-                    <h2 className="card-head__title">{labelCase(t(title))}</h2>
+                    <CardTitle className="card-head__title">{t(title)}</CardTitle>
                     {text && <p className="card-head__text">{t(text)}</p>}
                 </div>
                 {end}

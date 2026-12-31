@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { usePage } from '@inertiajs/react';
 import {
     Activity, AlignLeft, ArrowLeftRight, Bell, Building2, CalendarDays, CreditCard, DoorOpen, FileText, Globe,
-    LayoutDashboard, Megaphone, Router, Settings, Smartphone, UserCog, Users, UserX, Wifi,
+    LayoutDashboard, Megaphone, Router, Server, Settings, Smartphone, UserCog, Users, UserX, Wallet, Wifi,
 } from 'lucide-react';
 import { InertiaRouter } from '@okjt/inertia';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -31,6 +31,7 @@ function groupsFor({ auth }) {
             { items: [{ name: 'Overview', icon: LayoutDashboard, route: 'admin.dashboard' }] },
             {
                 title: 'Accounts',
+                icon: Building2,
                 items: [
                     { name: 'Accounts', icon: Building2, route: 'admin.hosts.index' },
                     { name: 'Users', icon: Users, route: 'admin.users.index' },
@@ -41,6 +42,7 @@ function groupsFor({ auth }) {
             },
             {
                 title: 'Money & Equipment',
+                icon: Wallet,
                 items: [
                     { name: 'Payments', icon: CreditCard, route: 'admin.payments.index' },
                     auth.eventBilling && { name: 'Event Quotes', icon: CalendarDays, route: 'admin.event-quotes.index' },
@@ -50,6 +52,7 @@ function groupsFor({ auth }) {
             },
             {
                 title: 'Website',
+                icon: Globe,
                 items: [
                     { name: 'Public Pages', icon: Globe, route: 'admin.landing.index' },
                     { name: 'Policies', icon: FileText, route: 'admin.policies.index' },
@@ -57,6 +60,7 @@ function groupsFor({ auth }) {
             },
             {
                 title: 'Platform',
+                icon: Server,
                 items: [
                     { name: 'WiFi Portal', icon: Wifi, route: 'admin.wifi.edit' },
                     { name: 'System', icon: Activity, route: 'admin.system.index' },
@@ -79,6 +83,7 @@ function groupsFor({ auth }) {
         { items: [{ name: 'Dashboard', icon: LayoutDashboard, route: 'host.dashboard' }] },
         {
             title: 'People',
+            icon: Users,
             items: [
                 auth.account?.type === 'event' && { name: 'Events', icon: CalendarDays, route: 'host.events.index' },
                 { name: 'Guests', icon: Users, route: 'host.guests.index' },
@@ -92,6 +97,7 @@ function groupsFor({ auth }) {
         },
         {
             title: 'Account',
+            icon: UserCog,
             items: [
                 isOwner && auth.team?.enabled && { name: 'Team', icon: UserCog, route: 'host.team.index' },
                 isOwner && { name: 'Billing', icon: CreditCard, route: 'host.billing.index' },
@@ -119,6 +125,7 @@ export default function DashboardLayout({ children }) {
         const nav = groupsFor(props)
             .map((group) => ({
                 title: group.title,
+                icon: group.icon,
                 items: group.items.filter((item) => item && hasRoute(item.route)).map((item) => ({
                     path: pathOf(item.route),
                     icon: item.icon,
@@ -130,18 +137,14 @@ export default function DashboardLayout({ children }) {
         return {
             home: { label: 'Dashboard', path: pathOf(HOME[props.auth.user.role] ?? 'host.dashboard') },
             shell: {
-                logo: { src: brand.dark, alt: brand.name, to: '/' },
+                logo: { src: brand.header, darkSrc: brand.dark, alt: brand.name, to: '/' },
                 nav,
                 background: 'var(--tena-backdrop)',
-                sidebarBackground: 'var(--tena-sidebar)',
-                sidebarScrollbar: 'rgb(255 255 255 / 0.2) transparent',
-                sidebarWidth: 264,
+                // Glass like the cards, its groups folded (Kevin, 31 December 2026).
+                frame: 'glass',
+                navGroups: 'collapse',
                 collapsible: true,
-                logoBoxClass: 'px-6 py-6',
                 logoClass: 'h-10 w-auto',
-                navItemClass: 'px-3.5 py-2.5 rounded-xl',
-                navActiveClass: 'bg-primary text-[#1b1b1b] font-semibold [&>div]:hidden',
-                navIdleClass: 'text-white/70 hover:bg-white/10 hover:text-white',
                 headerBackground: 'var(--tena-header)',
                 headerBorder: '1px solid var(--okjt-glass-line)',
                 // The search is for admins and hosts; staff have one page.
@@ -157,7 +160,7 @@ export default function DashboardLayout({ children }) {
             },
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [props.auth, brand.dark, brand.name]);
+    }, [props.auth, brand.header, brand.dark, brand.name]);
 
     return (
         <DashboardThemeProvider>

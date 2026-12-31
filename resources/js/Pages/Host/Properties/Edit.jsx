@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useForm, router, usePage } from '@inertiajs/react';
+import { CardTitle, FormGrid } from '@okjt/dashboard';
 import '@/Components/Dashboard/Facts.css';
 import './Edit.css';
 import GlassCard from '@/Components/Dashboard/GlassCard';
@@ -99,7 +100,7 @@ export default function PropertyEdit({ property, reviewDefaults = {}, reviewStat
                     {view === 'basics' && (
                         <div className="host-properties-edit-section">
                             <div>
-                                <h2 className="card-head__title">{t('Property')} details</h2>
+                                <CardTitle className="card-head__title">{`${t('Property')} details`}</CardTitle>
                                 <p className="card-head__text">Its name, address and WiFi network.</p>
                             </div>
                             <div>
@@ -149,7 +150,7 @@ export default function PropertyEdit({ property, reviewDefaults = {}, reviewStat
                     {view === 'splash' && (
                         <div className="host-properties-edit-section">
                             <div>
-                                <h2 className="card-head__title">Guest Splash Page</h2>
+                                <CardTitle className="card-head__title">Guest Splash Page</CardTitle>
                                 <p className="card-head__text">What people see when they join the WiFi.</p>
                             </div>
                             <div className="host-properties-edit-splash">
@@ -168,7 +169,7 @@ export default function PropertyEdit({ property, reviewDefaults = {}, reviewStat
                     {view === 'reviews' && (
                         <div className="host-properties-edit-section">
                             <div>
-                                <h2 className="card-head__title">Thank-You and Review Request</h2>
+                                <CardTitle className="card-head__title">Thank-You and Review Request</CardTitle>
                                 <p className="card-head__text">{reviewEmails
                                 ? "After check-out (or a guest's last WiFi visit), TenaFi thanks them the way you choose below and links to your review page."
                                 : "After check-out (or a guest's last WiFi visit), TenaFi thanks them on WhatsApp, or by SMS if WhatsApp can't reach them, and links to your review page."}{' '}
@@ -192,6 +193,7 @@ export default function PropertyEdit({ property, reviewDefaults = {}, reviewStat
                                 <span>Send review requests automatically</span>
                             </label>
 
+                            <FormGrid>
                             <div>
                                 <label htmlFor="f-google-review-link" className="form-field__label">Google review link</label>
                                 <input id="f-google-review-link"
@@ -217,23 +219,7 @@ export default function PropertyEdit({ property, reviewDefaults = {}, reviewStat
                                 {errors.review_request_delay_hours && <p className="input-error mt-1.5">{errors.review_request_delay_hours}</p>}
                             </div>
 
-                            <div>
-                                <label htmlFor="f-message" className="form-field__label">Message</label>
-                                <textarea id="f-message"
-                                    rows="3"
-                                    className="form-textarea"
-                                    placeholder={reviewDefaults.message}
-                                    value={data.review_message}
-                                    onChange={e => setData('review_message', e.target.value)}
-                                />
-                                <p className="host-properties-edit-hint">
-                                    Leave empty to use the message shown. Placeholders: {'{guest_name}'}, {'{property_name}'}, {'{review_link}'}.
-                                </p>
-                                {errors.review_message && <p className="input-error mt-1.5">{errors.review_message}</p>}
-                            </div>
-
                             {reviewEmails && (
-                                <>
                                     <div>
                                         <label className="form-field__label" htmlFor="review_request_channel">Send by</label>
                                         <select
@@ -251,25 +237,40 @@ export default function PropertyEdit({ property, reviewDefaults = {}, reviewStat
                                         </p>
                                         {errors.review_request_channel && <p className="input-error mt-1.5">{errors.review_request_channel}</p>}
                                     </div>
+                            )}
 
-                                    {reviewEmails.canSend && (
-                                        <div className="host-properties-edit-ask">
-                                            <p className="host-properties-edit-hint">
-                                                {reviewEmails.waiting > 0
-                                                    ? <>{reviewEmails.waiting} {reviewEmails.waiting === 1 ? 'guest has' : 'guests have'} not been asked yet, including people who came before review requests were on.</>
-                                                    : 'Everyone who can be asked has been asked.'}
-                                                {isDirty && ' Save your changes first.'}
-                                            </p>
-                                            <PillButton
-                                                variant="secondary"
-                                                onClick={askEveryone}
-                                                disabled={!reviewEmails.waiting || isDirty || !property.review_url}
-                                            >
-                                                Ask everyone so far
-                                            </PillButton>
-                                        </div>
-                                    )}
-                                </>
+                            <div>
+                                <label htmlFor="f-message" className="form-field__label">Message</label>
+                                <textarea id="f-message"
+                                    rows="3"
+                                    className="form-textarea"
+                                    placeholder={reviewDefaults.message}
+                                    value={data.review_message}
+                                    onChange={e => setData('review_message', e.target.value)}
+                                />
+                                <p className="host-properties-edit-hint">
+                                    Leave empty to use the message shown. Placeholders: {'{guest_name}'}, {'{property_name}'}, {'{review_link}'}.
+                                </p>
+                                {errors.review_message && <p className="input-error mt-1.5">{errors.review_message}</p>}
+                            </div>
+                            </FormGrid>
+
+                            {reviewEmails?.canSend && (
+                                <div className="host-properties-edit-ask">
+                                    <p className="host-properties-edit-hint">
+                                        {reviewEmails.waiting > 0
+                                            ? <>{reviewEmails.waiting} {reviewEmails.waiting === 1 ? 'guest has' : 'guests have'} not been asked yet, including people who came before review requests were on.</>
+                                            : 'Everyone who can be asked has been asked.'}
+                                        {isDirty && ' Save your changes first.'}
+                                    </p>
+                                    <PillButton
+                                        variant="secondary"
+                                        onClick={askEveryone}
+                                        disabled={!reviewEmails.waiting || isDirty || !property.review_url}
+                                    >
+                                        Ask everyone so far
+                                    </PillButton>
+                                </div>
                             )}
                         </div>
                     )}
@@ -277,7 +278,7 @@ export default function PropertyEdit({ property, reviewDefaults = {}, reviewStat
                     {view === 'homepage' && venueUrl && (
                         <div className="host-properties-edit-section">
                             <div>
-                                <h2 className="card-head__title">Customer Homepage</h2>
+                                <CardTitle className="card-head__title">Customer Homepage</CardTitle>
                                 <p className="card-head__text">Customers see this right after connecting: your menu (active amenities), offers and events.{' '}
                             <a href={venueUrl} target="_blank" rel="noopener" className="underline">Preview it</a>.</p>
                             </div>
@@ -303,7 +304,7 @@ export default function PropertyEdit({ property, reviewDefaults = {}, reviewStat
                     {view === 'birthday' && (
                         <div className="host-properties-edit-section">
                             <div>
-                                <h2 className="card-head__title">Birthday treat</h2>
+                                <CardTitle className="card-head__title">Birthday treat</CardTitle>
                                 <p className="card-head__text">Sent once a year, on the morning of their birthday, to {t('guests')} who gave their birthday and said yes to offers. By WhatsApp or SMS, or by email if those can’t reach them.</p>
                             </div>
                             <div>
@@ -329,7 +330,7 @@ export default function PropertyEdit({ property, reviewDefaults = {}, reviewStat
                     {view === 'staff' && staffWifiEnabled && !isRentals && (
                         <div className="host-properties-edit-section">
                             <div>
-                                <h2 className="card-head__title">Staff WiFi</h2>
+                                <CardTitle className="card-head__title">Staff WiFi</CardTitle>
                                 <p className="card-head__text">If your team has its own network here, name it below. People joining it see a short staff sign-in (name and work email or staff ID) instead of the customer page, and never get marketing messages.</p>
                             </div>
                             <div className="host-properties-edit-grid">
@@ -365,7 +366,7 @@ export default function PropertyEdit({ property, reviewDefaults = {}, reviewStat
                     {view === 'visitors' && visitorLogEnabled && !isRentals && (
                         <div className="host-properties-edit-section">
                             <div>
-                                <h2 className="card-head__title">Reception Visitor Log</h2>
+                                <CardTitle className="card-head__title">Reception Visitor Log</CardTitle>
                                 <p className="card-head__text">Visitors who sign in to the WiFi here are also asked who they're here to see, and each visit goes in your visitor log (Visitors in the menu), where reception can add walk-ins and sign people out.</p>
                             </div>
                             <label className="host-properties-edit-toggle">

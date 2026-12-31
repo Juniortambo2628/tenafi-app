@@ -3,6 +3,7 @@ import InputError from '@/Components/InputError';
 import GlassModal from '@/Components/GlassModal';
 import { whatGoes } from '@/lib/closing';
 import { useForm } from '@inertiajs/react';
+import { CardTitle } from '@okjt/dashboard';
 import { AlertTriangle, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import '@/Components/Dashboard/Facts.css';
@@ -50,7 +51,7 @@ export default function DeleteUserForm({ closing, className = '' }) {
         <section className={`delete-form-section ${className}`}>
             <header className="card-head">
                 <div>
-                    <h2 className="card-head__title">Close Your Account</h2>
+                    <CardTitle className="card-head__title">Close Your Account</CardTitle>
                     <p className="card-head__text">{goes
                         ? `This deletes ${goes} for good. Download your guest list first if you want to keep it.`
                         : 'This deletes your account for good.'}

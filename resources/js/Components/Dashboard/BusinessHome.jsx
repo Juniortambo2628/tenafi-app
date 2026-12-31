@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { usePage } from '@inertiajs/react';
-import { Activity, MapPin, Plus, Star, Cake, MailCheck, Wifi } from 'lucide-react';
+import { Activity, MapPin, Plus, Star, Zap, Cake, MailCheck, Wifi } from 'lucide-react';
 import PageShell from '@/Layouts/PageShell';
 import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import GlassCard from '@/Components/Dashboard/GlassCard';
 import ChartCard from '@/Components/Dashboard/ChartCard';
 import DataTable, { Stack } from '@/Components/Dashboard/DataTable';
+import QuickActions from '@/Components/Dashboard/QuickActions';
 import EmptyState from '@/Components/Dashboard/EmptyState';
 import StatusBadge from '@/Components/Dashboard/StatusBadge';
 import { useTerms } from '@/Components/Dashboard/Terms';
@@ -39,6 +40,7 @@ export default function BusinessHome({ data, userName }) {
     const views = [
         { id: 'overview', label: 'Overview', icon: <Activity size={14} /> },
         { id: 'sites', label: 'Properties', count: summary.sites, icon: <MapPin size={14} /> },
+        { id: 'actions', label: 'Quick actions', icon: <Zap size={14} /> },
     ];
 
     const tiles = [
@@ -109,6 +111,8 @@ export default function BusinessHome({ data, userName }) {
                             </div>
                         </div>
                     )}
+
+                    {view === 'actions' && <QuickActions />}
 
                     {view === 'sites' && (
                         <div className="business-home">

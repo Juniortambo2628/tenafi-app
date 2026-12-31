@@ -8,6 +8,7 @@ import PageShell from '@/Layouts/PageShell';
 import { Activity, BarChart3, DollarSign, Plus, Users } from 'lucide-react';
 import { motion } from 'framer-motion';
 import './Dashboard.css';
+import QuickActions from '@/Components/Dashboard/QuickActions';
 import CardTabs from '@/Components/Dashboard/CardTabs';
 import ViewSwitcher from '@/Components/Dashboard/ViewSwitcher';
 import { BRAND_COLORS } from '@/constants';
@@ -110,6 +111,7 @@ export default function Dashboard({ properties, stats, analytics, business = nul
                                 ['Access points online', stats.onlineAPs || 0],
                             ]} />
                         </TitledCard>
+                        <QuickActions title="Quick Actions" />
                     </CardTabs>
                 )}
 

@@ -13,7 +13,7 @@
 /* editor column */
 .studio-editor { background: var(--okjt-glass); backdrop-filter: blur(18px); border: 1px solid var(--okjt-glass-line); border-radius: 16px; min-width: 0; overflow: hidden; }
 
-.studio-section { padding: 24px; display: grid; gap: 18px; }
+.studio-section { padding: 18px 22px; display: grid; gap: 12px; }
 .studio-section__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .studio-section__head h2 { font-size: 18px; font-weight: 600; }
 .studio-section__head p { font-size: 13px; color: var(--color-soft); margin-top: 4px; max-width: 52ch; line-height: 1.5; }

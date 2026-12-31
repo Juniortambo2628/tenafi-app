@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { useForm, usePage } from '@inertiajs/react';
 import { Transition } from '@headlessui/react';
 import { Camera } from 'lucide-react';
+import { CardTitle, FormGrid } from '@okjt/dashboard';
 import PillButton from '@/Components/Dashboard/PillButton';
 import { notify } from '@/Components/Toast';
 import { FormField, TextInput, FormActions, FormSuccess } from '@/Components/Forms/FormPrimitives';
@@ -58,7 +59,7 @@ export default function UpdateProfileInformation({
         <section className={className}>
             <header className="card-head">
                 <div>
-                    <h2 className="card-head__title">Your Details</h2>
+                    <CardTitle className="card-head__title">Your Details</CardTitle>
                     <p className="card-head__text">Your name and how to reach you.</p>
                 </div>
             </header>
@@ -89,7 +90,7 @@ export default function UpdateProfileInformation({
                     {errors.avatar && <p className="text-red-500 text-xs mt-1">{errors.avatar}</p>}
                 </div>
 
-                <div className="profile-form__grid">
+                <FormGrid columns={2}>
                     <FormField label="First Name" error={errors.first_name} required>
                         <TextInput
                             id="first_name"
@@ -108,7 +109,6 @@ export default function UpdateProfileInformation({
                             autoComplete="family-name"
                         />
                     </FormField>
-                </div>
 
                 <FormField label="Phone Number" error={errors.phone_number} hint="You can sign in with this too.">
                     <TextInput
@@ -131,6 +131,7 @@ export default function UpdateProfileInformation({
                         autoComplete="username"
                     />
                 </FormField>
+                </FormGrid>
 
                 {mustVerifyEmail && user.email && user.email_verified_at === null && (
                     <div className="profile-form__notice">

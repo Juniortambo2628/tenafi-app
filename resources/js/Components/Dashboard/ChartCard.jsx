@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from 'react';
-import { labelCase } from '@okjt/ui';
+import { CardTitle } from '@okjt/dashboard';
 import { T, useTerms } from './Terms';
 import './ChartCard.css';
 
@@ -37,7 +37,7 @@ export default function ChartCard({
         <div className={`chart-card bg-surface ${className}`}>
             {(title || subtitle) && (
                 <div className="chart-card__header">
-                    {title && <h2 className="chart-card__title">{labelCase(t(title))}</h2>}
+                    {title && <CardTitle className="chart-card__title">{t(title)}</CardTitle>}
                     {subtitle && <p className="chart-card__subtitle"><T>{subtitle}</T></p>}
                 </div>
             )}

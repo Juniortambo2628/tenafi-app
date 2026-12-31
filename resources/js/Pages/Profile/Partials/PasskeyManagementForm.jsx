@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Passkeys } from '@laravel/passkeys';
 import { router } from '@inertiajs/react';
+import { CardTitle } from '@okjt/dashboard';
 import { Plus, Trash2 } from 'lucide-react';
 import { notify } from '@/Components/Toast';
 import '@/Components/Dashboard/Facts.css';
@@ -67,7 +68,7 @@ export default function PasskeyManagementForm({ className = '', passkeys = [] })
         <section className={className}>
             <header className="card-head">
                 <div>
-                    <h2 className="card-head__title">Passkeys</h2>
+                    <CardTitle className="card-head__title">Passkeys</CardTitle>
                     <p className="card-head__text">Sign in without a password, with your fingerprint, face, a security key or your device's screen lock.</p>
                 </div>
             </header>
