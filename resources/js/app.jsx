@@ -7,6 +7,7 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { ToastProvider, notify, sayFromServer } from '@/Components/Toast';
 import { BRAND_COLORS } from '@/constants';
 import { installChunkReload } from '@okjt/ui/helpers';
+import { reportErrors } from '@/lib/errorReports';
 
 // Every merge to main deploys, and a deploy replaces every built file, so a
 // tab left open from before it asks for files that are gone ("Failed to fetch
@@ -14,6 +15,8 @@ import { installChunkReload } from '@okjt/ui/helpers';
 // Reload once into the new build (the OKJT kit's handler, shared with Naoa).
 // Does nothing during server rendering.
 installChunkReload();
+// Errors go to our own server for 7 days (lib/errorReports.js).
+reportErrors();
 
 // Pages in these folders share one persistent DashboardLayout, so navigating between
 // them swaps only the page. A page can opt out with `Page.layout = null`.

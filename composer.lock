@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "143b5aa7e8cfcb3a644e72da91c7f2df",
+    "content-hash": "7c1a934b528b9c976b19b44460f54d9a",
     "packages": [
         {
             "name": "brick/math",
@@ -3110,16 +3110,16 @@
         },
         {
             "name": "okjt/laravel-kit",
-            "version": "v0.55.0",
+            "version": "v0.68.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Juniortambo2628/okjt-laravel-kit.git",
-                "reference": "f8eef8af4afd19019ce61b80f286c670ce0342c7"
+                "reference": "69d7694964eb0cd2bf698812e5100ce1f88ef77a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Juniortambo2628/okjt-laravel-kit/zipball/f8eef8af4afd19019ce61b80f286c670ce0342c7",
-                "reference": "f8eef8af4afd19019ce61b80f286c670ce0342c7",
+                "url": "https://api.github.com/repos/Juniortambo2628/okjt-laravel-kit/zipball/69d7694964eb0cd2bf698812e5100ce1f88ef77a",
+                "reference": "69d7694964eb0cd2bf698812e5100ce1f88ef77a",
                 "shasum": ""
             },
             "require": {
@@ -3166,9 +3166,9 @@
             "description": "The server half of the OKJT kit: workspaces and roles, version history, and the middleware that enforces them, for Laravel 12 and 13 APIs.",
             "support": {
                 "issues": "https://github.com/Juniortambo2628/okjt-laravel-kit/issues",
-                "source": "https://github.com/Juniortambo2628/okjt-laravel-kit/tree/v0.55.0"
+                "source": "https://github.com/Juniortambo2628/okjt-laravel-kit/tree/v0.68.0"
             },
-            "time": "2026-12-28T12:07:37+00:00"
+            "time": "2026-12-30T15:22:47+00:00"
         },
         {
             "name": "paragonie/constant_time_encoding",
