@@ -145,6 +145,10 @@
     --color-blue-50: oklch(97% 0.014 254.604);
 }
 
+/* The side panel is solid, whatever the theme's glass: see-through would mix
+   with the page and lose the contrast. Kit candidate. */
+:root:root.admin-theme .okjt-contrast { --okjt-glass: var(--okjt-glass-solid); }
+
 /* The sidebar is dark in both, so white stays white on it. */
 .dark.admin-theme aside {
     --color-white: #FFFFFF;
