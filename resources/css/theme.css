@@ -65,7 +65,6 @@
         radial-gradient(ellipse 55% 45% at 88% 4%, rgb(255 211 0 / 0.2), transparent 75%),
         radial-gradient(ellipse 50% 50% at 30% 100%, rgb(255 177 0 / 0.14), transparent 75%),
         linear-gradient(180deg, #FFFEFA 0%, #F6F3E8 100%);
-    --tena-sidebar: linear-gradient(180deg, #1F1E1B 0%, #141311 100%);
     --tena-header: rgb(253 252 247 / 0.86);
     --okjt-glass: rgb(255 255 255 / 0.62);
     --okjt-glass-solid: #FFFEFB;
@@ -90,7 +89,6 @@
         radial-gradient(ellipse 55% 45% at 88% 4%, rgb(255 211 0 / 0.12), transparent 70%),
         radial-gradient(ellipse 50% 50% at 30% 100%, rgb(255 177 0 / 0.08), transparent 70%),
         linear-gradient(180deg, #121315 0%, #0A0B0C 100%);
-    --tena-sidebar: linear-gradient(180deg, #131417 0%, #0B0C0E 100%);
     --tena-header: rgb(15 16 19 / 0.82);
     --okjt-glass: rgb(32 34 40 / 0.58);
     --okjt-glass-solid: #1A1C21;
@@ -148,11 +146,6 @@
 /* The side panel is solid, whatever the theme's glass: see-through would mix
    with the page and lose the contrast. Kit candidate. */
 :root:root.admin-theme .okjt-contrast { --okjt-glass: var(--okjt-glass-solid); }
-
-/* The sidebar is dark in both, so white stays white on it. */
-.dark.admin-theme aside {
-    --color-white: #FFFFFF;
-}
 
 .admin-theme body {
     color: var(--color-body);
